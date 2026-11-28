@@ -238,8 +238,31 @@ function Pict({ name }: { name: PictName }) {
   }
 }
 
-/** Width estimate for a chip so that Chinese + Vietnamese labels never overflow. */
-const chipWidth = (zh: string, role: string) => Math.max(zh.length * 18 + 14, role.length * 6 + 12);
+const W = 320;
+const CHIP_H = 46;
+const GAP = 6;
+const CHIP_MAX = W - 24;
+const chipWidth = (zh: string, role: string) =>
+  Math.min(CHIP_MAX, Math.max(Array.from(zh).length * 22 + 18, Array.from(role).length * 7.4 + 14));
+const mix = (pct: number, base = 'var(--surface-sunken)') =>
+  `color-mix(in srgb, var(--accent-base) ${pct}%, ${base})`;
+
+/** Flow chips into rows (max 2 rows) so that text never needs to shrink below 14 units. */
+function layout(chips: [string, string][]) {
+  const items = chips.map(([zh, role]) => ({ zh, role, w: chipWidth(zh, role) }));
+  const rows: (typeof items)[] = [[]];
+  let used = 0;
+  for (const it of items) {
+    const need = it.w + (rows.at(-1)!.length ? GAP : 0);
+    if (used + need > CHIP_MAX && rows.at(-1)!.length) {
+      rows.push([]);
+      used = 0;
+    }
+    rows.at(-1)!.push(it);
+    used += it.w + (rows.at(-1)!.length > 1 ? GAP : 0);
+  }
+  return rows;
+}
 
 export function ContextScene({
   hanzi,
@@ -255,17 +278,16 @@ export function ContextScene({
   const scene = CONTEXT_SCENES[hanzi];
   if (!scene) return null;
   const label = `${hanzi} — ${zh} ${pinyin} ${vi}`;
-  const size = Math.min(26, Math.floor(190 / Array.from(zh).length));
   const parts = Array.from(zh);
-  const gap = 6;
-  const widths = scene.chips.map(([a, b]) => chipWidth(a, b));
-  const total = widths.reduce((s, w) => s + w, 0) + gap * (widths.length - 1);
-  const k = Math.min(1, 300 / total);
-  const start = (320 - total * k) / 2;
-  const xs = widths.map((_, i) => widths.slice(0, i).reduce((s, w) => s + (w + gap) * k, start));
+  const size = Math.min(30, Math.floor(196 / parts.length));
+  const rows = layout(scene.chips);
+  const rowsY = rows.length === 1 ? 160 : 128;
+  const uid = `cs-${Array.from(hanzi)
+    .map((c) => c.codePointAt(0))
+    .join('')}`;
   return (
     <svg
-      viewBox="0 0 320 240"
+      viewBox={`0 0 ${W} 240`}
       role="img"
       aria-label={label}
       className="block h-full max-h-full w-full text-fg"
@@ -273,48 +295,87 @@ export function ContextScene({
       data-scene={scene.pict}
     >
       <title>{label}</title>
+      <defs>
+        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: mix(34) }} />
+          <stop offset="1" style={{ stopColor: mix(8) }} />
+        </linearGradient>
+        <radialGradient id={`${uid}-glow`} cx="0.5" cy="0.4" r="0.6">
+          <stop offset="0" style={{ stopColor: mix(55, 'var(--surface-raised)') }} />
+          <stop offset="1" style={{ stopColor: mix(12, 'var(--surface-raised)') }} />
+        </radialGradient>
+        <filter id={`${uid}-sh`} x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#000" floodOpacity="0.28" />
+        </filter>
+      </defs>
+      <rect width={W} height={240} fill={`url(#${uid}-bg)`} data-testid="scene-backdrop" />
+      <circle cx={292} cy={20} r={46} fill="var(--accent-base)" opacity={0.16} />
+      <circle cx={18} cy={236} r={58} fill="var(--accent-base)" opacity={0.12} />
+      {/* medallion with the pictogram */}
+      <g filter={`url(#${uid}-sh)`}>
+        <circle
+          cx={52}
+          cy={58}
+          r={40}
+          fill={`url(#${uid}-glow)`}
+          stroke="var(--border-default)"
+          strokeWidth={1.5}
+        />
+      </g>
       <g
-        transform="translate(20 20)"
-        fill="none"
+        transform="translate(24 24) scale(.875)"
+        fill="var(--accent-base)"
+        fillOpacity={0.22}
         stroke="currentColor"
-        strokeWidth={2.5}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
         data-pict={scene.pict}
       >
         <Pict name={scene.pict} />
       </g>
+      <g filter={`url(#${uid}-sh)`}>
+        <rect
+          x={10}
+          y={102}
+          width={84}
+          height={22}
+          rx={11}
+          fill="var(--surface-raised)"
+          stroke="var(--border-default)"
+          strokeWidth={1}
+        />
+      </g>
       <text
         x={52}
-        y={108}
+        y={118}
         textAnchor="middle"
-        fontSize={11}
+        fontSize={14}
+        fontWeight={600}
         fill="currentColor"
         fontFamily={FONT}
-        opacity={0.85}
+        data-testid="scene-label"
       >
         {scene.label}
       </text>
-      <path
-        d="M104 38 L92 50 L104 60 Z"
-        fill="var(--surface-raised)"
-        stroke="var(--border-default)"
-        strokeWidth={1.5}
-      />
+      {/* speech bubble with the real example sentence */}
+      <g filter={`url(#${uid}-sh)`}>
+        <path d="M100 52 L90 62 L100 70 Z" fill="var(--surface-raised)" />
+        <rect x={99} y={14} width={211} height={86} rx={16} fill="var(--surface-raised)" />
+      </g>
       <rect
-        x={103}
+        x={99}
         y={14}
-        width={206}
-        height={92}
-        rx={14}
-        fill="var(--surface-raised)"
+        width={211}
+        height={86}
+        rx={16}
+        fill="none"
         stroke="var(--border-default)"
         strokeWidth={1.5}
       />
-      <rect x={104} y={38} width={3} height={22} fill="var(--surface-raised)" />
       <text
-        x={206}
-        y={52}
+        x={204.5}
+        y={68}
         textAnchor="middle"
         fontSize={size}
         fontFamily={FONT}
@@ -331,72 +392,63 @@ export function ContextScene({
           ),
         )}
       </text>
-      <text
-        x={206}
-        y={74}
-        textAnchor="middle"
-        fontSize={11}
-        fontFamily={FONT}
-        fill="currentColor"
-        opacity={0.85}
-      >
-        {pinyin}
-      </text>
-      <text
-        x={206}
-        y={94}
-        textAnchor="middle"
-        fontSize={11}
-        fontFamily={FONT}
-        fill="currentColor"
-        opacity={0.85}
-      >
-        {vi}
-      </text>
-      <text x={14} y={138} fontSize={10.5} fontFamily={FONT} fill="currentColor" opacity={0.85}>
-        Cấu trúc câu
-      </text>
-      {scene.chips.map(([c, role], i) => {
-        const w = widths[i]! * k;
-        const x0 = xs[i]!;
-        const hl = c.includes(hanzi);
-        return (
-          <g key={c + i} data-chip="" data-hl={hl ? 'true' : 'false'}>
-            <rect
-              x={x0}
-              y={148}
-              width={w}
-              height={62}
-              rx={9}
-              fill={hl ? HL : 'var(--surface-sunken)'}
-              fillOpacity={hl ? 0.2 : 1}
-              stroke={hl ? HL : 'var(--border-default)'}
-              strokeWidth={hl ? 2.5 : 1.2}
-            />
-            <text
-              x={x0 + w / 2}
-              y={176}
-              textAnchor="middle"
-              fontSize={18 * Math.min(1, k + 0.1)}
-              fontWeight={hl ? 700 : 500}
-              fontFamily={FONT}
-              fill="currentColor"
-            >
-              {c}
-            </text>
-            <text
-              x={x0 + w / 2}
-              y={197}
-              textAnchor="middle"
-              fontSize={10.5 * Math.min(1, k + 0.1)}
-              fontFamily={FONT}
-              fill="currentColor"
-              opacity={0.85}
-            >
-              {role}
-            </text>
-          </g>
-        );
+      {rows.map((row, ri) => {
+        const total = row.reduce((t, c) => t + c.w, 0) + GAP * (row.length - 1);
+        let x = (W - total) / 2;
+        const y = rowsY + ri * (CHIP_H + GAP);
+        return row.map((c, i) => {
+          const x0 = x;
+          x += c.w + GAP;
+          const hl = c.zh.includes(hanzi);
+          const fs = Math.min(20, (c.w - 12) / Array.from(c.zh).length);
+          return (
+            <g key={c.zh + ri + i} data-chip="" data-hl={hl ? 'true' : 'false'}>
+              <g filter={`url(#${uid}-sh)`}>
+                <rect
+                  x={x0}
+                  y={y}
+                  width={c.w}
+                  height={CHIP_H}
+                  rx={10}
+                  fill="var(--surface-raised)"
+                />
+              </g>
+              <rect
+                x={x0}
+                y={y}
+                width={c.w}
+                height={CHIP_H}
+                rx={10}
+                fill={hl ? HL : 'none'}
+                fillOpacity={hl ? 0.16 : 0}
+                stroke={hl ? HL : 'var(--border-default)'}
+                strokeWidth={hl ? 2.5 : 1.2}
+              />
+              <text
+                x={x0 + c.w / 2}
+                y={y + 22}
+                textAnchor="middle"
+                fontSize={fs}
+                fontWeight={hl ? 800 : 600}
+                fontFamily={FONT}
+                fill="currentColor"
+              >
+                {c.zh}
+              </text>
+              <text
+                x={x0 + c.w / 2}
+                y={y + 39}
+                textAnchor="middle"
+                fontSize={13}
+                fontFamily={FONT}
+                fill="currentColor"
+                opacity={0.9}
+              >
+                {c.role}
+              </text>
+            </g>
+          );
+        });
       })}
     </svg>
   );

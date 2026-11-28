@@ -52,12 +52,12 @@ export function LearningGallery() {
         ))}
       </div>
       <ul
-        className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
         data-testid="learning-grid"
         aria-label="Chữ Hán đang học"
       >
         {shown.map((v) => (
-          <li key={v.char.hanzi} className="min-w-0">
+          <li key={v.char.hanzi} className="min-w-0 [&>*]:h-full">
             <LearningVisualCard glyph={v.char.hanzi} />
           </li>
         ))}

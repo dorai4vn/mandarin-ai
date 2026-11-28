@@ -24,6 +24,7 @@ export function LearningVisualCard({
   const { char, remediation: rem } = v;
   const card = rem?.card;
   const example = card ?? char.examples[0];
+  const hasMore = !!(card?.noteVi || card?.more?.length || card?.contrast || v.captionVi);
   const failed = v.imageSrc !== null && broken === v.imageSrc;
   const figure = rem?.visual ? (
     <VisualConcept kind={rem.visual} hanzi={char.hanzi} />
@@ -35,7 +36,7 @@ export function LearningVisualCard({
 
   return (
     <article
-      className="flex min-w-0 flex-col overflow-hidden rounded-control border border-line bg-surface text-sm"
+      className="flex h-full min-w-0 flex-col overflow-hidden rounded-control border border-line bg-surface text-sm"
       data-testid={inline ? 'hanzi-mnemonic' : `learning-card-${char.hanzi}`}
       data-learning-card=""
       data-representation={v.representation}
@@ -70,10 +71,10 @@ export function LearningVisualCard({
           {figure}
         </div>
       )}
-      <div className="flex min-w-0 flex-col gap-2 p-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="min-w-0 break-words" data-testid="learning-head">
-            <span className="text-2xl" lang="zh-Hans">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-3" data-testid="learning-content">
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 break-words text-base leading-snug" data-testid="learning-head">
+            <span className="text-3xl leading-none" lang="zh-Hans">
               {char.hanzi}
             </span>{' '}
             <span className="text-fg-muted">
@@ -89,35 +90,44 @@ export function LearningVisualCard({
         </div>
         {example && (
           <div data-testid="learning-example">
-            <p className="text-lg" lang="zh-Hans">
+            <p className="text-xl leading-snug" lang="zh-Hans">
               {example.zh}
             </p>
-            <p>
+            <p className="text-base leading-snug">
               {example.pinyin} — {example.vi}
             </p>
-            {card?.noteVi && <p className="mt-1 text-fg-muted">{card.noteVi}</p>}
           </div>
         )}
-        {card?.more?.map((m) => (
-          <p key={m.zh} data-testid="learning-more">
-            <span lang="zh-Hans">{m.zh}</span> · {m.pinyin} — {m.vi}
-          </p>
-        ))}
-        {card?.contrast && (
-          <div className="border-t border-line pt-2" data-testid="learning-contrast">
-            <p className="text-lg" lang="zh-Hans">
-              {card.contrast.zh}
-            </p>
-            <p>
-              {card.contrast.pinyin} — {card.contrast.vi}
-            </p>
-            <p className="text-fg-muted">{card.contrast.label}</p>
-          </div>
-        )}
-        {v.captionVi && (
-          <p className="text-fg-muted" data-testid="learning-caption">
-            {v.captionVi}
-          </p>
+        {hasMore && (
+          <details className="mt-auto border-t border-line pt-2" data-testid="learning-details">
+            <summary className="min-h-[44px] cursor-pointer py-2 font-semibold text-accent-text">
+              Xem thêm
+            </summary>
+            <div className="flex flex-col gap-2 pb-1">
+              {card?.noteVi && <p className="text-fg-muted">{card.noteVi}</p>}
+              {card?.more?.map((m) => (
+                <p key={m.zh} data-testid="learning-more">
+                  <span lang="zh-Hans">{m.zh}</span> · {m.pinyin} — {m.vi}
+                </p>
+              ))}
+              {card?.contrast && (
+                <div data-testid="learning-contrast">
+                  <p className="text-lg" lang="zh-Hans">
+                    {card.contrast.zh}
+                  </p>
+                  <p>
+                    {card.contrast.pinyin} — {card.contrast.vi}
+                  </p>
+                  <p className="text-fg-muted">{card.contrast.label}</p>
+                </div>
+              )}
+              {v.captionVi && (
+                <p className="text-fg-muted" data-testid="learning-caption">
+                  {v.captionVi}
+                </p>
+              )}
+            </div>
+          </details>
         )}
         {inline && (
           <p className="text-xs font-semibold text-accent-text" data-testid="mnemonic-notice">
