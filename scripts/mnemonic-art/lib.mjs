@@ -76,6 +76,38 @@ export function reviewDataset(data) {
   return out;
 }
 
+/**
+ * Targeted remediation set (M3.5 final): NEW files (`*-r2.webp`) for characters whose original image was not recommended.
+ * Never touches existing manifest entries or files. Returns { merged, chars }: `merged` = base dataset + remediation chars
+ * (so the carried-ledger guard sees the r2 entries as known, not orphans); `chars` = the remediation characters in batch order.
+ */
+export function loadRemediationDataset(path, base) {
+  const rem = JSON.parse(readFileSync(path, 'utf8'));
+  if (!Array.isArray(rem.characters)) throw new Error('remediation: bad shape');
+  const baseFiles = new Set(base.characters.map((c) => c.artwork.file));
+  const byHanzi = new Map(base.characters.filter(isActive).map((c) => [c.hanzi, c]));
+  const files = new Set();
+  rem.characters.forEach((c, i) => {
+    const b = byHanzi.get(c.hanzi);
+    if (!b) throw new Error(`remediation: ${c.hanzi} is not an active base character`);
+    const f = c.artwork?.file;
+    if (!/^[a-z0-9-]+-r2\.webp$/.test(f ?? '')) throw new Error(`remediation: bad file ${f}`);
+    if (baseFiles.has(f) || files.has(f)) throw new Error(`remediation: file collision ${f}`);
+    files.add(f);
+    if (c.batchOrder !== i + 1)
+      throw new Error(`remediation: batchOrder of ${c.hanzi} must be ${i + 1}`);
+    if ((c.artwork.brief ?? '').length < 70 || /[一-鿿]/.test(c.artwork.brief))
+      throw new Error(`remediation: brief of ${c.hanzi} too short or contains Hanzi`);
+    if (c.id !== b.id) throw new Error(`remediation: id mismatch for ${c.hanzi}`);
+  });
+  if (new Set(rem.characters.map((c) => c.hanzi)).size !== rem.characters.length)
+    throw new Error('remediation: duplicate character');
+  return {
+    merged: { ...base, characters: [...base.characters, ...rem.characters] },
+    chars: rem.characters,
+  };
+}
+
 /** Explicit selection only: --only 山,水  or --ids 1-10,15. Returns characters. */
 export function select(data, { only, ids, all }) {
   const chars = data.characters;
