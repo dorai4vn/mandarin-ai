@@ -26,7 +26,10 @@ test('知 teaches knowing, not shrugging/not-knowing', () => {
 });
 
 test('百/千: single fictional banknote + exact denomination overlay, no coins/heaps', () => {
-  for (const [h, d] of [['百', '100'], ['千', '1000']]) {
+  for (const [h, d] of [
+    ['百', '100'],
+    ['千', '1000'],
+  ]) {
     const c = by(h);
     assert.equal(c.overlay, 'banknote-denomination');
     assert.match(c.artwork.brief, /single .*banknote/i);
@@ -100,9 +103,31 @@ const jqOk = (jobs) => {
 test('predicate: preflight failure (Generate skipped / job never started) is ignorable; spend is not', (t) => {
   if (jqOk([{ steps: [] }]) === null) return t.skip('jq not installed');
   assert.equal(jqOk([{ steps: [] }]), true, 'env gate rejected: no steps');
-  assert.equal(jqOk([{ steps: [{ name: 'Validate inputs', conclusion: 'failure' }, { name: 'Generate (x)', conclusion: 'skipped' }] }]), true);
-  assert.equal(jqOk([{ steps: [{ name: 'Generate (x)', conclusion: 'failure' }] }]), false, 'failed Generate may have spent');
-  assert.equal(jqOk([{ steps: [{ name: 'Generate (x)', conclusion: 'cancelled' }] }]), false, 'cancelled mid-Generate');
-  assert.equal(jqOk([{ steps: [{ name: 'Validate', conclusion: 'failure' }] }]), false, 'no Generate step listed: fail closed');
+  assert.equal(
+    jqOk([
+      {
+        steps: [
+          { name: 'Validate inputs', conclusion: 'failure' },
+          { name: 'Generate (x)', conclusion: 'skipped' },
+        ],
+      },
+    ]),
+    true,
+  );
+  assert.equal(
+    jqOk([{ steps: [{ name: 'Generate (x)', conclusion: 'failure' }] }]),
+    false,
+    'failed Generate may have spent',
+  );
+  assert.equal(
+    jqOk([{ steps: [{ name: 'Generate (x)', conclusion: 'cancelled' }] }]),
+    false,
+    'cancelled mid-Generate',
+  );
+  assert.equal(
+    jqOk([{ steps: [{ name: 'Validate', conclusion: 'failure' }] }]),
+    false,
+    'no Generate step listed: fail closed',
+  );
   assert.equal(jqOk([]), false, 'no jobs: not proven');
 });
