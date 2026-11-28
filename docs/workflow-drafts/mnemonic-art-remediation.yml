@@ -1,10 +1,8 @@
-# DRAFT - NOT ACTIVE. M3.5 final targeted regeneration of the 52 non-recommended originals (NEW files *-r2.webp; existing entries/files are never touched).
-# Owner copies ONLY this file to .github/workflows/ on main (the Claude app cannot write workflows), via a SEPARATE small PR.
+# DRAFT - NOT ACTIVE. M3.5 final targeted regeneration of the 52 non-recommended originals (NEW files *-r2.webp; existing entries/files are never touched; 说 is retained, never regenerated).
+# Owner copies this file to .github/workflows/ on main via a SEPARATE workflow-only PR (the Claude app cannot write workflows), TOGETHER with the ledger-chain
+# patch to mnemonic-art-pilot.yml and mnemonic-art-production.yml (see docs/M3_5_REGENERATION_RUNBOOK.md) so all three launchers share one ledger head.
 # Selection comes from apps/web/src/hanzi/remediationArt.json at reviewed_sha (batchOrder 1..52; first 4 = canary). Same protected environment, concurrency group and artifact chain.
-# DRAFT - NOT ACTIVE, NOT TO BE COPIED until the owner has QC'd the pilot (10 retained images) AND given separate final budget approval.
-# Minimal launcher like mnemonic-art-pilot.yml (owner copies ONLY this file to .github/workflows/ on main; the Claude app cannot write
-# workflows). Generates the REMAINING ACTIVE characters (246 syllabus L1 set minus the 6 retained pilot; archive records are never generated) of beginner200.json (skip-existing, serial, bounded batch) with the approved
-# style/model/quality. Shares the concurrency group and artifact name with the pilot so the spend ledger is one chain.
+# Do NOT dispatch until the owner has QC'd the revised briefs and given the final go. No force or revise flags; retries 0; stops on first error.
 # Trust note: the code at reviewed_sha runs in the job that holds the API key -> the owner must have read that exact commit.
 name: Mnemonic artwork remediation (manual)
 
@@ -76,16 +74,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Latest completed non-skipped run across BOTH launchers (pilot + production), excluding this run.
+          # Latest completed non-skipped run across ALL THREE launchers (pilot + production + remediation), excluding this run.
           gh run list --repo "$GH_REPO" --status completed --limit 200 \
             --json databaseId,conclusion,workflowName,createdAt > runs.json
-          latest=$(jq -c --argjson me "$THIS_RUN" \
+          jq -c --argjson me "$THIS_RUN" \
             '[.[] | select(.workflowName | test("^Mnemonic artwork (pilot|production|remediation) \\(manual\\)$"))
-                  | select(.databaseId != $me and .conclusion != "skipped")] | sort_by(.createdAt) | reverse | .[0] // empty' runs.json)
-          [ -n "$latest" ] || { echo "no previous pilot run exists; production needs the carried pilot manifest"; exit 1; }
-          latest_id=$(jq -r '.databaseId' <<<"$latest")
+                  | select(.databaseId != $me and .conclusion != "skipped")] | sort_by(.createdAt) | reverse' runs.json > cands.json
+          # A run is ignored ONLY when it provably spent nothing: zero artifacts AND every job either never started (no steps)
+          # or has its Generate step skipped (preflight/validation/env-gate failure). Anything else (success, Generate ran,
+          # cancelled mid-Generate, API error) is the ledger head. Fail closed: any API/jq error aborts the run.
+          latest_id=""
+          for id in $(jq -r '.[].databaseId' cands.json); do
+            gh api --paginate "repos/$GH_REPO/actions/runs/$id/jobs?filter=all&per_page=100" | jq -s '[.[].jobs[]]' > jobs.json
+            arts=$(gh api "repos/$GH_REPO/actions/runs/$id/artifacts" | jq -r '.total_count')
+            if [ "$arts" = "0" ] && jq -e 'length > 0 and all(.[]; (.steps // []) as $s
+                 | ($s | length == 0) or ([$s[] | select(.name | startswith("Generate"))] as $g | ($g | length == 1) and ($g[0].conclusion == "skipped")))' jobs.json >/dev/null; then
+              echo "ledger: run $id proven to have spent nothing (no artifact, Generate never ran); ignored" | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            latest_id="$id"
+            break
+          done
+          [ -n "$latest_id" ] || { echo "no previous ledger-bearing run exists; the carried manifest is required"; exit 1; }
           [ "$latest_id" = "$PREV_RUN" ] || { echo "previous_run_id must be the LATEST run ($latest_id), not $PREV_RUN (older manifests would reset spend)"; exit 1; }
-          rm -f runs.json
+          rm -f runs.json cands.json jobs.json
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
         with:

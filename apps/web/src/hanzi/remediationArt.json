@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "M3.5 final: 52 targeted replacement images (42 contextual, 7 counting, 3 contrast). 说 is retained and excluded. Same model/style/quality as the 193 accepted assets; text/numerals/dialogue are DETERMINISTIC UI overlays, never in the image.",
+  "purpose": "M3.5 final: 52 targeted replacement images (42 contextual, 7 counting, 3 contrast). 说 is retained and excluded. Same model/style/quality as the 193 accepted assets; text/numerals/dialogue are DETERMINISTIC UI overlays, never in the image. REVISED (pre-spend review): 非 now teaches \"not (ordinary)\"; 知 teaches knowing; 百/千 fictional banknotes + deterministic denomination overlay; 零 scoreboard + 0 overlay; 今/昨 paired calendar dates; 租 rent label contrast; 期 calendar week row.",
   "canaryBatchSize": 4,
   "estimatedUsdPerImage": 0.0195,
   "characters": [
@@ -17,7 +17,8 @@
         "file": "ba-suggest-r2.webp",
         "brief": "Two friends at a lantern-lit tea-house doorway at dusk, one gently gesturing toward the street with an open palm and a soft smile while the other nods in easy agreement, warm light on varnished wood and silk sleeves.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 5,
@@ -32,7 +33,8 @@
         "file": "wu-five-r2.webp",
         "brief": "Exactly five glazed ceramic tea cups in one neat row on a dark lacquered wooden tray, soft window light, steam rising from each, plain linen backdrop.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 286,
@@ -41,13 +43,16 @@
       "kind": "contrast",
       "overlay": "contrast-pair",
       "batchOrder": 3,
-      "semanticCue": "handing over keys for temporary use; no sale (no money bag changing hands)",
+      "semanticCue": "rental (not purchase): lodging handed over for a period against a monthly payment; the place stays the landlord's",
       "meaningVi": "thuê",
       "artwork": {
         "file": "zu-rent-r2.webp",
-        "brief": "A landlord on a stone doorstep handing an iron house key to a tenant, a blank wooden hanging board by the door, tiled roofs behind, golden afternoon light, the tenant keeps a small leather suitcase to show a temporary stay.",
+        "brief": "A landlord on a stone doorstep of a tiled-roof townhouse handing an iron key to a tenant who places a slim cloth envelope of monthly rent on a small wooden tray, a plain red wooden board hanging by the door left completely blank for a label, a wall calendar block visible through the window, tenant holding one small leather suitcase, golden afternoon light on brick and tile.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic contrast pair: label 租 thuê (rent) vs 买 mua (buy); hanging board and any signage stays blank in the image.",
+      "avoid": "no money bag changing hands as a sale, no house deed, no sold sign, no ambiguous key swap",
+      "reviewedExamples": true
     },
     {
       "id": 179,
@@ -56,13 +61,14 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 4,
-      "semanticCue": "a phone/machine, screen shows no text",
+      "semanticCue": "machines: a phone (手机) and an aeroplane (飞机); screens blank",
       "meaningVi": "máy",
       "artwork": {
         "file": "ji-machine-r2.webp",
-        "brief": "A hand holding a modern smartphone with a softly glowing blank screen above a wooden table, reflected lamp light on glass, a cup of tea beside it, shallow depth of field.",
+        "brief": "A hand holding a modern smartphone with a softly glowing blank screen in an airport waiting hall, a large window behind it showing a passenger aeroplane taking off in golden evening light, polished floor reflections, shallow depth of field, a cup of tea on the armrest.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 206,
@@ -77,7 +83,8 @@
         "file": "bian-handy-r2.webp",
         "brief": "A tidy ground-floor flat whose open door leads straight into a bakery a few steps away, a resident in slippers carrying a warm loaf, bicycle parked, soft morning sun on brick and wood.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 217,
@@ -92,7 +99,8 @@
         "file": "de-gain-r2.webp",
         "brief": "A boy sprinting on a dirt track with motion-blurred legs and flying dust, a rival visibly far behind, trees streaking past in late afternoon gold.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 60,
@@ -107,7 +115,8 @@
         "file": "de-possessive-r2.webp",
         "brief": "A student proudly holding a book against the chest with both arms, a cloth bookmark ribbon hanging, a desk lamp glow, other students' books lying far off on the desk.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 218,
@@ -116,13 +125,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 8,
-      "semanticCue": "order: the second of a sequence is highlighted",
+      "semanticCue": "order in a sequence: three people queue evenly lit, the second wears a red sash",
       "meaningVi": "thứ (số thứ tự)",
       "artwork": {
         "file": "di-ordinal-r2.webp",
-        "brief": "Three identical paper lanterns hanging in a row, only the second one lit with warm light and the first and third dark, dusk garden with bamboo.",
+        "brief": "Three villagers waiting in a neat single-file queue at a wooden ticket window at dusk, evenly lit by lantern light, the second person in the queue wearing a bright red sash while the first and third wear plain grey, clear equal spacing, tiled roofs behind.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic ordinal badges under the queue positions; no numerals in the image.",
+      "reviewedExamples": true
     },
     {
       "id": 129,
@@ -137,7 +148,8 @@
         "file": "dui-correct-r2.webp",
         "brief": "A teacher with a warm approving nod looking at a student's finished slate board, the student beaming, soft classroom window light, wooden benches.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 222,
@@ -146,13 +158,16 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 10,
-      "semanticCue": "extremely/very: overflowing, exaggerated degree",
+      "semanticCue": "not (non-/un-): ordinary vs extraordinary. 非常 = \"not ordinary\" = very; 非洲 is a phonetic name, shown only by a blank globe, not by negation",
       "meaningVi": "không phải, phi",
       "artwork": {
         "file": "fei-not-r2.webp",
-        "brief": "A porcelain teacup filled so extremely full that golden tea domes over the rim and a few drops run down, macro view, warm glow on lacquer table.",
+        "brief": "A row of four identical plain white teacups on a lacquered shelf with a fifth cup in the middle that is clearly not like the others, gilded and glowing with golden steam in an exceptional way, a small blank antique globe beside the shelf turned so the African continent faces the viewer, warm window light on wood and porcelain.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Example caption explains 非常 (not ordinary, so very) and marks 非洲 as a sound-name (Phi), not negation.",
+      "avoid": "no overflowing-tea / \"extremely full\" cue, no arrows or text on the globe",
+      "reviewedExamples": true
     },
     {
       "id": 225,
@@ -161,13 +176,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 11,
-      "semanticCue": "three separate items counted one by one",
+      "semanticCue": "exactly one single item (一个): one apple, clearly alone",
       "meaningVi": "cái (lượng từ chung)",
       "artwork": {
         "file": "ge-piece-r2.webp",
-        "brief": "Three red apples in a wooden bowl, a hand placing the last one, each apple clearly separate, soft kitchen window light.",
+        "brief": "Exactly one red apple resting alone in the middle of a large empty wooden bowl on a table, a hand just withdrawing after placing it, soft kitchen window light, nothing else countable on the table, shallow depth of field.",
         "status": "pending-artwork"
-      }
+      },
+      "avoid": "no second apple, no group of items",
+      "reviewedExamples": true
     },
     {
       "id": 228,
@@ -182,7 +199,8 @@
         "file": "hai-still-r2.webp",
         "brief": "A bamboo steamer on a table with only one last dumpling remaining while a hand hovers toward it, empty plates stacked beside, warm kitchen light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 192,
@@ -197,7 +215,8 @@
         "file": "han-han-r2.webp",
         "brief": "A traditional scholar's desk with ink stone, a brush resting across it, a blank rice-paper scroll half unrolled, plum blossom branch in a vase, soft lamp light; no marks on the paper.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 229,
@@ -206,13 +225,14 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 14,
-      "semanticCue": "date/day number: tear-off calendar page",
+      "semanticCue": "date number / which day (几号, 号码): one cell of a calendar ringed",
       "meaningVi": "số, ngày, kèn",
       "artwork": {
         "file": "hao-number-r2.webp",
-        "brief": "A thumb tearing the top page from a thick wall calendar block hung on a wooden wall, paper pages fanned, morning light; page shows only plain blank colour fields.",
+        "brief": "A thick tear-off wall calendar block hung on a wooden wall, a thumb folding back the top page, a clear grid of blank date cells with one cell ringed by a red brush stroke, morning window light on paper.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 66,
@@ -227,7 +247,8 @@
         "file": "he-and-r2.webp",
         "brief": "Two matching porcelain tea cups side by side on a tray, two friends' hands clinking them together at the top of the frame, warm window light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 78,
@@ -236,13 +257,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 16,
-      "semanticCue": "very hot: heat haze and fanning",
+      "semanticCue": "very (很大 / 很好): something very big, delighted reaction",
       "meaningVi": "rất",
       "artwork": {
         "file": "hen-very-r2.webp",
-        "brief": "A person under a blazing noon sun fanning themselves with a paper fan, a slice of watermelon in the other hand, shimmering heat haze over a cobbled street.",
+        "brief": "A small child standing beside an enormous round golden paper lantern that towers far over their head next to one ordinary small lantern for comparison, the child looking up delighted with a thumbs-up, soft dusk garden light on silk and bamboo.",
         "status": "pending-artwork"
-      }
+      },
+      "avoid": "no heat haze, no fanning",
+      "reviewedExamples": true
     },
     {
       "id": 234,
@@ -257,7 +280,8 @@
         "file": "jian-item-r2.webp",
         "brief": "A shopkeeper handing over one neatly folded shirt in a paper wrapping across a wooden counter, shelves of garments behind, soft shop light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 236,
@@ -272,7 +296,8 @@
         "file": "ke-can-r2.webp",
         "brief": "A child pointing at a painting in a museum hall, a guard beside it with an open palm gesturing permission and a kind smile, polished floor light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 239,
@@ -281,13 +306,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 19,
-      "semanticCue": "small money: a few coins on the counter",
+      "semanticCue": "one piece (一块) and one yuan coin (一块钱): exactly one chunk and exactly one coin",
       "meaningVi": "miếng, cục, đồng",
       "artwork": {
         "file": "kuai-chunk-r2.webp",
-        "brief": "Exactly five round brass coins stacked beside a street vendor's scale on a wooden counter, a paper bag of steamed buns, morning light.",
+        "brief": "Exactly one thick square block of white tofu on a wooden chopping board with exactly one round brass coin lying beside it, a street vendor's hand holding a knife just above the block, a bamboo scale and a steaming pot behind, soft morning light.",
         "status": "pending-artwork"
-      }
+      },
+      "avoid": "no stack or pile of coins",
+      "reviewedExamples": true
     },
     {
       "id": 14,
@@ -296,28 +323,32 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 20,
-      "semanticCue": "exactly two items",
+      "semanticCue": "exactly two items (两个)",
       "meaningVi": "hai (đếm đồ vật)",
       "artwork": {
         "file": "liang-two-items-r2.webp",
-        "brief": "Exactly two porcelain cups on a small round wooden tray, one person's hand lifting a teapot toward them, steam rising, soft light.",
+        "brief": "Exactly two ripe yellow pears resting side by side on a blue and white porcelain plate on a linen cloth, a hand reaching to pick up one, soft window light, nothing else countable on the table.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 241,
       "hanzi": "零",
       "set": "syllabus-l1",
       "kind": "counting",
-      "overlay": "numeral-badge",
+      "overlay": "scoreboard-digit",
       "batchOrder": 21,
-      "semanticCue": "empty: zero; the bowl is visibly empty",
+      "semanticCue": "zero (零): scoreboard with both scores at zero, nothing scored",
       "meaningVi": "số không",
       "artwork": {
         "file": "ling-zero-r2.webp",
-        "brief": "A completely empty white porcelain bowl on a clean wooden table, polished and bare inside, soft window light, nothing around it.",
+        "brief": "A traditional wooden sports hall scoreboard mounted on a brick wall with two large dark blank rectangular score panels side by side, a pair of disappointed players below looking up at it, an empty goal net in the soft background, cool daylight from high windows.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic digit overlay \"0\" and \"0\" fitted into the two blank panels (panel centres at ~35% and ~65% of image width, ~30% height).",
+      "avoid": "no empty bowl, no drawn digits, no letters",
+      "reviewedExamples": true
     },
     {
       "id": 6,
@@ -332,7 +363,8 @@
         "file": "liu-six-r2.webp",
         "brief": "Exactly six plump dumplings in a bamboo steamer arranged in two rows of three, steam rising, linen cloth, warm kitchen light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 73,
@@ -347,7 +379,8 @@
         "file": "me-what-suffix-r2.webp",
         "brief": "A shopkeeper leaning over a counter with tilted head and an open palm toward a customer, shelves of varied goods behind, lantern light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 80,
@@ -362,7 +395,8 @@
         "file": "mei-not-have-r2.webp",
         "brief": "An old embroidered coin purse turned upside down on a wooden table, empty, a single lint thread, no coins, soft side light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 68,
@@ -377,7 +411,8 @@
         "file": "ne-and-you-r2.webp",
         "brief": "Two friends on a bench: one has just answered with a hand on the chest, now turning an open palm toward the other and waiting, soft park light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 247,
@@ -386,28 +421,34 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 26,
-      "semanticCue": "week/period: seven days in a row",
+      "semanticCue": "calendar week/period (星期, 日期): a seven-day week row",
       "meaningVi": "kỳ, thời kỳ",
       "artwork": {
         "file": "qi-period-r2.webp",
-        "brief": "Seven small paper lanterns in a horizontal row on a wooden beam, the third one glowing, a brush and a calendar sheet blank beside, warm light.",
+        "brief": "A large paper wall calendar block hung on a wooden wall with one clearly visible horizontal row of exactly seven equal blank cells, a red brush-ink ring around the third cell, a brush pot and ink stone on the desk below, morning window light on paper.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic weekday labels over the seven cells; no digits or letters in the image.",
+      "avoid": "no lanterns, no random objects counted as days",
+      "reviewedExamples": true
     },
     {
       "id": 12,
       "hanzi": "千",
       "set": "syllabus-l1",
       "kind": "counting",
-      "overlay": "numeral-badge",
+      "overlay": "banknote-denomination",
       "batchOrder": 27,
-      "semanticCue": "a very large heap: thousand",
+      "semanticCue": "one thousand: a single stylised fictional large banknote (not a heap of coins)",
       "meaningVi": "nghìn",
       "artwork": {
         "file": "qian-thousand-r2.webp",
-        "brief": "A large cloth sack overflowing with a huge heap of coins on a counter, a scale beside it, warm light, the heap is clearly many many times larger than a handful.",
+        "brief": "A single large stylised fictional paper banknote in gold and deep violet with ornate guilloche borders and a blank empty rectangular panel in the centre reserved for a value, lying on a lacquered desk beside a brass inkwell, soft lamp light, no portrait of a real person, no real currency design.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic denomination \"1000\" centred in the blank panel (~50% width, ~50% height), large enough for AA contrast.",
+      "avoid": "no coins, no heap or stack, no sack, no drawn digits",
+      "reviewedExamples": true
     },
     {
       "id": 72,
@@ -422,7 +463,8 @@
         "file": "shen-what-part-r2.webp",
         "brief": "A customer between several street food stalls pointing at different dishes with an undecided face, steam and lanterns, night market light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 10,
@@ -431,13 +473,14 @@
       "kind": "counting",
       "overlay": "numeral-badge",
       "batchOrder": 29,
-      "semanticCue": "exactly 10 fingers visible",
+      "semanticCue": "exactly ten (十个): two open hands, five fingers each",
       "meaningVi": "mười",
       "artwork": {
         "file": "shi-ten-r2.webp",
-        "brief": "Two open hands held up with all ten fingers spread wide, warm window light, soft linen sleeves, plain background.",
+        "brief": "Two open hands held up side by side with palms facing the viewer, exactly five fingers spread on each hand and ten fingers in total, anatomically correct, warm window light, soft linen sleeves, plain background.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 252,
@@ -452,7 +495,8 @@
         "file": "shi-know-r2.webp",
         "brief": "Two people spotting each other across a lantern-lit market, one raising a hand in recognition with a delighted smile, crowd softly blurred.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 255,
@@ -461,13 +505,14 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 31,
-      "semanticCue": "matter/affair: handling a matter",
+      "semanticCue": "matter handled: clerk settles a matter, visitor relieved (事情, 没事)",
       "meaningVi": "việc, sự việc",
       "artwork": {
         "file": "shi-matter-r2.webp",
-        "brief": "A clerk at a wooden desk with a stack of papers looking up at a visitor who raises an inquiring hand, brass lamp, warm office light.",
+        "brief": "A clerk at a wooden desk handing back a stamped paper to a visitor who smiles with relief and waves a hand as if saying no problem, a stack of papers and a brass lamp, warm office light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 256,
@@ -482,7 +527,8 @@
         "file": "shi-look-r2.webp",
         "brief": "A family on a sofa facing a glowing old television, its light on their faces, a dark room otherwise, tea cups on the table; the screen shows a soft blurred glow only.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 63,
@@ -497,7 +543,8 @@
         "file": "shi-be-r2.webp",
         "brief": "A student with a satchel and a lanyard standing at a school gate, a hand on the chest while introducing themselves to a smiling teacher, morning light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 57,
@@ -512,7 +559,8 @@
         "file": "ta-he-r2.webp",
         "brief": "A man in a grey jacket teaching at a green chalkboard, a student at the front pointing toward him while introducing him to a visitor, classroom light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 258,
@@ -527,7 +575,8 @@
         "file": "ta-it-r2.webp",
         "brief": "A small cat curled on a cushion by a window, a child's hand pointing toward it, soft afternoon light, wooden floor.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 259,
@@ -542,7 +591,8 @@
         "file": "ti-question-r2.webp",
         "brief": "A student at a desk stuck on an exam paper with chin on hand and furrowed brow, a pencil, a lamp, paper covered only in blurred grey lines.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 260,
@@ -557,7 +607,8 @@
         "file": "tiao-strip-r2.webp",
         "brief": "A single long straight country road running to the horizon between poplar trees, one small traveller walking, golden evening light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 263,
@@ -572,7 +623,8 @@
         "file": "xi-rest-r2.webp",
         "brief": "A person resting on a bench under a big tree with eyes closed, a hand on the chest breathing calmly, a cup of tea beside, dappled light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 272,
@@ -581,13 +633,14 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 39,
-      "semanticCue": "kind/style: comparing how it looks",
+      "semanticCue": "same / how about it (一样, 怎么样): two matching garments compared",
       "meaningVi": "kiểu, dạng",
       "artwork": {
         "file": "yang-kind-r2.webp",
-        "brief": "A tailor holding two garment styles out to a customer who tilts the head thoughtfully, fabric bolts behind, warm shop light.",
+        "brief": "A tailor holding up two garments with the identical pattern side by side toward a customer who tilts their head and compares them thoughtfully, fabric bolts behind, warm shop light on silk and cotton.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 77,
@@ -602,7 +655,8 @@
         "file": "ye-also-r2.webp",
         "brief": "Two people sitting opposite each other each holding a teacup in the same pose, one smiling and pointing to themselves as if saying me too, warm light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 273,
@@ -617,7 +671,8 @@
         "file": "yi-suitable-r2.webp",
         "brief": "A fruit stall with a huge overflowing crate of fruit at a bargain, a shopper happily holding a full bag, a plain blank wooden price board, sunny market.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 64,
@@ -626,13 +681,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 42,
-      "semanticCue": "having: possessing a pet",
+      "semanticCue": "having (有): holding something one owns",
       "meaningVi": "có",
       "artwork": {
         "file": "you-have-r2.webp",
-        "brief": "A woman cradling a cat in her arms and smiling, living room with warm lamp light, wooden shelf behind.",
+        "brief": "A woman smiling warmly while cradling a small potted bonsai tree in both arms, a living room with warm lamp light and a wooden shelf behind, evidently hers.",
         "status": "pending-artwork"
-      }
+      },
+      "avoid": "no cat (reserved for the pronoun 它)",
+      "reviewedExamples": true
     },
     {
       "id": 193,
@@ -647,7 +704,8 @@
         "file": "yu-language-r2.webp",
         "brief": "Two people conversing across a table with flowing ribbons of ink swirling between them as loose ink swirls, no legible characters, warm light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 278,
@@ -656,13 +714,15 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 44,
-      "semanticCue": "again later: see you again",
+      "semanticCue": "again / see you again (再见, 再来): wave goodbye with a promise to return",
       "meaningVi": "lại, nữa",
       "artwork": {
         "file": "zai-again-r2.webp",
-        "brief": "A shopkeeper turning a blank wooden sign to closed and waving at a customer who is leaving, evening light, a rising moon in the window.",
+        "brief": "A shopkeeper in the doorway of a lantern-lit shop waving warmly at a customer who is leaving and turning back to wave, a rising moon above the tiled roofs, evening light on wood and paper.",
         "status": "pending-artwork"
-      }
+      },
+      "avoid": "no closed sign",
+      "reviewedExamples": true
     },
     {
       "id": 279,
@@ -677,7 +737,8 @@
         "file": "zen-how-r2.webp",
         "brief": "A child with a bicycle at a fork in the road where a bus stop and a footpath also lead to a school in the distance, thoughtful pose, morning light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 283,
@@ -686,13 +747,16 @@
       "kind": "lexical",
       "overlay": "example-caption",
       "batchOrder": 46,
-      "semanticCue": "not knowing: shrug and puzzled face",
+      "semanticCue": "knowing (知道 biết): confident knowledge being shared; NOT a shrug or puzzled look",
       "meaningVi": "biết",
       "artwork": {
         "file": "zhi-know-r2.webp",
-        "brief": "A person with raised open palms and a puzzled tilted head, shrugging in a library aisle, books softly lit by a lamp.",
+        "brief": "A confident librarian resting one hand on an open book and pointing with the other toward the right shelf, a student nodding in clear understanding with a bright smile, tall bookshelves softly lit by a brass lamp, warm wood tones.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Example caption 知道 (biết). If a negative contrast is ever added it must be a separate overlay 不知道, never the primary image.",
+      "avoid": "no shrugging, no puzzled face, no raised empty palms",
+      "reviewedExamples": true
     },
     {
       "id": 284,
@@ -707,7 +771,8 @@
         "file": "zhi-only-r2.webp",
         "brief": "A single teacup alone on a tray with the teapot and other cups pushed aside, one person pouring only for themselves, warm light.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 190,
@@ -722,22 +787,26 @@
         "file": "zi-character-r2.webp",
         "brief": "A child holding a brush above blank rice paper, a teacher's hand gently guiding the child's hand, ink stone and soft lamp; the paper stays blank.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 11,
       "hanzi": "百",
       "set": "syllabus-l1",
       "kind": "counting",
-      "overlay": "numeral-badge",
+      "overlay": "banknote-denomination",
       "batchOrder": 49,
-      "semanticCue": "10 stacks of 10 = a hundred; grid is clearly regular",
+      "semanticCue": "one hundred: a single stylised fictional banknote (not stacks of coins)",
       "meaningVi": "trăm",
       "artwork": {
         "file": "bai-hundred-r2.webp",
-        "brief": "Ten identical neat stacks of ten wooden coins each, arranged in a perfect grid on a lacquered table, soft light, every stack exactly the same height.",
+        "brief": "A single stylised fictional paper banknote in teal and cream with fine guilloche borders and a blank empty rectangular panel in the centre reserved for a value, resting on a lacquered desk beside a brush pot, soft window light, no portrait of a real person, no real currency design.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic denomination \"100\" centred in the blank panel (~50% width, ~50% height).",
+      "avoid": "no coins, no stacks, no grid of items, no drawn digits",
+      "reviewedExamples": true
     },
     {
       "id": 9,
@@ -752,37 +821,44 @@
         "file": "jiu-nine-r2.webp",
         "brief": "Exactly nine round paper lanterns in a neat three by three grid hanging against a night sky, each softly glowing, tidy and countable.",
         "status": "pending-artwork"
-      }
+      },
+      "reviewedExamples": true
     },
     {
       "id": 154,
       "hanzi": "今",
       "set": "syllabus-l1",
       "kind": "contrast",
-      "overlay": "contrast-pair",
+      "overlay": "calendar-date",
       "batchOrder": 51,
-      "semanticCue": "present: vivid, bright, now",
+      "semanticCue": "today: the same study as the paired image, the date ringed on a wall calendar block, bright daylight",
       "meaningVi": "nay, hôm nay",
       "artwork": {
         "file": "jin-today-r2.webp",
-        "brief": "A bright sunlit study at midday, a person at the desk with a fresh calendar page, strong direct sun on wooden floor, saturated warm colours that say right now.",
+        "brief": "A bright sunlit study with a person at a wooden desk, a large wall calendar block of blank date cells on the right wall with one cell near the middle marked by a bright red brush ring, strong warm sun on the floor, saturated colours.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic paired date card: 今天 (hôm nay) = date D beside 昨天 (hôm qua) = D-1, same card geometry on both images; calendar cells stay blank in the image.",
+      "avoid": "no drawn digits or letters, not merely light vs dusk",
+      "reviewedExamples": true
     },
     {
       "id": 156,
       "hanzi": "昨",
       "set": "syllabus-l1",
       "kind": "contrast",
-      "overlay": "contrast-pair",
+      "overlay": "calendar-date",
       "batchOrder": 52,
-      "semanticCue": "past: faded, empty chair, yesterday",
+      "semanticCue": "yesterday: the same study as the paired image, the previous date crossed out on the calendar block, muted evening light",
       "meaningVi": "hôm qua",
       "artwork": {
         "file": "zuo-yesterday-r2.webp",
-        "brief": "The same study at dusk in muted desaturated colours, an empty chair pushed back and a crumpled calendar page on the floor, the lamp already off, faded light.",
+        "brief": "The same study at dusk with a person's empty chair pushed back from the wooden desk, the same wall calendar block of blank date cells on the right wall with the cell just left of the middle marked by a soft grey brush stroke crossing it out, muted desaturated colours, lamp switched off.",
         "status": "pending-artwork"
-      }
+      },
+      "overlaySpec": "Deterministic paired date card: 昨天 (hôm qua) = D-1 beside 今天 (hôm nay) = D, same geometry as the 今 image.",
+      "avoid": "no drawn digits or letters, not merely dusk lighting",
+      "reviewedExamples": true
     }
   ]
 }

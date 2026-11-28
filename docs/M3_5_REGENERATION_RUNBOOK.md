@@ -26,3 +26,14 @@ Copy `docs/workflow-drafts/mnemonic-art-remediation.yml` → `.github/workflows/
 
 ## Not done yet (waiting for generation)
 Integration of images, `learningApproval.json` changes and Preview acceptance depend on QC-accepted outputs; until then the current deterministic visuals remain.
+
+## Pre-spend semantic review (revision after independent review of 5698e3f) — still NO paid call
+- `remediationArt.json` briefs/cues/overlays corrected against the approved examples in `beginner200.json`. Changed: 非 (now "not ordinary" cue; 非洲 = sound-name), 知 (knowing, not shrug), 百/千 (single fictional banknote + deterministic `100`/`1000` overlay, no coins), 零 (scoreboard + `0` overlay), 今/昨 (paired calendar-date overlay), 租 (rent label/contrast 租 vs 买), 期 (seven-cell calendar week row), plus 机 个 第 很 块 两 十 有 再 号 样 事. New fields `overlaySpec`, `avoid`, `reviewedExamples`. Numerals/labels/dates are never drawn by the model (`Absolutely no text` is in every prompt).
+- Tests: `scripts/mnemonic-art/remediation-semantics.test.mjs` (in `pnpm test:mnemonic-art`).
+
+## Ledger continuity across ALL THREE launchers (workflow-only PR, owner copies 3 files)
+Findings: active pilot listed only `--workflow mnemonic-art-pilot.yml`; active production regex was `(pilot|production)`. After a remediation run both would see a stale head and could restart from an old manifest. A failed preflight run (no artifact) would become the "latest" run and block the chain.
+Patch (drafts in `docs/workflow-drafts/`, identical logic, owner-gate/actor/environment/concurrency untouched):
+1. `mnemonic-art-pilot.yml`: list all workflows, regex `(pilot|production|remediation)`, sort by `createdAt` (recover input unchanged).
+2. `mnemonic-art-production.yml` and `mnemonic-art-remediation.yml`: regex adds `remediation`; a candidate run is skipped ONLY if it has zero artifacts AND every job has no steps or a skipped `Generate` step; any other run (success, Generate ran/failed/cancelled, API error) is the ledger head. Fail closed.
+Workflow-only PR plan: branch from main, copy those three files to `.github/workflows/`, no other changes; CI = `pnpm test:mnemonic-art` + node24 pin tests; then dispatch only after owner QC of the corrected prompt matrix and explicit go.

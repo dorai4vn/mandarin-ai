@@ -127,8 +127,8 @@ jobs:
         run: |
           set -euo pipefail
           # Latest completed prior run of this workflow, excluding this run and runs skipped by the guard (they ran no job).
-          gh run list --repo "$GH_REPO" --workflow mnemonic-art-pilot.yml --status completed --limit 100 \
-            --json databaseId,conclusion > runs.json
+          gh run list --repo "$GH_REPO" --status completed --limit 200 \
+            --json databaseId,conclusion,workflowName,createdAt > runs.json
           exclude="0"
           if [ -n "$RECOVER_RUN" ]; then
             # One-time recovery of the exact run that failed in input validation BEFORE any paid call.
@@ -147,7 +147,8 @@ jobs:
             exclude="$RECOVER_RUN"
           fi
           latest=$(jq -c --argjson me "$THIS_RUN" --argjson ex "$exclude" \
-            '[.[] | select(.databaseId != $me and .databaseId != $ex) | select(.conclusion != "skipped")] | .[0] // empty' runs.json)
+            '[.[] | select(.workflowName | test("^Mnemonic artwork (pilot|production|remediation) \\(manual\\)$"))
+                  | select(.databaseId != $me and .databaseId != $ex and .conclusion != "skipped")] | sort_by(.createdAt) | reverse | .[0] // empty' runs.json)
           if [ "$IN_FIRST" = "true" ]; then
             [ -z "$latest" ] || { echo "first_run=true refused: a previous pilot run exists ($latest). Use previous_run_id."; exit 1; }
           else
