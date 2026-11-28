@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { HanziText } from '@/components/Hanzi';
 import { HANZI_HISTORY } from './data';
 import { MnemonicCard } from './MnemonicCard';
+import { LearningVisualCard } from './LearningVisualCard';
+import { hasLearningVisual } from './learning';
 import {
   clampIndex,
   missingStages,
@@ -277,7 +279,11 @@ function HistoryPanel({ glyph, history }: { glyph: string; history: History }) {
       </p>
 
       <div className="mt-2" data-testid="hanzi-mnemonic-wrap">
-        <MnemonicCard glyph={glyph} />
+        {hasLearningVisual(glyph) ? (
+          <LearningVisualCard glyph={glyph} inline />
+        ) : (
+          <MnemonicCard glyph={glyph} />
+        )}
       </div>
 
       <details

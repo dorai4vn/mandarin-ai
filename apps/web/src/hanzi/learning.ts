@@ -1,0 +1,89 @@
+import approval from './learningApproval.json';
+import { BEGINNER, activeChars, type BeginnerChar } from './beginner200';
+import { REMEDIATION_BY_HANZI, type Remediation } from './artworkRemediation';
+
+/**
+ * Shared learner-facing resolver (M3.5 release fix). For each of the 246 active characters it
+ * returns the ONE accepted representation recorded in learningApproval.json:
+ *  - image / image-caption: the accepted original image (193 + 1 retained with caption);
+ *  - contextual / counting / contrast: deterministic remediation (the 52 non-recommended original
+ *    images are never resolved here, so they never reach the learning DOM).
+ * Originals and the audit ledger stay untouched and are only reachable from the audit route.
+ */
+export type LearningRepresentation =
+  'image' | 'image-caption' | 'contextual' | 'counting' | 'contrast';
+
+interface ApprovalEntry {
+  hanzi: string;
+  representation: LearningRepresentation;
+  image: string | null;
+  /** Learner-facing caption (image-caption only). */
+  captionVi?: string;
+}
+
+export interface LearningVisual {
+  char: BeginnerChar;
+  representation: LearningRepresentation;
+  /** Present only for image / image-caption. */
+  imageSrc: string | null;
+  remediation: Remediation | null;
+  captionVi: string | null;
+}
+
+const IMAGE_FILE = /^[a-z0-9-]+\.webp$/;
+
+const ENTRIES = (approval as { entries: ApprovalEntry[] }).entries;
+const BY_HANZI = new Map(ENTRIES.map((e) => [e.hanzi, e]));
+const CHAR_BY_HANZI = new Map(activeChars(BEGINNER).map((c) => [c.hanzi, c]));
+
+/** Clean educational labels (no audit verdicts, no technical rationale). */
+export const REPRESENTATION_LABEL: Record<LearningRepresentation, string> = {
+  image: 'Hình gợi nhớ',
+  'image-caption': 'Hình gợi nhớ',
+  contextual: 'Câu ví dụ',
+  counting: 'Đếm số',
+  contrast: 'So sánh',
+};
+
+export function resolveLearningVisual(hanzi: string): LearningVisual | null {
+  const e = BY_HANZI.get(hanzi);
+  const char = CHAR_BY_HANZI.get(hanzi);
+  if (!e || !char) return null;
+  const hasImage = e.representation === 'image' || e.representation === 'image-caption';
+  if (hasImage && (!e.image || !IMAGE_FILE.test(e.image) || e.image !== char.artwork.file))
+    return null;
+  if (!hasImage && e.image !== null) return null;
+  const remediation = REMEDIATION_BY_HANZI.get(hanzi) ?? null;
+  return {
+    char,
+    representation: e.representation,
+    imageSrc: hasImage ? `/mnemonic-candidates/${e.image}` : null,
+    remediation,
+    captionVi: e.representation === 'image-caption' ? (e.captionVi ?? null) : null,
+  };
+}
+
+export const hasLearningVisual = (hanzi: string): boolean => resolveLearningVisual(hanzi) !== null;
+
+/** All active characters in syllabus source order. */
+export function learningList(): LearningVisual[] {
+  return [...activeChars(BEGINNER)]
+    .sort((a, b) => (a.sourceOrder ?? 0) - (b.sourceOrder ?? 0))
+    .map((c) => resolveLearningVisual(c.hanzi))
+    .filter((v): v is LearningVisual => v !== null);
+}
+
+export function learningStats() {
+  const list = learningList();
+  const n = (r: LearningRepresentation) => list.filter((v) => v.representation === r).length;
+  return {
+    total: list.length,
+    image: n('image'),
+    imageCaption: n('image-caption'),
+    contextual: n('contextual'),
+    counting: n('counting'),
+    contrast: n('contrast'),
+    withOriginalImage: list.filter((v) => v.imageSrc).length,
+    remediation: list.length - n('image'),
+  };
+}

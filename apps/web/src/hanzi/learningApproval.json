@@ -1,0 +1,1238 @@
+{
+  "approvedBy": "owner",
+  "evidence": "PR #30 comment 7245795473 (owner visually accepted corrected solutions, not rejected originals)",
+  "scope": "Per-character learning eligibility of the ACTUAL accepted representation only. 'image' = accepted original image (193); 'image-caption' = retained original + required caption (1); contextual/counting/contrast = deterministic remediation, original image NOT eligible (52). This does not approve any image listed with image:null.",
+  "entries": [
+    {
+      "hanzi": "爱",
+      "representation": "image",
+      "image": "ai-love.webp"
+    },
+    {
+      "hanzi": "八",
+      "representation": "image",
+      "image": "ba-eight.webp"
+    },
+    {
+      "hanzi": "爸",
+      "representation": "image",
+      "image": "ba-dad.webp"
+    },
+    {
+      "hanzi": "吧",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "白",
+      "representation": "image",
+      "image": "bai-white.webp"
+    },
+    {
+      "hanzi": "百",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "班",
+      "representation": "image",
+      "image": "ban-class.webp"
+    },
+    {
+      "hanzi": "半",
+      "representation": "image",
+      "image": "ban-half.webp"
+    },
+    {
+      "hanzi": "包",
+      "representation": "image",
+      "image": "bao-bag.webp"
+    },
+    {
+      "hanzi": "杯",
+      "representation": "image",
+      "image": "bei-cup.webp"
+    },
+    {
+      "hanzi": "本",
+      "representation": "image",
+      "image": "ben-volume.webp"
+    },
+    {
+      "hanzi": "边",
+      "representation": "image",
+      "image": "bian-side.webp"
+    },
+    {
+      "hanzi": "便",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "病",
+      "representation": "image",
+      "image": "bing-sick.webp"
+    },
+    {
+      "hanzi": "不",
+      "representation": "image",
+      "image": "bu-not.webp"
+    },
+    {
+      "hanzi": "菜",
+      "representation": "image",
+      "image": "cai-vegetable.webp"
+    },
+    {
+      "hanzi": "茶",
+      "representation": "image",
+      "image": "cha-tea.webp"
+    },
+    {
+      "hanzi": "常",
+      "representation": "image",
+      "image": "chang-often.webp"
+    },
+    {
+      "hanzi": "唱",
+      "representation": "image",
+      "image": "chang-sing.webp"
+    },
+    {
+      "hanzi": "超",
+      "representation": "image",
+      "image": "chao-overtake.webp"
+    },
+    {
+      "hanzi": "车",
+      "representation": "image",
+      "image": "che-vehicle.webp"
+    },
+    {
+      "hanzi": "吃",
+      "representation": "image",
+      "image": "chi-eat.webp"
+    },
+    {
+      "hanzi": "出",
+      "representation": "image",
+      "image": "chu-exit.webp"
+    },
+    {
+      "hanzi": "穿",
+      "representation": "image",
+      "image": "chuan-wear.webp"
+    },
+    {
+      "hanzi": "床",
+      "representation": "image",
+      "image": "chuang-bed.webp"
+    },
+    {
+      "hanzi": "打",
+      "representation": "image",
+      "image": "da-hit.webp"
+    },
+    {
+      "hanzi": "大",
+      "representation": "image",
+      "image": "da-big.webp"
+    },
+    {
+      "hanzi": "蛋",
+      "representation": "image",
+      "image": "dan-egg.webp"
+    },
+    {
+      "hanzi": "到",
+      "representation": "image",
+      "image": "dao-arrive.webp"
+    },
+    {
+      "hanzi": "道",
+      "representation": "image",
+      "image": "dao-road.webp"
+    },
+    {
+      "hanzi": "得",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "的",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "弟",
+      "representation": "image",
+      "image": "di-younger-brother.webp"
+    },
+    {
+      "hanzi": "第",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "点",
+      "representation": "image",
+      "image": "dian-point.webp"
+    },
+    {
+      "hanzi": "电",
+      "representation": "image",
+      "image": "dian-lightning.webp"
+    },
+    {
+      "hanzi": "东",
+      "representation": "image",
+      "image": "dong-east.webp"
+    },
+    {
+      "hanzi": "都",
+      "representation": "image",
+      "image": "dou-all.webp"
+    },
+    {
+      "hanzi": "读",
+      "representation": "image",
+      "image": "du-read.webp"
+    },
+    {
+      "hanzi": "对",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "多",
+      "representation": "image",
+      "image": "duo-many.webp"
+    },
+    {
+      "hanzi": "儿",
+      "representation": "image",
+      "image": "er-child.webp"
+    },
+    {
+      "hanzi": "二",
+      "representation": "image",
+      "image": "er-two.webp"
+    },
+    {
+      "hanzi": "饭",
+      "representation": "image",
+      "image": "fan-meal.webp"
+    },
+    {
+      "hanzi": "房",
+      "representation": "image",
+      "image": "fang-house.webp"
+    },
+    {
+      "hanzi": "飞",
+      "representation": "image",
+      "image": "fei-fly.webp"
+    },
+    {
+      "hanzi": "非",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "分",
+      "representation": "image",
+      "image": "fen-divide.webp"
+    },
+    {
+      "hanzi": "服",
+      "representation": "image",
+      "image": "fu-clothes.webp"
+    },
+    {
+      "hanzi": "高",
+      "representation": "image",
+      "image": "gao-tall.webp"
+    },
+    {
+      "hanzi": "哥",
+      "representation": "image",
+      "image": "ge-older-brother.webp"
+    },
+    {
+      "hanzi": "歌",
+      "representation": "image",
+      "image": "ge-song.webp"
+    },
+    {
+      "hanzi": "个",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "给",
+      "representation": "image",
+      "image": "gei-give.webp"
+    },
+    {
+      "hanzi": "工",
+      "representation": "image",
+      "image": "gong-work.webp"
+    },
+    {
+      "hanzi": "公",
+      "representation": "image",
+      "image": "gong-public.webp"
+    },
+    {
+      "hanzi": "狗",
+      "representation": "image",
+      "image": "gou-dog.webp"
+    },
+    {
+      "hanzi": "关",
+      "representation": "image",
+      "image": "guan-close.webp"
+    },
+    {
+      "hanzi": "贵",
+      "representation": "image",
+      "image": "gui-costly.webp"
+    },
+    {
+      "hanzi": "国",
+      "representation": "image",
+      "image": "guo-country.webp"
+    },
+    {
+      "hanzi": "果",
+      "representation": "image",
+      "image": "guo-fruit.webp"
+    },
+    {
+      "hanzi": "还",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "孩",
+      "representation": "image",
+      "image": "hai-kid.webp"
+    },
+    {
+      "hanzi": "汉",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "好",
+      "representation": "image",
+      "image": "hao-good.webp"
+    },
+    {
+      "hanzi": "号",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "喝",
+      "representation": "image",
+      "image": "he-drink.webp"
+    },
+    {
+      "hanzi": "和",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "很",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "后",
+      "representation": "image",
+      "image": "hou-behind.webp"
+    },
+    {
+      "hanzi": "候",
+      "representation": "image",
+      "image": "hou-wait.webp"
+    },
+    {
+      "hanzi": "话",
+      "representation": "image",
+      "image": "hua-speech.webp"
+    },
+    {
+      "hanzi": "欢",
+      "representation": "image",
+      "image": "huan-joy.webp"
+    },
+    {
+      "hanzi": "回",
+      "representation": "image",
+      "image": "hui-return.webp"
+    },
+    {
+      "hanzi": "会",
+      "representation": "image",
+      "image": "hui-can.webp"
+    },
+    {
+      "hanzi": "火",
+      "representation": "image",
+      "image": "huo-fire.webp"
+    },
+    {
+      "hanzi": "机",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "鸡",
+      "representation": "image",
+      "image": "ji-chicken.webp"
+    },
+    {
+      "hanzi": "几",
+      "representation": "image",
+      "image": "ji-how-many.webp"
+    },
+    {
+      "hanzi": "家",
+      "representation": "image",
+      "image": "jia-home.webp"
+    },
+    {
+      "hanzi": "间",
+      "representation": "image",
+      "image": "jian-between.webp"
+    },
+    {
+      "hanzi": "见",
+      "representation": "image",
+      "image": "jian-meet.webp"
+    },
+    {
+      "hanzi": "件",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "叫",
+      "representation": "image",
+      "image": "jiao-call.webp"
+    },
+    {
+      "hanzi": "姐",
+      "representation": "image",
+      "image": "jie-older-sister.webp"
+    },
+    {
+      "hanzi": "今",
+      "representation": "contrast",
+      "image": null
+    },
+    {
+      "hanzi": "九",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "觉",
+      "representation": "image",
+      "image": "jue-feel.webp"
+    },
+    {
+      "hanzi": "开",
+      "representation": "image",
+      "image": "kai-open.webp"
+    },
+    {
+      "hanzi": "看",
+      "representation": "image",
+      "image": "kan-look.webp"
+    },
+    {
+      "hanzi": "可",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "客",
+      "representation": "image",
+      "image": "ke-guest.webp"
+    },
+    {
+      "hanzi": "课",
+      "representation": "image",
+      "image": "ke-lesson.webp"
+    },
+    {
+      "hanzi": "口",
+      "representation": "image",
+      "image": "kou-mouth.webp"
+    },
+    {
+      "hanzi": "块",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "来",
+      "representation": "image",
+      "image": "lai-come.webp"
+    },
+    {
+      "hanzi": "老",
+      "representation": "image",
+      "image": "lao-old.webp"
+    },
+    {
+      "hanzi": "了",
+      "representation": "image",
+      "image": "le-completed.webp"
+    },
+    {
+      "hanzi": "冷",
+      "representation": "image",
+      "image": "leng-cold.webp"
+    },
+    {
+      "hanzi": "里",
+      "representation": "image",
+      "image": "li-inside.webp"
+    },
+    {
+      "hanzi": "两",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "亮",
+      "representation": "image",
+      "image": "liang-bright.webp"
+    },
+    {
+      "hanzi": "零",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "六",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "妈",
+      "representation": "image",
+      "image": "ma-mom.webp"
+    },
+    {
+      "hanzi": "吗",
+      "representation": "image",
+      "image": "ma-question.webp"
+    },
+    {
+      "hanzi": "买",
+      "representation": "image",
+      "image": "mai-buy.webp"
+    },
+    {
+      "hanzi": "卖",
+      "representation": "image",
+      "image": "mai-sell.webp"
+    },
+    {
+      "hanzi": "忙",
+      "representation": "image",
+      "image": "mang-busy.webp"
+    },
+    {
+      "hanzi": "猫",
+      "representation": "image",
+      "image": "mao-cat.webp"
+    },
+    {
+      "hanzi": "么",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "没",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "妹",
+      "representation": "image",
+      "image": "mei-younger-sister.webp"
+    },
+    {
+      "hanzi": "们",
+      "representation": "image",
+      "image": "men-plural.webp"
+    },
+    {
+      "hanzi": "米",
+      "representation": "image",
+      "image": "mi-rice.webp"
+    },
+    {
+      "hanzi": "面",
+      "representation": "image",
+      "image": "mian-noodles.webp"
+    },
+    {
+      "hanzi": "名",
+      "representation": "image",
+      "image": "ming-name.webp"
+    },
+    {
+      "hanzi": "明",
+      "representation": "image",
+      "image": "ming-bright.webp"
+    },
+    {
+      "hanzi": "哪",
+      "representation": "image",
+      "image": "na-which.webp"
+    },
+    {
+      "hanzi": "那",
+      "representation": "image",
+      "image": "na-that.webp"
+    },
+    {
+      "hanzi": "奶",
+      "representation": "image",
+      "image": "nai-milk.webp"
+    },
+    {
+      "hanzi": "男",
+      "representation": "image",
+      "image": "nan-man.webp"
+    },
+    {
+      "hanzi": "脑",
+      "representation": "image",
+      "image": "nao-brain.webp"
+    },
+    {
+      "hanzi": "呢",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "能",
+      "representation": "image",
+      "image": "neng-able.webp"
+    },
+    {
+      "hanzi": "你",
+      "representation": "image",
+      "image": "ni-you.webp"
+    },
+    {
+      "hanzi": "年",
+      "representation": "image",
+      "image": "nian-year.webp"
+    },
+    {
+      "hanzi": "您",
+      "representation": "image",
+      "image": "nin-polite.webp"
+    },
+    {
+      "hanzi": "牛",
+      "representation": "image",
+      "image": "niu-ox.webp"
+    },
+    {
+      "hanzi": "女",
+      "representation": "image",
+      "image": "nu-woman.webp"
+    },
+    {
+      "hanzi": "朋",
+      "representation": "image",
+      "image": "peng-companion.webp"
+    },
+    {
+      "hanzi": "漂",
+      "representation": "image",
+      "image": "piao-pretty.webp"
+    },
+    {
+      "hanzi": "苹",
+      "representation": "image",
+      "image": "ping-apple-part.webp"
+    },
+    {
+      "hanzi": "七",
+      "representation": "image",
+      "image": "qi-seven.webp"
+    },
+    {
+      "hanzi": "期",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "起",
+      "representation": "image",
+      "image": "qi-rise.webp"
+    },
+    {
+      "hanzi": "气",
+      "representation": "image",
+      "image": "qi-air.webp"
+    },
+    {
+      "hanzi": "千",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "前",
+      "representation": "image",
+      "image": "qian-front.webp"
+    },
+    {
+      "hanzi": "钱",
+      "representation": "image",
+      "image": "qian-money.webp"
+    },
+    {
+      "hanzi": "请",
+      "representation": "image",
+      "image": "qing-please.webp"
+    },
+    {
+      "hanzi": "去",
+      "representation": "image",
+      "image": "qu-go.webp"
+    },
+    {
+      "hanzi": "热",
+      "representation": "image",
+      "image": "re-hot.webp"
+    },
+    {
+      "hanzi": "人",
+      "representation": "image",
+      "image": "ren-person.webp"
+    },
+    {
+      "hanzi": "认",
+      "representation": "image",
+      "image": "ren-recognise.webp"
+    },
+    {
+      "hanzi": "日",
+      "representation": "image",
+      "image": "ri-sun.webp"
+    },
+    {
+      "hanzi": "三",
+      "representation": "image",
+      "image": "san-three.webp"
+    },
+    {
+      "hanzi": "商",
+      "representation": "image",
+      "image": "shang-trade.webp"
+    },
+    {
+      "hanzi": "上",
+      "representation": "image",
+      "image": "shang-up.webp"
+    },
+    {
+      "hanzi": "少",
+      "representation": "image",
+      "image": "shao-few.webp"
+    },
+    {
+      "hanzi": "谁",
+      "representation": "image",
+      "image": "shei-who.webp"
+    },
+    {
+      "hanzi": "什",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "生",
+      "representation": "image",
+      "image": "sheng-grow.webp"
+    },
+    {
+      "hanzi": "师",
+      "representation": "image",
+      "image": "shi-teacher.webp"
+    },
+    {
+      "hanzi": "十",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "时",
+      "representation": "image",
+      "image": "shi-time.webp"
+    },
+    {
+      "hanzi": "识",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "士",
+      "representation": "image",
+      "image": "shi-soldier.webp"
+    },
+    {
+      "hanzi": "市",
+      "representation": "image",
+      "image": "shi-market.webp"
+    },
+    {
+      "hanzi": "事",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "视",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "是",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "手",
+      "representation": "image",
+      "image": "shou-hand.webp"
+    },
+    {
+      "hanzi": "书",
+      "representation": "image",
+      "image": "shu-book.webp"
+    },
+    {
+      "hanzi": "水",
+      "representation": "image",
+      "image": "shui-water.webp"
+    },
+    {
+      "hanzi": "睡",
+      "representation": "image",
+      "image": "shui-sleep.webp"
+    },
+    {
+      "hanzi": "说",
+      "representation": "image-caption",
+      "image": "shuo-speak.webp",
+      "captionVi": "说 = hành động nói; 话 = lời nói; 语 = ngôn ngữ."
+    },
+    {
+      "hanzi": "司",
+      "representation": "image",
+      "image": "si-driver.webp"
+    },
+    {
+      "hanzi": "四",
+      "representation": "image",
+      "image": "si-four.webp"
+    },
+    {
+      "hanzi": "岁",
+      "representation": "image",
+      "image": "sui-age.webp"
+    },
+    {
+      "hanzi": "他",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "它",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "她",
+      "representation": "image",
+      "image": "ta-she.webp"
+    },
+    {
+      "hanzi": "太",
+      "representation": "image",
+      "image": "tai-too-much.webp"
+    },
+    {
+      "hanzi": "题",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "天",
+      "representation": "image",
+      "image": "tian-sky.webp"
+    },
+    {
+      "hanzi": "条",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "听",
+      "representation": "image",
+      "image": "ting-listen.webp"
+    },
+    {
+      "hanzi": "同",
+      "representation": "image",
+      "image": "tong-same.webp"
+    },
+    {
+      "hanzi": "外",
+      "representation": "image",
+      "image": "wai-outside.webp"
+    },
+    {
+      "hanzi": "玩",
+      "representation": "image",
+      "image": "wan-play.webp"
+    },
+    {
+      "hanzi": "晚",
+      "representation": "image",
+      "image": "wan-evening.webp"
+    },
+    {
+      "hanzi": "喂",
+      "representation": "image",
+      "image": "wei-feed.webp"
+    },
+    {
+      "hanzi": "文",
+      "representation": "image",
+      "image": "wen-writing.webp"
+    },
+    {
+      "hanzi": "问",
+      "representation": "image",
+      "image": "wen-ask.webp"
+    },
+    {
+      "hanzi": "我",
+      "representation": "image",
+      "image": "wo-i-me.webp"
+    },
+    {
+      "hanzi": "五",
+      "representation": "counting",
+      "image": null
+    },
+    {
+      "hanzi": "午",
+      "representation": "image",
+      "image": "wu-noon.webp"
+    },
+    {
+      "hanzi": "西",
+      "representation": "image",
+      "image": "xi-west.webp"
+    },
+    {
+      "hanzi": "息",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "习",
+      "representation": "image",
+      "image": "xi-practise.webp"
+    },
+    {
+      "hanzi": "喜",
+      "representation": "image",
+      "image": "xi-happy.webp"
+    },
+    {
+      "hanzi": "系",
+      "representation": "image",
+      "image": "xi-tie.webp"
+    },
+    {
+      "hanzi": "下",
+      "representation": "image",
+      "image": "xia-down.webp"
+    },
+    {
+      "hanzi": "先",
+      "representation": "image",
+      "image": "xian-first.webp"
+    },
+    {
+      "hanzi": "现",
+      "representation": "image",
+      "image": "xian-now.webp"
+    },
+    {
+      "hanzi": "想",
+      "representation": "image",
+      "image": "xiang-think.webp"
+    },
+    {
+      "hanzi": "小",
+      "representation": "image",
+      "image": "xiao-small.webp"
+    },
+    {
+      "hanzi": "校",
+      "representation": "image",
+      "image": "xiao-school.webp"
+    },
+    {
+      "hanzi": "些",
+      "representation": "image",
+      "image": "xie-some.webp"
+    },
+    {
+      "hanzi": "写",
+      "representation": "image",
+      "image": "xie-write.webp"
+    },
+    {
+      "hanzi": "谢",
+      "representation": "image",
+      "image": "xie-thanks.webp"
+    },
+    {
+      "hanzi": "新",
+      "representation": "image",
+      "image": "xin-new.webp"
+    },
+    {
+      "hanzi": "星",
+      "representation": "image",
+      "image": "xing-star.webp"
+    },
+    {
+      "hanzi": "兴",
+      "representation": "image",
+      "image": "xing-delight.webp"
+    },
+    {
+      "hanzi": "休",
+      "representation": "image",
+      "image": "xiu-rest.webp"
+    },
+    {
+      "hanzi": "学",
+      "representation": "image",
+      "image": "xue-study.webp"
+    },
+    {
+      "hanzi": "雪",
+      "representation": "image",
+      "image": "xue-snow.webp"
+    },
+    {
+      "hanzi": "样",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "要",
+      "representation": "image",
+      "image": "yao-want.webp"
+    },
+    {
+      "hanzi": "也",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "一",
+      "representation": "image",
+      "image": "yi-one.webp"
+    },
+    {
+      "hanzi": "衣",
+      "representation": "image",
+      "image": "yi-clothes.webp"
+    },
+    {
+      "hanzi": "医",
+      "representation": "image",
+      "image": "yi-doctor.webp"
+    },
+    {
+      "hanzi": "宜",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "以",
+      "representation": "image",
+      "image": "yi-use.webp"
+    },
+    {
+      "hanzi": "椅",
+      "representation": "image",
+      "image": "yi-chair.webp"
+    },
+    {
+      "hanzi": "影",
+      "representation": "image",
+      "image": "ying-shadow.webp"
+    },
+    {
+      "hanzi": "友",
+      "representation": "image",
+      "image": "you-friend.webp"
+    },
+    {
+      "hanzi": "有",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "雨",
+      "representation": "image",
+      "image": "yu-rain.webp"
+    },
+    {
+      "hanzi": "语",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "元",
+      "representation": "image",
+      "image": "yuan-coin.webp"
+    },
+    {
+      "hanzi": "院",
+      "representation": "image",
+      "image": "yuan-courtyard.webp"
+    },
+    {
+      "hanzi": "月",
+      "representation": "image",
+      "image": "yue-moon.webp"
+    },
+    {
+      "hanzi": "再",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "在",
+      "representation": "image",
+      "image": "zai-at.webp"
+    },
+    {
+      "hanzi": "早",
+      "representation": "image",
+      "image": "zao-early.webp"
+    },
+    {
+      "hanzi": "怎",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "找",
+      "representation": "image",
+      "image": "zhao-search.webp"
+    },
+    {
+      "hanzi": "这",
+      "representation": "image",
+      "image": "zhe-this.webp"
+    },
+    {
+      "hanzi": "真",
+      "representation": "image",
+      "image": "zhen-real.webp"
+    },
+    {
+      "hanzi": "正",
+      "representation": "image",
+      "image": "zheng-upright.webp"
+    },
+    {
+      "hanzi": "知",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "只",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "中",
+      "representation": "image",
+      "image": "zhong-middle.webp"
+    },
+    {
+      "hanzi": "钟",
+      "representation": "image",
+      "image": "zhong-bell.webp"
+    },
+    {
+      "hanzi": "住",
+      "representation": "image",
+      "image": "zhu-live.webp"
+    },
+    {
+      "hanzi": "桌",
+      "representation": "image",
+      "image": "zhuo-table.webp"
+    },
+    {
+      "hanzi": "子",
+      "representation": "image",
+      "image": "zi-child.webp"
+    },
+    {
+      "hanzi": "字",
+      "representation": "contextual",
+      "image": null
+    },
+    {
+      "hanzi": "租",
+      "representation": "contrast",
+      "image": null
+    },
+    {
+      "hanzi": "昨",
+      "representation": "contrast",
+      "image": null
+    },
+    {
+      "hanzi": "作",
+      "representation": "image",
+      "image": "zuo-make.webp"
+    },
+    {
+      "hanzi": "坐",
+      "representation": "image",
+      "image": "zuo-sit.webp"
+    },
+    {
+      "hanzi": "做",
+      "representation": "image",
+      "image": "zuo-do.webp"
+    }
+  ]
+}

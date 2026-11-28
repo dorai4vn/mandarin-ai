@@ -1,0 +1,42 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test.describe('M3.5 learner visual gallery', () => {
+  test('246 cards: 194 images, 52 originals absent, no QC labels', async ({ page }) => {
+    await page.goto('/lab/visual-mnemonic');
+    const grid = page.getByTestId('learning-grid');
+    await expect(grid.locator('li')).toHaveCount(246);
+    await expect(grid.locator('img')).toHaveCount(194);
+    await expect(grid.locator('[data-representation="image"]')).toHaveCount(193);
+    await expect(grid.locator('[data-representation="contextual"]')).toHaveCount(42);
+    await expect(grid.locator('[data-representation="counting"]')).toHaveCount(7);
+    await expect(grid.locator('[data-representation="contrast"]')).toHaveCount(3);
+    await expect(grid.locator('[data-representation="image-caption"]')).toHaveCount(1);
+    for (const h of ['五', '六', '九', '十', '百', '千', '零', '今', '昨', '租', '吧'])
+      await expect(page.getByTestId(`learning-card-${h}`).locator('img')).toHaveCount(0);
+    await expect(page.getByTestId('learning-card-说').locator('img')).toHaveCount(1);
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/UNCERTAIN|FAIL|PASS|chưa duyệt|ứng viên|Ảnh gốc|sơ bộ/);
+    await expect(page.getByTestId('learning-card-千')).toContainText('1000');
+    await expect(page.getByTestId('learning-card-百').locator('[data-banknote="100"]')).toHaveCount(
+      1,
+    );
+  });
+
+  test('keyboard filter and axe', async ({ page }) => {
+    await page.goto('/lab/visual-mnemonic');
+    await page.getByTestId('learning-filter-contextual').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('learning-grid').locator('li')).toHaveCount(42);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
+      [],
+    );
+  });
+
+  test('audit route keeps originals separate', async ({ page }) => {
+    await page.goto('/lab/visual-mnemonic/audit');
+    await expect(page.getByTestId('artwork-qc-grid').locator('li')).toHaveCount(246);
+    await expect(page.getByTestId('artwork-qc-archive-grid').locator('li')).toHaveCount(4);
+  });
+});

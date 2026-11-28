@@ -1,0 +1,120 @@
+'use client';
+import { useState } from 'react';
+import { CountingDiagram } from './CountingDiagram';
+import { VisualConcept } from './VisualConcept';
+import { REPRESENTATION_LABEL, resolveLearningVisual } from './learning';
+
+/**
+ * Learner-facing card shared by the visual gallery and the Hanzi learning flow. Shows only the
+ * accepted representation from the shared resolver; never an original that was not recommended,
+ * and never audit verdicts, QC labels or technical rationale.
+ */
+export function LearningVisualCard({
+  glyph,
+  inline = false,
+}: {
+  glyph: string;
+  /** Inside the Hanzi learning flow: adds the "modern memory aid" notice. */
+  inline?: boolean;
+}) {
+  const v = resolveLearningVisual(glyph);
+  const [broken, setBroken] = useState<string | null>(null);
+  if (!v) return null;
+  const { char, remediation: rem } = v;
+  const card = rem?.card;
+  const example = card ?? char.examples[0];
+  const failed = v.imageSrc !== null && broken === v.imageSrc;
+  const figure = rem?.visual ? (
+    <VisualConcept kind={rem.visual} hanzi={char.hanzi} />
+  ) : rem?.diagram ? (
+    <CountingDiagram spec={rem.diagram} hanzi={char.hanzi} />
+  ) : null;
+
+  return (
+    <article
+      className="flex min-w-0 flex-col overflow-hidden rounded-control border border-line bg-surface text-sm"
+      data-testid={inline ? 'hanzi-mnemonic' : `learning-card-${char.hanzi}`}
+      data-learning-card=""
+      data-representation={v.representation}
+      aria-label={`${char.hanzi} — ${char.pinyin}, ${char.meaningVi}`}
+    >
+      {v.imageSrc && (
+        <div className="aspect-[4/3] w-full bg-surface-muted" data-testid="learning-art">
+          {failed ? (
+            <p className="flex h-full items-center justify-center p-4 text-center text-fg-muted">
+              Không tải được hình minh họa.
+            </p>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={v.imageSrc}
+              alt={`Hình gợi nhớ cho chữ ${char.hanzi} (${char.meaningVi})`}
+              width={1600}
+              height={1200}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+              onError={() => setBroken(v.imageSrc)}
+            />
+          )}
+        </div>
+      )}
+      <div className="flex min-w-0 flex-col gap-2 p-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="min-w-0 break-words" data-testid="learning-head">
+            <span className="text-2xl" lang="zh-Hans">
+              {char.hanzi}
+            </span>{' '}
+            <span className="text-fg-muted">
+              {char.pinyin} · {char.meaningVi}
+            </span>
+          </p>
+          <span
+            className="shrink-0 rounded-control border border-line px-2 py-0.5 text-xs font-semibold text-accent-text"
+            data-testid="learning-kind"
+          >
+            {REPRESENTATION_LABEL[v.representation]}
+          </span>
+        </div>
+        {figure && <div data-testid="learning-figure">{figure}</div>}
+        {example && (
+          <div data-testid="learning-example">
+            <p className="text-lg" lang="zh-Hans">
+              {example.zh}
+            </p>
+            <p>
+              {example.pinyin} — {example.vi}
+            </p>
+            {card?.noteVi && <p className="mt-1 text-fg-muted">{card.noteVi}</p>}
+          </div>
+        )}
+        {card?.more?.map((m) => (
+          <p key={m.zh} data-testid="learning-more">
+            <span lang="zh-Hans">{m.zh}</span> · {m.pinyin} — {m.vi}
+          </p>
+        ))}
+        {card?.contrast && (
+          <div className="border-t border-line pt-2" data-testid="learning-contrast">
+            <p className="text-lg" lang="zh-Hans">
+              {card.contrast.zh}
+            </p>
+            <p>
+              {card.contrast.pinyin} — {card.contrast.vi}
+            </p>
+            <p className="text-fg-muted">{card.contrast.label}</p>
+          </div>
+        )}
+        {v.captionVi && (
+          <p className="text-fg-muted" data-testid="learning-caption">
+            {v.captionVi}
+          </p>
+        )}
+        {inline && (
+          <p className="text-xs font-semibold text-accent-text" data-testid="mnemonic-notice">
+            Gợi nhớ hiện đại — không phải bằng chứng lịch sử
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}

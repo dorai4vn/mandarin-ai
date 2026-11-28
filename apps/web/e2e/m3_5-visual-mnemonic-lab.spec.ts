@@ -23,7 +23,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
   test('artwork shown by default: 246 active primary, 4 archive separate, all unapproved', async ({
     page,
   }) => {
-    await page.goto('/lab/visual-mnemonic');
+    await page.goto('/lab/visual-mnemonic/audit');
     // No checkbox gating, no pilot-first layout, no placeholders.
     await expect(page.getByTestId('mnemonic-preview-toggle')).toHaveCount(0);
     await expect(page.getByTestId('mnemonic-art-pending')).toHaveCount(0);
@@ -59,7 +59,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
   test('remediation status + filters for the 53 FAIL/UNCERTAIN, nothing promoted or hidden', async ({
     page,
   }) => {
-    await page.goto('/lab/visual-mnemonic');
+    await page.goto('/lab/visual-mnemonic/audit');
     const grid = page.getByTestId('artwork-qc-grid');
     await expect(grid.locator('li')).toHaveCount(246);
     await expect(grid.locator('li[data-audit="PASS"]')).toHaveCount(193);
@@ -93,7 +93,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
     const visual = (h: string) =>
       page.getByTestId(`artwork-qc-${h}`).getByTestId('artwork-qc-visual');
     await expect(visual('百').locator('[data-banknote="100"]')).toHaveCount(1);
-    await expect(visual('千').locator('[data-banknote="100"]')).toHaveCount(10);
+    await expect(visual('千').locator('[data-banknote="1000"]')).toHaveCount(1);
     await expect(visual('千')).toContainText('1000');
     await expect(visual('零')).toContainText('0');
     await expect(visual('零').locator('text')).toHaveCount(3);
@@ -145,7 +145,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
   });
 
   test('pilot glyph candidates (人/雨) render real images, not placeholders', async ({ page }) => {
-    await page.goto('/lab/visual-mnemonic');
+    await page.goto('/lab/visual-mnemonic/audit');
     for (const g of ['人', '雨']) {
       const img = page.getByTestId(`artwork-qc-${g}`).locator('img');
       await expect(img).toHaveAttribute('src', /^\/mnemonic-candidates\/.+\.webp$/);
@@ -153,7 +153,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
   });
 
   test('no local theme controls; inherits global theme only', async ({ page }) => {
-    await page.goto('/lab/visual-mnemonic');
+    await page.goto('/lab/visual-mnemonic/audit');
     await expect(page.getByTestId('mnemonic-theme-controls')).toHaveCount(0);
     await expect(page.locator('[data-testid^="mnemonic-theme-"]')).toHaveCount(0);
   });
@@ -170,7 +170,7 @@ test.describe('M3.5 visual mnemonic QC lab', () => {
       }) => {
         await page.addInitScript((t) => localStorage.setItem('mandarin.theme', t), theme);
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/lab/visual-mnemonic');
+        await page.goto('/lab/visual-mnemonic/audit');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page.getByTestId('artwork-qc-山')).toBeVisible();
 
