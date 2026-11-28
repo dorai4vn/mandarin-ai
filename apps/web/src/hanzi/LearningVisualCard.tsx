@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ContextScene } from './ContextScene';
 import { CountingDiagram } from './CountingDiagram';
 import { VisualConcept } from './VisualConcept';
 import { REPRESENTATION_LABEL, resolveLearningVisual } from './learning';
@@ -28,6 +29,8 @@ export function LearningVisualCard({
     <VisualConcept kind={rem.visual} hanzi={char.hanzi} />
   ) : rem?.diagram ? (
     <CountingDiagram spec={rem.diagram} hanzi={char.hanzi} />
+  ) : v.representation === 'contextual' && example ? (
+    <ContextScene hanzi={char.hanzi} zh={example.zh} pinyin={example.pinyin} vi={example.vi} />
   ) : null;
 
   return (
@@ -59,6 +62,14 @@ export function LearningVisualCard({
           )}
         </div>
       )}
+      {figure && (
+        <div
+          className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-surface-muted p-2 [&>svg]:max-h-full [&>svg]:max-w-full"
+          data-testid="learning-figure"
+        >
+          {figure}
+        </div>
+      )}
       <div className="flex min-w-0 flex-col gap-2 p-3">
         <div className="flex items-baseline justify-between gap-2">
           <p className="min-w-0 break-words" data-testid="learning-head">
@@ -76,7 +87,6 @@ export function LearningVisualCard({
             {REPRESENTATION_LABEL[v.representation]}
           </span>
         </div>
-        {figure && <div data-testid="learning-figure">{figure}</div>}
         {example && (
           <div data-testid="learning-example">
             <p className="text-lg" lang="zh-Hans">

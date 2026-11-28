@@ -15,6 +15,8 @@ test.describe('M3.5 learner visual gallery', () => {
     for (const h of ['五', '六', '九', '十', '百', '千', '零', '今', '昨', '租', '吧'])
       await expect(page.getByTestId(`learning-card-${h}`).locator('img')).toHaveCount(0);
     await expect(page.getByTestId('learning-card-说').locator('img')).toHaveCount(1);
+    await expect(grid.locator('[data-testid="context-scene"]')).toHaveCount(42);
+    await expect(grid.locator('[data-testid="learning-figure"]')).toHaveCount(52);
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/UNCERTAIN|FAIL|PASS|chưa duyệt|ứng viên|Ảnh gốc|sơ bộ/);
     await expect(page.getByTestId('learning-card-千')).toContainText('1000');
