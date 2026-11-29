@@ -144,7 +144,7 @@ export function ArtOverlay({
       transform: 'translate(-50%,-50%)',
       textAlign: 'center',
       whiteSpace: 'nowrap',
-      fontSize: '4.4cqw',
+      fontSize: 'max(16px, 4.4cqw)',
       padding: '1cqw 1.8cqw',
     };
     const sub: CSSProperties = { display: 'block', fontSize: '3.8cqw', fontWeight: 600 };
@@ -167,7 +167,14 @@ export function ArtOverlay({
   } else if (kind === 'example-caption') {
     body = (
       <Chip
-        style={{ ...DARK, left: '3%', bottom: '4%', fontSize: '4.6cqw', padding: '1cqw 2.4cqw' }}
+        style={{
+          ...DARK,
+          left: '3%',
+          bottom: '4%',
+          fontSize: 'max(16px, 4.6cqw)',
+          maxWidth: '94%',
+          padding: '1cqw 2.4cqw',
+        }}
       >
         <span lang="zh-Hans">适宜</span> shìyí · thích hợp · <span lang="zh-Hans">便宜</span> piányi
         · rẻ
