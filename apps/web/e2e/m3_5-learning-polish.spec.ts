@@ -86,12 +86,18 @@ for (const vp of SIZES) {
       expect(new Set(m.frames).size).toBe(1);
       expect(m.frames[0]).toBeCloseTo(4 / 3, 1);
       expect(m.overflow).toBe(0);
-      expect(m.nText).toBeGreaterThan(0);
-      expect(m.ov.length).toBe(19);
+      // All 52 temporary visuals (49 r2 + 3 r3) are now images: no SVG fallback scene remains.
+      expect(m.nText).toBe(0);
+      expect(await page.locator('[data-testid="learning-art"] img').count()).toBe(246);
+      // Overlay chips: 10 dialogue + 2 banknote + 32 example-caption + 1 calendar-date + 4 numeral
+      // + 2 scoreboard + 1 rent-sign + 2 calendar-pair.
+      expect(m.ov.length).toBe(54);
+      await expect(page.locator('[data-overlay="rent-sign"] > span')).toContainText('FOR RENT');
+      await expect(page.locator('[data-overlay="calendar-pair"] > span')).toHaveCount(2);
       console.log(
         `${vp.name}/${theme}: card h=${m.heights[0]} minSvgText=${m.minText.toFixed(1)}px`,
       );
-      expect(m.minText).toBeGreaterThanOrEqual(vp.name === 'mobile' ? 11 : 12);
+      if (m.nText > 0) expect(m.minText).toBeGreaterThanOrEqual(vp.name === 'mobile' ? 11 : 12);
       const ratio = (a: number[], b: number[]) => {
         const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
         return (x! + 0.05) / (y! + 0.05);
