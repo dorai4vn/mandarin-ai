@@ -1,12 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { HskModuleHeader } from './HskModuleHeader';
+import { DEFAULT_HSK_LEVEL } from './hskLevels';
 import { LearningVisualCard } from './LearningVisualCard';
-import {
-  REPRESENTATION_LABEL,
-  learningList,
-  learningStats,
-  type LearningRepresentation,
-} from './learning';
+import { REPRESENTATION_LABEL, learningList, type LearningRepresentation } from './learning';
 
 type Filter = 'all' | 'image' | 'contextual' | 'counting' | 'contrast';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -22,16 +19,12 @@ const group = (r: LearningRepresentation): Filter => (r === 'image-caption' ? 'i
 export function LearningGallery() {
   const [filter, setFilter] = useState<Filter>('all');
   const all = learningList();
-  const stats = learningStats();
   const count = (f: Filter) =>
     f === 'all' ? all.length : all.filter((v) => group(v.representation) === f).length;
   const shown = all.filter((v) => filter === 'all' || group(v.representation) === filter);
   return (
     <div data-testid="learning-gallery">
-      <p className="mb-2 text-sm" data-testid="learning-summary" role="status">
-        {stats.total} chữ đang học · {stats.image + stats.imageCaption} hình gợi nhớ ·{' '}
-        {stats.remediation - stats.imageCaption} thẻ ví dụ, đếm số và so sánh.
-      </p>
+      <HskModuleHeader level={DEFAULT_HSK_LEVEL} />
       <p className="mb-3 text-xs font-semibold text-accent-text" data-testid="learning-notice">
         Gợi nhớ hiện đại — không phải bằng chứng lịch sử.
       </p>
