@@ -284,3 +284,108 @@ test('collapsed bars show the sync status as a dot only (fits 72 px), text stays
   expect(b.x + b.width).toBeLessThanOrEqual(barBox.x + barBox.width);
   await context.setOffline(false);
 });
+
+test('Hán tự trực quan: real click navigation from homepage and phone "Thêm" sheet', async ({
+  page,
+}, info) => {
+  await hydrated(page, '/');
+  const home = page.getByTestId('home-visual-mnemonic');
+  // Learner feature: outside the "Phòng thử M0" (not-a-lesson) section.
+  await expect(page.locator('#lab').locator('xpath=..')).not.toContainText('Hán tự trực quan');
+  await expect(home).toBeVisible();
+  await info.attach(`${info.project.name}-home`, {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
+  await home.getByRole('link').click();
+  await expect(page).toHaveURL(/\/lab\/visual-mnemonic$/);
+
+  if (deviceClass(page) === 'phone') {
+    await hydrated(page, '/');
+    await page.getByTestId('nav-more').click();
+    const sheet = page.getByTestId('more-sheet');
+    await expect(sheet).toBeVisible();
+    await info.attach(`${info.project.name}-more-sheet`, {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    await sheet.getByRole('link', { name: 'Hán tự trực quan', exact: true }).click();
+    await expect(page).toHaveURL(/\/lab\/visual-mnemonic$/);
+  }
+});
+
+test('sidebar footer: theme toggle aligns with collapse row; cycles system/light/dark', async ({
+  page,
+}, info) => {
+  const cls = deviceClass(page);
+  test.skip(cls === 'phone', 'sidebar / rail only');
+  await hydrated(page, '/');
+  const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+  const theme = nav.getByTestId('shell-theme-toggle');
+  const toggle = page.getByTestId('sidebar-toggle');
+  const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+  const shot = async (name: string) =>
+    info.attach(`${info.project.name}-${name}`, {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+
+  // Five bottom-of-sidebar controls keep their accessible names (sync + theme + collapse).
+  await expect(theme).toHaveAccessibleName(/^Giao diện: .+\. Nhấn để chuyển sang .+/);
+
+  const expectedNames = [/Theo hệ thống.*Sáng/, /Sáng.*Tối/, /Tối.*Theo hệ thống/];
+  for (let i = 0; i < 3; i++) {
+    await expect(theme).toHaveAccessibleName(expectedNames[i]!);
+    if (cls === 'desktop') {
+      const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
+      const tIcon = await box(theme.locator('svg'));
+      const cIcon = await box(toggle.locator('svg'));
+      expect(Math.abs(tIcon.x - cIcon.x), 'icon left edge').toBeLessThanOrEqual(1);
+      if (expanded) {
+        const tText = await box(theme.locator('.nav-label'));
+        const cText = await box(toggle.locator('.toggle-collapse'));
+        expect(Math.abs(tText.x - cText.x), 'text left edge').toBeLessThanOrEqual(1);
+      } else {
+        const side = await box(nav);
+        const mid = side.x + side.width / 2;
+        expect(Math.abs(tIcon.x + tIcon.width / 2 - mid), 'icon centered').toBeLessThanOrEqual(2);
+      }
+    } else {
+      const side = await box(nav);
+      const tIcon = await box(theme.locator('svg'));
+      expect(
+        Math.abs(tIcon.x + tIcon.width / 2 - (side.x + side.width / 2)),
+        'rail icon centered',
+      ).toBeLessThanOrEqual(2);
+    }
+    await shot(`sidebar-theme-${['system', 'light', 'dark'][i]}`);
+    await theme.click();
+  }
+
+  if (cls === 'desktop') {
+    // Also verify the opposite collapse state (expanded ↔ collapsed) once.
+    await toggle.click();
+    const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
+    const tIcon = await box(theme.locator('svg'));
+    const cIcon = await box(toggle.locator('svg'));
+    expect(Math.abs(tIcon.x - cIcon.x)).toBeLessThanOrEqual(1);
+    if (expanded) {
+      const tText = await box(theme.locator('.nav-label'));
+      const cText = await box(toggle.locator('.toggle-collapse'));
+      expect(Math.abs(tText.x - cText.x)).toBeLessThanOrEqual(1);
+    } else {
+      const side = await box(nav);
+      expect(Math.abs(tIcon.x + tIcon.width / 2 - (side.x + side.width / 2))).toBeLessThanOrEqual(
+        2,
+      );
+    }
+    await shot(expanded ? 'sidebar-expanded' : 'sidebar-collapsed');
+  }
+});
+
+test('phone: bottom bar keeps exactly five items', async ({ page }) => {
+  test.skip(deviceClass(page) !== 'phone', 'phone only');
+  await hydrated(page, '/');
+  await expect(page.getByTestId('nav-bottom').getByRole('link')).toHaveCount(4);
+  await expect(page.getByTestId('nav-more')).toBeVisible();
+});
