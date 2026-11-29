@@ -8,6 +8,11 @@ import { SyncCard } from './sync-card';
  */
 const LAB = [
   {
+    href: '/lab/visual-mnemonic',
+    title: 'Hán tự trực quan',
+    desc: 'Thư viện hình gợi nhớ chữ Hán bằng hình ảnh.',
+  },
+  {
     href: '/lab/handwriting',
     title: 'Viết chữ Hán',
     desc: 'Khung viết dùng chạm, chuột hoặc bút; nhận dạng qua máy chủ.',

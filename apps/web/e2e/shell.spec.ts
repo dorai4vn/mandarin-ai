@@ -109,6 +109,52 @@ test('active destination is marked with aria-current', async ({ page }) => {
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
 });
 
+test('Hán tự trực quan: direct entry, most specific route wins over /lab', async ({ page }) => {
+  await hydrated(page, '/lab/visual-mnemonic');
+  const cls = deviceClass(page);
+  if (cls === 'phone') {
+    const more = page.getByTestId('nav-more');
+    await more.click();
+    const sheet = page.getByTestId('more-sheet');
+    const link = sheet.getByRole('link', { name: 'Hán tự trực quan', exact: true });
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(
+      sheet.getByRole('link', { name: 'Phòng thử M0', exact: true }),
+    ).not.toHaveAttribute('aria-current', 'page');
+    await expect(sheet.locator('[aria-current="page"]')).toHaveCount(1);
+    return;
+  }
+  const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+  await expect(nav.getByRole('link', { name: 'Hán tự trực quan', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(nav.getByRole('link', { name: 'Phòng thử M0', exact: true })).not.toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  // Order: directly below "Luyện tập".
+  const labels = await nav
+    .getByRole('navigation')
+    .getByRole('link')
+    .evaluateAll((els) => els.map((e) => e.textContent?.trim()));
+  expect(labels.slice(0, 5)).toEqual([
+    'Trang chủ',
+    'Luyện tập',
+    'Hán tự trực quan',
+    'Từ điển cá nhân',
+    'Thư viện',
+  ]);
+  // /lab itself marks only Phòng thử M0.
+  await hydrated(page, '/lab');
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Phòng thử M0', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});
+
 test('phone: 5 bottom items; "Thêm" sheet opens, focuses, and closes by Esc, backdrop and Back', async ({
   page,
 }) => {
