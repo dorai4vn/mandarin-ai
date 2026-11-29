@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "round": "r3",
+  "purpose": "M3.5 round 3: exactly THREE replacement images for the held r2 entries 租 昨 宜. New files *-r3.webp only; r2/original files and all 302 manifest entries are never touched. One attempt each, no retries, no force/revise. Same model/style/quality as the accepted assets. Text/labels/dates are DETERMINISTIC UI overlays, never in the image. Owner budget approval: cumulative estimate 5.9475 + 3 x 0.0195 = 6.006 <= 6.10 (owner-approved ceiling for this round only).",
+  "estimatedUsdPerImage": 0.0195,
+  "characters": [
+    {
+      "id": 286,
+      "hanzi": "租",
+      "set": "syllabus-l1",
+      "kind": "contrast",
+      "overlay": "contrast-pair",
+      "batchOrder": 1,
+      "semanticCue": "rent (thuê): a house for rent with a prominent blank sign in front; examples 租房 (thuê nhà), 房租 (tiền thuê nhà)",
+      "meaningVi": "thuê",
+      "artwork": {
+        "file": "zu-rent-r3.webp",
+        "brief": "A charming tiled-roof townhouse with a warm lit doorway seen from the street, and in the foreground directly in front of it a large, prominent, completely blank rectangular wooden signboard on two posts, facing the viewer, angled slightly so its whole blank face is clearly visible and empty, a ring of brass keys hanging from a hook on the signboard, a prospective tenant with a small suitcase standing on the path looking up at the house, golden afternoon light on brick and tile, tidy garden path.",
+        "status": "pending-artwork"
+      },
+      "overlaySpec": "Deterministic UI overlay 'FOR RENT' (Vietnamese 'CHO THUÊ' / zh 租房) placed centred on the blank signboard area (centre ~ 50% x 62%); contrast chip 租 thuê vs 买 mua stays in the card, never in the image.",
+      "avoid": "no text or letters on the sign, no money changing hands, no sold sign, no house deed, no key swap, sign must stay blank and unobstructed",
+      "reviewedExamples": true
+    },
+    {
+      "id": 156,
+      "hanzi": "昨",
+      "set": "syllabus-l1",
+      "kind": "contrast",
+      "overlay": "calendar-date",
+      "batchOrder": 2,
+      "semanticCue": "yesterday (hôm qua) vs today (hôm nay): two clear calendar sheets side by side; examples 昨天, 昨晚",
+      "meaningVi": "hôm qua",
+      "artwork": {
+        "file": "zuo-yesterday-r3.webp",
+        "brief": "Two large, clean, evenly lit tear-off calendar sheets of identical size standing side by side on a wooden desk, left sheet slightly paler and faded, right sheet crisp and bright, each sheet with an empty blank header band at the top and a plain blank label strip below it, no marks, no digits and no symbols anywhere on the sheets, a small brass desk lamp and a ceramic cup beside them, soft neutral daylight, calm premium composition with both sheets fully visible and centred.",
+        "status": "pending-artwork"
+      },
+      "overlaySpec": "Deterministic UI overlays: 'YESTERDAY' (昨天 hôm qua) on the left sheet's blank label strip (centre ~ 30% x 62%) and 'TODAY' (今天 hôm nay) on the right sheet's blank label strip (centre ~ 70% x 62%); dates D-1 / D rendered by the overlay only.",
+      "avoid": "no digits, glyph-like marks or scribbles on the calendars, no dim or dusk-only scene, no crossed-out cells, both sheets equally sized and unobstructed",
+      "reviewedExamples": true
+    },
+    {
+      "id": 273,
+      "hanzi": "宜",
+      "set": "syllabus-l1",
+      "kind": "lexical",
+      "overlay": "example-caption",
+      "batchOrder": 3,
+      "semanticCue": "suitable/appropriate (thích hợp): two people agreeing that an arrangement suits both; examples 适宜 (thích hợp), 便宜 (rẻ)",
+      "meaningVi": "thích hợp",
+      "artwork": {
+        "file": "yi-suitable-r3.webp",
+        "brief": "Two people in smart casual clothes shaking hands warmly across a polished wooden table in a bright office, both smiling in clear agreement, between them on the table a neatly arranged set of papers without any writing and a small potted plant placed in a perfectly fitting spot, soft window light, the handshake in the centre of the frame as the dominant subject.",
+        "status": "pending-artwork"
+      },
+      "overlaySpec": "Deterministic example caption under the image: 适宜 shìyí thích hợp; 便宜 piányi rẻ. No text in the image.",
+      "avoid": "no fruit stall, no price tags, no money, no writing on the papers, no arguing or ambiguous gestures",
+      "reviewedExamples": true
+    }
+  ]
+}

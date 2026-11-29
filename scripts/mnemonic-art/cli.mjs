@@ -12,6 +12,7 @@
 //        --recover-file F --recover-expect-error TEXT  (production only, both required) retry exactly ONE failed entry once; refused unless it is
 //        failed with that error text, 1 attempt, never recovered. Failed attempt is kept in entry.failedAttempts; no --force.
 //        --remediation FILE  select from the targeted *-r2 replacement set (apps/web/src/hanzi/remediationArt.json): new files only, requires --production
+//        r3: a remediation file with "round":"r3" (apps/web/src/hanzi/remediationArtR3.json: exactly 租 昨 宜 -> *-r3.webp) unlocks the 6.10 ceiling for those 3 only
 //        --max-spend-usd N   --max-retries N(0-3)   --out DIR (default .mnemonic-art)
 // Env (live, and production `plan` for the non-secret pricing vars; never printed): MNEMONIC_IMAGE_API_KEY, MNEMONIC_IMAGE_MODEL,
 //        MNEMONIC_INPUT_USD_PER_M, MNEMONIC_OUTPUT_USD_PER_M, MNEMONIC_MAX_INPUT_TOKENS, MNEMONIC_MAX_OUTPUT_TOKENS,
@@ -22,6 +23,7 @@ import { existsSync } from 'node:fs';
 import {
   loadDataset,
   loadRemediationDataset,
+  R3_SANITY_MAX_USD,
   reviewDataset,
   select,
   run,
@@ -69,11 +71,19 @@ if (!!a['recover-file'] !== !!a['recover-expect-error'])
 if (a['recover-file'] && !a.production) throw new Error('--recover-file requires --production');
 let data = loadDataset(a.dataset);
 let remChars;
+let sanityMaxUsd; // undefined = default 6; only the r3 dataset raises it (6.10)
 if (a.remediation) {
   if (!a.production && !a.mock)
     throw new Error('--remediation requires --production (ledger guards)');
   if (a.revise || a.force) throw new Error('--remediation never overwrites: no --revise/--force');
-  const r = loadRemediationDataset(a.remediation, data);
+  let r = loadRemediationDataset(a.remediation, data);
+  if (r.round === 'r3') {
+    // r3 sits on top of the r2 set (so the carried-ledger guard knows the 52 r2 entries) and unlocks the owner-approved 6.10 ceiling
+    // for exactly the 3 allowlisted files; run() re-checks the allowlist, batch<=3, retries 0, no force/revise, immutable prior ledger.
+    const r2 = loadRemediationDataset('apps/web/src/hanzi/remediationArt.json', data);
+    r = loadRemediationDataset(a.remediation, r2.merged);
+    sanityMaxUsd = R3_SANITY_MAX_USD;
+  }
   data = r.merged;
   remChars = r.chars;
 }
@@ -189,6 +199,7 @@ const result = await run({
   maxRetries: Number(a['max-retries'] ?? (a.production ? 0 : 2)),
   production: !!a.production,
   revise: !!a.revise,
+  ...(sanityMaxUsd ? { sanityMaxUsd } : {}),
   recover: a['recover-file']
     ? { file: a['recover-file'], expectedError: a['recover-expect-error'], runId: a['run-id'] }
     : undefined,
