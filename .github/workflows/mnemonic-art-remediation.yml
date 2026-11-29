@@ -1,4 +1,6 @@
-# DRAFT - NOT ACTIVE. M3.5 final targeted regeneration of the 52 non-recommended originals (NEW files *-r2.webp; existing entries/files are never touched; 说 is retained, never regenerated).
+# ACTIVATION PATCH (r3) for .github/workflows/mnemonic-art-remediation.yml - NOT ACTIVE until the owner applies it on main via a SEPARATE workflow-only PR.
+# Adds ONE input `round` (r2 default = unchanged behaviour; r3 = exactly the 3 held replacements 租 昨 宜 -> *-r3.webp, batch 3, cumulative budget <= 6.10).
+# M3.5 targeted regeneration (NEW files only; existing entries/files are never touched; 说 is retained, never regenerated).
 # Owner copies this file to .github/workflows/ on main via a SEPARATE workflow-only PR (the Claude app cannot write workflows), TOGETHER with the ledger-chain
 # patch to mnemonic-art-pilot.yml and mnemonic-art-production.yml (see docs/M3_5_REGENERATION_RUNBOOK.md) so all three launchers share one ledger head.
 # Selection comes from apps/web/src/hanzi/remediationArt.json at reviewed_sha (batchOrder 1..52; first 4 = canary). Same protected environment, concurrency group and artifact chain.
@@ -15,13 +17,18 @@ on:
       previous_run_id:
         description: 'Run ID of the LATEST previous pilot/production run (carries manifest + cumulative spend). Always required.'
         required: true
-      batch_size:
-        description: 'Max NEW images this dispatch (serial, in batchOrder). 4 = canary first; then rerun with the latest run id.'
+      round:
+        description: 'r2 = the original 52-image set (unchanged rules, <= 6). r3 = exactly 租 昨 宜 (*-r3.webp), batch_size must be 3, budget <= 6.10.'
         type: choice
-        options: ['4', '12', '24', '52']
+        options: ['r2', 'r3']
+        default: 'r2'
+      batch_size:
+        description: 'Max NEW images this dispatch (serial, in batchOrder). r2: 4 = canary first. r3: must be 3.'
+        type: choice
+        options: ['3', '4', '12', '24', '52']
         default: '4'
       confirm_budget_usd:
-        description: 'CUMULATIVE max USD across ALL runs incl. pilot (owner-approved final budget; <= 6 owner-approved cumulative estimate, not a provider cap)'
+        description: 'CUMULATIVE max USD across ALL runs incl. pilot (owner-approved estimate, not a provider cap). r2: <= 6. r3: <= 6.10.'
         required: true
 
 permissions:
@@ -41,6 +48,8 @@ jobs:
     env:
       IN_SHA: ${{ inputs.reviewed_sha }}
       IN_BATCH: ${{ inputs.batch_size }}
+      IN_ROUND: ${{ inputs.round }}
+      DATASET: ${{ inputs.round == 'r3' && 'apps/web/src/hanzi/remediationArtR3.json' || 'apps/web/src/hanzi/remediationArt.json' }}
       IN_BUDGET: ${{ inputs.confirm_budget_usd }}
       PREV_RUN: ${{ inputs.previous_run_id }}
       GH_REPO: ${{ github.repository }}
@@ -67,11 +76,18 @@ jobs:
               fail("reviewed_sha must be a full 40-hex SHA")
           if not re.fullmatch(r"[0-9]{1,20}", e("PREV_RUN", ""), re.ASCII):
               fail("previous_run_id required (digits)")
-          if e("IN_BATCH", "") not in ("4", "12", "24", "52"):
-              fail("batch_size must be 4, 12, 24 or 52")
+          rnd = e("IN_ROUND", "")
+          if rnd not in ("r2", "r3"):
+              fail("round must be r2 or r3")
+          if rnd == "r3":
+              if e("IN_BATCH", "") != "3":
+                  fail("round r3 requires batch_size 3 (exactly the three allowlisted replacements)")
+          elif e("IN_BATCH", "") not in ("4", "12", "24", "52"):
+              fail("round r2: batch_size must be 4, 12, 24 or 52")
           b = e("IN_BUDGET", "")
-          if not re.fullmatch(r"[0-9]{1,2}(\.[0-9]{1,2})?", b, re.ASCII) or not 0 < float(b) <= 6:
-              fail("confirm_budget_usd must be > 0 and <= 6 (owner-approved cumulative estimate, not a provider cap)")
+          cap = 6.1 if rnd == "r3" else 6.0
+          if not re.fullmatch(r"[0-9]{1,2}(\.[0-9]{1,2})?", b, re.ASCII) or not 0 < float(b) <= cap:
+              fail("confirm_budget_usd must be > 0 and <= %s for round %s (owner-approved cumulative estimate, not a provider cap)" % (cap, rnd))
           print("inputs ok")
           PY
 
@@ -459,7 +475,7 @@ jobs:
           # Production-mode dry-run: exercises the carried-ledger guard (10 retained incl. superseded files, run-history prefix,
           # spend floor, prompt hashes, archive exclusion) and the PROJECTED cumulative budget check (spent + all remaining active x
           # conservative bound from the non-secret pricing vars, independent of batch size) BEFORE the secret-bearing step.
-          pnpm mnemonic-art plan --remediation apps/web/src/hanzi/remediationArt.json --all --production --expect-manifest existing \
+          pnpm mnemonic-art plan --remediation "$DATASET" --all --production --expect-manifest existing \
             --batch-size "$IN_BATCH" --max-spend-usd "$IN_BUDGET"
 
       - name: Generate (the ONLY step with the secret; serial, retries 0, stops on first error)
@@ -476,7 +492,7 @@ jobs:
         run: |
           set -uo pipefail
           status=0
-          pnpm mnemonic-art generate --remediation apps/web/src/hanzi/remediationArt.json --all --production --live --storage local --max-retries 0 \
+          pnpm mnemonic-art generate --remediation "$DATASET" --all --production --live --storage local --max-retries 0 \
             --batch-size "$IN_BATCH" --max-spend-usd "$IN_BUDGET" --expect-manifest existing \
             --run-id "$THIS_RUN" --commit "$IN_SHA" | tee generate.log || status=$?
           # Summary line only (no secrets are ever printed by the CLI).
