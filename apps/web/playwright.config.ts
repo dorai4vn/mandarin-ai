@@ -49,6 +49,12 @@ const ENGINES = (process.env.E2E_ENGINES ?? 'chromium,firefox,webkit').split(','
   'chromium' | 'firefox' | 'webkit'
 >;
 
+// Evidence fix: the CI auth repeat (`playwright test auth- --repeat-each 5`) runs after the main
+// run and would wipe its report/results before the artifact upload. The upload step only
+// collects `playwright-report` and `test-results`, so the repeat writes to sub-folders of them
+// (each cleaned independently) and the main run's screenshots/report are preserved.
+const AUTH_REPEAT = process.argv.includes('--repeat-each');
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 45_000,
@@ -58,10 +64,24 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // A test that only passes on retry is reported as a FAILURE, never hidden as green.
   failOnFlakyTests: Boolean(process.env.CI),
+  ...(AUTH_REPEAT ? { outputDir: 'test-results/auth-repeat' } : {}),
   reporter: [
     ['list'],
-    ['html', { open: 'never' }],
-    ['json', { outputFile: 'test-results/results.json' }],
+    [
+      'html',
+      {
+        open: 'never',
+        outputFolder: AUTH_REPEAT ? 'playwright-report/auth-repeat' : 'playwright-report',
+      },
+    ],
+    [
+      'json',
+      {
+        outputFile: AUTH_REPEAT
+          ? 'test-results/results-auth-repeat.json'
+          : 'test-results/results.json',
+      },
+    ],
   ],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
