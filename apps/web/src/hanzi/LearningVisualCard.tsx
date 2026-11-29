@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ContextScene } from './ContextScene';
+import { ArtOverlay } from './ArtOverlay';
 import { CountingDiagram } from './CountingDiagram';
 import { VisualConcept } from './VisualConcept';
 import { REPRESENTATION_LABEL, resolveLearningVisual } from './learning';
@@ -25,8 +26,11 @@ export function LearningVisualCard({
   const card = rem?.card;
   const example = card ?? char.examples[0];
   const hasMore = !!(card?.noteVi || card?.more?.length || card?.contrast || v.captionVi);
-  const failed = v.imageSrc !== null && broken === v.imageSrc;
-  const figure = rem?.visual ? (
+  const artSrc = v.imageSrc ?? v.replacementSrc;
+  const failed = artSrc !== null && broken === artSrc;
+  // QC-passed r2 replacements show the image + deterministic overlay; the SVG/scene stays the fallback.
+  const useFigure = v.replacementSrc === null || failed;
+  const figure = !useFigure ? null : rem?.visual ? (
     <VisualConcept kind={rem.visual} hanzi={char.hanzi} />
   ) : rem?.diagram ? (
     <CountingDiagram spec={rem.diagram} hanzi={char.hanzi} />
@@ -42,26 +46,33 @@ export function LearningVisualCard({
       data-representation={v.representation}
       aria-label={`${char.hanzi} — ${char.pinyin}, ${char.meaningVi}`}
     >
-      {v.imageSrc && (
-        <div className="aspect-[4/3] w-full bg-surface-muted" data-testid="learning-art">
-          {failed ? (
-            <p className="flex h-full items-center justify-center p-4 text-center text-fg-muted">
-              Không tải được hình minh họa.
-            </p>
-          ) : (
+      {artSrc && !failed && (
+        <div
+          className="relative aspect-[4/3] w-full bg-surface-muted"
+          style={{ containerType: 'inline-size' }}
+          data-testid="learning-art"
+          data-replacement={v.replacementSrc ? 'r2' : undefined}
+        >
+          {
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={v.imageSrc}
+              src={artSrc}
               alt={`Hình gợi nhớ cho chữ ${char.hanzi} (${char.meaningVi})`}
               width={1600}
               height={1200}
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover"
-              onError={() => setBroken(v.imageSrc)}
+              onError={() => setBroken(artSrc)}
             />
-          )}
+          }
+          {v.overlay && <ArtOverlay kind={v.overlay} hanzi={char.hanzi} zh={example?.zh} />}
         </div>
+      )}
+      {v.imageSrc && failed && (
+        <p className="flex aspect-[4/3] items-center justify-center p-4 text-center text-fg-muted">
+          Không tải được hình minh họa.
+        </p>
       )}
       {figure && (
         <div

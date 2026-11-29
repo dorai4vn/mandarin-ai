@@ -21,7 +21,14 @@
     {
       "hanzi": "吧",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ba-suggest-r2.webp",
+        "sha256": "4b1bb189e6681888a2dfcd27d2f9c1ddbbf68a310424cb46c8b8b1da69e8cb40",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "白",
@@ -31,7 +38,14 @@
     {
       "hanzi": "百",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "bai-hundred-r2.webp",
+        "sha256": "b75bbc49b21037ea4c6a6d890182253368191298e66bbad22e2de68da00ceced",
+        "runId": "46235425241",
+        "overlay": "banknote-denomination",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "班",
@@ -66,7 +80,14 @@
     {
       "hanzi": "便",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "bian-handy-r2.webp",
+        "sha256": "4beea6fc7ae565d874fe9968204b7adbe8e947093210e7578d599b92a267d99c",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "病",
@@ -156,12 +177,26 @@
     {
       "hanzi": "得",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "de-gain-r2.webp",
+        "sha256": "26d8ad533add88640a247f8ca75ae96a23228d566795d1b5e7db0b504a0ab84c",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "的",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "de-possessive-r2.webp",
+        "sha256": "1ab13c76879acafe50f6a7b2fd6bad835942286da39abdc66dfa64bb823321c1",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "弟",
@@ -171,7 +206,14 @@
     {
       "hanzi": "第",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "di-ordinal-r2.webp",
+        "sha256": "eb88dc6405e4aed2aac143b22d01f80bd6b61066391186f71fbc0e7e807bedcc",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "点",
@@ -201,7 +243,14 @@
     {
       "hanzi": "对",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "dui-correct-r2.webp",
+        "sha256": "d8165a2c27561e8c886b1b3870898ae3a306426ce0132b00f079a2a39f3a6295",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "多",
@@ -236,7 +285,14 @@
     {
       "hanzi": "非",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "fei-not-r2.webp",
+        "sha256": "a0fe635d3e536664d02ab67136845d936304291db8637efd95d469cf4f767a5f",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "分",
@@ -266,7 +322,14 @@
     {
       "hanzi": "个",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ge-piece-r2.webp",
+        "sha256": "aca9b98c7f60c129bea012b3240b88d58d602e63012cf170e9bf72826fbcb450",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "给",
@@ -311,7 +374,14 @@
     {
       "hanzi": "还",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "hai-still-r2.webp",
+        "sha256": "917972c70cf253d19dd3f1f768e109d52ea37d1afb76563d2aaa0db7cd477fa1",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "孩",
@@ -321,7 +391,14 @@
     {
       "hanzi": "汉",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "han-han-r2.webp",
+        "sha256": "d06b9ae9a844302d4ef930880acf0f59a885b0162fd84218de83481ad62fe985",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "好",
@@ -331,7 +408,14 @@
     {
       "hanzi": "号",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "hao-number-r2.webp",
+        "sha256": "d1854f199e2983f7022c146e2cc6112abb72a5c2835d300a2495076428ce0a5c",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "喝",
@@ -341,12 +425,26 @@
     {
       "hanzi": "和",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "he-and-r2.webp",
+        "sha256": "778f004e6594cc99e366c9f0804dfe4d40647689530ccbbcc80bd6d8dde6e793",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "很",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "hen-very-r2.webp",
+        "sha256": "9557e7c894e65ea5b151c4b55546a946fdb1da6864d051bd8f9b4ba716808ab9",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "后",
@@ -386,7 +484,14 @@
     {
       "hanzi": "机",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ji-machine-r2.webp",
+        "sha256": "cdeb5d99e622d7d7854493e37c078ec78f1e020181cf3ddf9d04fd5a3421732a",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "鸡",
@@ -416,7 +521,14 @@
     {
       "hanzi": "件",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "jian-item-r2.webp",
+        "sha256": "7657396485b514610b4d1181841e7fc952f508761991575c19a534b0852eae4d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "叫",
@@ -431,12 +543,26 @@
     {
       "hanzi": "今",
       "representation": "contrast",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "jin-today-r2.webp",
+        "sha256": "c6393f95dcab468705e2856db6ae69297e981bfb34a5dbb07899f74dbdae269e",
+        "runId": "46235425241",
+        "overlay": "calendar-date",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "九",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "jiu-nine-r2.webp",
+        "sha256": "5f9224412859591db745954cd26d162c8e8e3dc9be061b71a4c6e406c14224f3",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "觉",
@@ -456,7 +582,14 @@
     {
       "hanzi": "可",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ke-can-r2.webp",
+        "sha256": "46c9f343a05de2b98b0965d59e9475b8d1709318dcff6ba4f999c11693d11ba2",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "客",
@@ -476,7 +609,14 @@
     {
       "hanzi": "块",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "kuai-chunk-r2.webp",
+        "sha256": "f15abd1e9903de196d3be10646d1610917dc6814e6ef39c50745b4b11855f98e",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "来",
@@ -506,7 +646,14 @@
     {
       "hanzi": "两",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "liang-two-items-r2.webp",
+        "sha256": "741f02ff5ecc07cea23bb77bfeafa4c6000193921b87f67e48905a7bf96ec9d6",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "亮",
@@ -516,12 +663,26 @@
     {
       "hanzi": "零",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ling-zero-r2.webp",
+        "sha256": "31a19e98338896b1006ae6230289a9dabe7de9cb5de5b4618f52231a937e0e55",
+        "runId": "46235425241",
+        "overlay": "scoreboard-digit",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "六",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "liu-six-r2.webp",
+        "sha256": "07708af9cf2a83778704ece39f4f00676e0bd9d8ad008b09e1dcf30f0ed44735",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "妈",
@@ -556,12 +717,26 @@
     {
       "hanzi": "么",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "me-what-suffix-r2.webp",
+        "sha256": "4228e36e0ce7c24caa8a3027e44b7babbebc549e691294fcd937d3cbc064e022",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "没",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "mei-not-have-r2.webp",
+        "sha256": "dc9082366371de743e9855a19c9a76864f7bd0bed7f4056ebfb9a963ccc072a8",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "妹",
@@ -621,7 +796,14 @@
     {
       "hanzi": "呢",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ne-and-you-r2.webp",
+        "sha256": "100a4267e2b240c6dc13fd86a507cffec226a01524b7484815499f5bdb32f02c",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "能",
@@ -676,7 +858,14 @@
     {
       "hanzi": "期",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "qi-period-r2.webp",
+        "sha256": "07123558316ec0064c46cf10dcf727f6daeb6b60ad08394bb042def999fe528d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "起",
@@ -691,7 +880,14 @@
     {
       "hanzi": "千",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "qian-thousand-r2.webp",
+        "sha256": "9d3f77bf60c17a0d44938c1983105870e9b87325cdb38640494baf6ba97557d5",
+        "runId": "46235425241",
+        "overlay": "banknote-denomination",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "前",
@@ -761,7 +957,14 @@
     {
       "hanzi": "什",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shen-what-part-r2.webp",
+        "sha256": "e3e7d0da240eac351ec1d061033101405d7f6edab3298eb8b29648c53a8dbfd3",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "生",
@@ -776,7 +979,14 @@
     {
       "hanzi": "十",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shi-ten-r2.webp",
+        "sha256": "72886a5d288799d35dfc306c82d3f5e7f53fd37df6db3bb7e0df4dfab243e03b",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "时",
@@ -786,7 +996,14 @@
     {
       "hanzi": "识",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shi-know-r2.webp",
+        "sha256": "3b764475eed24e903eb08d141d41d0351c2627edaa46613742e9296af32e51a2",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "士",
@@ -801,17 +1018,38 @@
     {
       "hanzi": "事",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shi-matter-r2.webp",
+        "sha256": "facabf4272d1e072c34d05b07caaef40255d1f6faabf7dd8ab56bdd543d195c7",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "视",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shi-look-r2.webp",
+        "sha256": "00e1e02cb6bed72babd2d6223d8375d25ee4d4c3b1012e58a4ddd5f1b5d7e313",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "是",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "shi-be-r2.webp",
+        "sha256": "d4ab1ec7f7647f9038b5d584bc2f9396a9593796dad66b4d2491e971db704879",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "手",
@@ -857,12 +1095,26 @@
     {
       "hanzi": "他",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ta-he-r2.webp",
+        "sha256": "1b3ac742a3173953b0087129ea6e8f420fafe89e1e06cbabbb1576fd48b23568",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "它",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ta-it-r2.webp",
+        "sha256": "eb85c34047fa2c107c24359bd647e049589a41929ccd58dd1bb08fd7a0ed954a",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "她",
@@ -877,7 +1129,14 @@
     {
       "hanzi": "题",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ti-question-r2.webp",
+        "sha256": "da544253121e4f09e5e9ee4f38c61d130b54f91a7328804c1b0b69b6182efa87",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "天",
@@ -887,7 +1146,14 @@
     {
       "hanzi": "条",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "tiao-strip-r2.webp",
+        "sha256": "ab490ecf12c35df50e62a0cfd46327e62577457b1044cd2860595f5f9258b219",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "听",
@@ -937,7 +1203,14 @@
     {
       "hanzi": "五",
       "representation": "counting",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "wu-five-r2.webp",
+        "sha256": "46c1ba39abd83643cf2fb3dade3fda990afff96b3bd66897aff9e980397c3ae1",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "午",
@@ -952,7 +1225,14 @@
     {
       "hanzi": "息",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "xi-rest-r2.webp",
+        "sha256": "f88d86155e708e9ee7014d681d0a7ac3b318122ec6bc3b7aaf665d496bfe0c13",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "习",
@@ -1047,7 +1327,14 @@
     {
       "hanzi": "样",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "yang-kind-r2.webp",
+        "sha256": "e4e62daabf76ec5ceda13a1b515bf8ed65ca5c96d25db7d537dfe0d6849b259d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "要",
@@ -1057,7 +1344,14 @@
     {
       "hanzi": "也",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "ye-also-r2.webp",
+        "sha256": "57fe67dad7ba368ebd197d3715074b2d5f78109be89df954bedfe35e5a0fcbe9",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "一",
@@ -1077,7 +1371,15 @@
     {
       "hanzi": "宜",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "yi-suitable-r2.webp",
+        "sha256": "00971e21d081c0d286fee7b55281450029425b11714348021daf7e6c8f5d2746",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "held",
+        "note": "Fruit-stall bargain cue is weak/generic for cheap/suitable; held (contextual scene retained)."
+      }
     },
     {
       "hanzi": "以",
@@ -1102,7 +1404,14 @@
     {
       "hanzi": "有",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "you-have-r2.webp",
+        "sha256": "101cc289091a891fc06640800987cba9bd1aa9a7119ceeb65af432592b959ad2",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "雨",
@@ -1112,7 +1421,14 @@
     {
       "hanzi": "语",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "yu-language-r2.webp",
+        "sha256": "f0fcff69e3f99eaafb7023387bbaffa8ffea9dc5c8e978cb65f397b8b13bc113",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "元",
@@ -1132,7 +1448,14 @@
     {
       "hanzi": "再",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zai-again-r2.webp",
+        "sha256": "8decef173d143436cd21bdc6677699dd897489e85fad4b11934ed7cfd846c196",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "在",
@@ -1147,7 +1470,14 @@
     {
       "hanzi": "怎",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zen-how-r2.webp",
+        "sha256": "5a0dedf141ba8e2eac10e873bcd81033c26e735ff5b80cf76fa1d08abd1eed5e",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "找",
@@ -1172,12 +1502,26 @@
     {
       "hanzi": "知",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zhi-know-r2.webp",
+        "sha256": "8710ec6ab60674e7509e5089d80318f1a21b1825a690288f5de72c849856ab04",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "只",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zhi-only-r2.webp",
+        "sha256": "c40ec4e230d1b1f5aa4053140371a9068ef50c4631a42542486d1a86e769e531",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "中",
@@ -1207,17 +1551,40 @@
     {
       "hanzi": "字",
       "representation": "contextual",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zi-character-r2.webp",
+        "sha256": "ecd9b9b1caa68998245b7d03b0a8399d8de363851b2d98bfeae346058b0f412b",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
     },
     {
       "hanzi": "租",
       "representation": "contrast",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zu-rent-r2.webp",
+        "sha256": "7ac63b48383d4c5e96a196ab4f5da5cd97dc595fe7415378dc6bf1d25abb363b",
+        "runId": "46235425241",
+        "overlay": "contrast-pair",
+        "qc": "held",
+        "note": "Key/bundle handover is ambiguous between renting and buying; held until owner decides (deterministic sign visual retained)."
+      }
     },
     {
       "hanzi": "昨",
       "representation": "contrast",
-      "image": null
+      "image": null,
+      "replacement": {
+        "file": "zuo-yesterday-r2.webp",
+        "sha256": "f55656cfa08b687cbc0b8e0d4c9ae8baa9af3ec2c038bc8bd71e9157ee0af4bb",
+        "runId": "46235425241",
+        "overlay": "calendar-date",
+        "qc": "held",
+        "note": "Dim scene with calendar glyph-like noise; not text-free and weak contrast; held (deterministic calendar visual retained)."
+      }
     },
     {
       "hanzi": "作",
@@ -1234,5 +1601,12 @@
       "representation": "image",
       "image": "zuo-do.webp"
     }
-  ]
+  ],
+  "replacementProvenance": {
+    "source": "Actions artifact 15299698422 (zip sha256 016e36d02a542ebfba2c70da1667ed42b8b3d20406c94e1bf251b214ac85a690), run 46235425241, workflow mnemonic-art-pilot, model gpt-image-2",
+    "manifest": "docs/artifacts/mnemonic-art-manifest-run-46235425241.json",
+    "ownerApproval": "pending",
+    "qcBy": "automated+visual review (Claude); candidates only, not owner-approved",
+    "ledgerEstimatedUsd": 5.9475
+  }
 }

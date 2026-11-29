@@ -43,6 +43,21 @@ for (const vp of SIZES) {
             sizes.push(parseFloat(getComputedStyle(t).fontSize) * k);
           });
         });
+        const ov = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-testid="art-overlay"] > span'),
+        ).map((el) => {
+          const cs = getComputedStyle(el);
+          const num = (c: string) =>
+            c
+              .match(/[\d.]+/g)!
+              .slice(0, 3)
+              .map(Number);
+          return {
+            size: parseFloat(cs.fontSize),
+            fg: num(cs.color),
+            bg: num(cs.backgroundColor),
+          };
+        });
         const probe = (v: string) => {
           const d = document.createElement('span');
           d.style.color = `var(${v})`;
@@ -64,13 +79,15 @@ for (const vp of SIZES) {
           raised: probe('--surface-raised'),
           accent: probe('--accent-text'),
           overflow,
+          ov,
         };
       });
       expect(new Set(m.heights).size, `heights ${[...new Set(m.heights)]}`).toBe(1);
       expect(new Set(m.frames).size).toBe(1);
       expect(m.frames[0]).toBeCloseTo(4 / 3, 1);
       expect(m.overflow).toBe(0);
-      expect(m.nText).toBeGreaterThan(100);
+      expect(m.nText).toBeGreaterThan(0);
+      expect(m.ov.length).toBe(19);
       console.log(
         `${vp.name}/${theme}: card h=${m.heights[0]} minSvgText=${m.minText.toFixed(1)}px`,
       );
@@ -79,6 +96,11 @@ for (const vp of SIZES) {
         const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
         return (x! + 0.05) / (y! + 0.05);
       };
+      // Deterministic overlay chips (r2 images): measured rendered size + contrast.
+      for (const o of m.ov) {
+        expect(o.size).toBeGreaterThanOrEqual(vp.name === 'mobile' ? 14 : 16);
+        expect(ratio(o.fg, o.bg)).toBeGreaterThanOrEqual(4.5);
+      }
       expect(ratio(m.fg, m.raised)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(m.accent, m.raised)).toBeGreaterThanOrEqual(4.5);
 
