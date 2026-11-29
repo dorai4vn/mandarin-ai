@@ -1373,12 +1373,19 @@
       "representation": "contextual",
       "image": null,
       "replacement": {
-        "file": "yi-suitable-r2.webp",
-        "sha256": "00971e21d081c0d286fee7b55281450029425b11714348021daf7e6c8f5d2746",
-        "runId": "46235425241",
+        "file": "yi-suitable-r3.webp",
+        "sha256": "e07090d98f6ce9136d2281cd562c23d1d2e85ee02da42cb7a55a5dadd4145d29",
+        "runId": "46249296055",
         "overlay": "example-caption",
-        "qc": "held",
-        "note": "Fruit-stall bargain cue is weak/generic for cheap/suitable; held (contextual scene retained)."
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "yi-suitable-r2.webp",
+          "sha256": "00971e21d081c0d286fee7b55281450029425b11714348021daf7e6c8f5d2746",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Fruit-stall bargain cue is weak/generic for cheap/suitable; held (contextual scene retained)."
+        }
       }
     },
     {
@@ -1565,12 +1572,19 @@
       "representation": "contrast",
       "image": null,
       "replacement": {
-        "file": "zu-rent-r2.webp",
-        "sha256": "7ac63b48383d4c5e96a196ab4f5da5cd97dc595fe7415378dc6bf1d25abb363b",
-        "runId": "46235425241",
-        "overlay": "contrast-pair",
-        "qc": "held",
-        "note": "Key/bundle handover is ambiguous between renting and buying; held until owner decides (deterministic sign visual retained)."
+        "file": "zu-rent-r3.webp",
+        "sha256": "0118b70dbadecc31db2d7d1f2086176771100c329d3bab5f4877a8b7dcd7e36d",
+        "runId": "46249296055",
+        "overlay": "rent-sign",
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "zu-rent-r2.webp",
+          "sha256": "7ac63b48383d4c5e96a196ab4f5da5cd97dc595fe7415378dc6bf1d25abb363b",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Key/bundle handover is ambiguous between renting and buying; held until owner decides (deterministic sign visual retained)."
+        }
       }
     },
     {
@@ -1578,12 +1592,19 @@
       "representation": "contrast",
       "image": null,
       "replacement": {
-        "file": "zuo-yesterday-r2.webp",
-        "sha256": "f55656cfa08b687cbc0b8e0d4c9ae8baa9af3ec2c038bc8bd71e9157ee0af4bb",
-        "runId": "46235425241",
-        "overlay": "calendar-date",
-        "qc": "held",
-        "note": "Dim scene with calendar glyph-like noise; not text-free and weak contrast; held (deterministic calendar visual retained)."
+        "file": "zuo-yesterday-r3.webp",
+        "sha256": "bf6ba98ea1f8db70bf90f8ae00b45209484e8b74226d0bd70d3160657e20e9f8",
+        "runId": "46249296055",
+        "overlay": "calendar-pair",
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "zuo-yesterday-r2.webp",
+          "sha256": "f55656cfa08b687cbc0b8e0d4c9ae8baa9af3ec2c038bc8bd71e9157ee0af4bb",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Dim scene with calendar glyph-like noise; not text-free and weak contrast; held (deterministic calendar visual retained)."
+        }
       }
     },
     {

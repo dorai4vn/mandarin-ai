@@ -257,18 +257,20 @@ test('fail closed: r2 entries must be stored; a failed r3 entry is never retried
   );
 });
 
-test('UI fallback until approved: no r3 file or reference in the app resolver/approval data', () => {
+test('r3 integration (owner GO): exactly the 3 allowlisted r3 files referenced, with held r2 provenance', () => {
   const approval = readFileSync('apps/web/src/hanzi/learningApproval.json', 'utf8');
-  assert.doesNotMatch(approval, /-r3\.webp/);
+  const refs = new Set(approval.match(/[a-z0-9-]+-r3\.webp/g) ?? []);
+  assert.deepEqual([...refs].sort(), Object.values(R3_ALLOWLIST).sort());
   for (const f of Object.values(R3_ALLOWLIST))
-    assert.ok(!existsSync(`apps/web/public/mnemonic-candidates/${f}`), f);
-  const entries = JSON.parse(approval);
-  const rows = Array.isArray(entries) ? entries : (entries.entries ?? entries.rows ?? []);
+    assert.ok(existsSync(`apps/web/public/mnemonic-candidates/${f}`), f);
+  const rows = JSON.parse(approval).entries;
   for (const h of ['租', '昨', '宜']) {
     const e = rows.find((x) => x.hanzi === h);
     assert.ok(e, h);
     assert.equal(e.image, null);
-    assert.equal(e.replacement.qc, 'held');
+    assert.equal(e.replacement.qc, 'candidate-pass');
+    assert.equal(e.replacement.supersedes.qc, 'held');
+    assert.ok(existsSync(`apps/web/public/mnemonic-candidates/${e.replacement.supersedes.file}`));
   }
 });
 

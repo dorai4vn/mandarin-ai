@@ -19,7 +19,7 @@ describe('LearningVisualCard', () => {
       if (src) expect(h).toContain(src);
       else expect(h).not.toContain('<img');
     }
-    expect(imgs).toBe(194 + 49);
+    expect(imgs).toBe(194 + 52);
   });
   it('r2 overlays carry exact deterministic text: 百 100, 千 1000, 零 0/0, 五 5, 今 dates', () => {
     expect(html('百')).toMatch(/data-overlay="banknote-denomination".*>100</);
@@ -29,10 +29,13 @@ describe('LearningVisualCard', () => {
     expect(html('十')).toMatch(/data-overlay="numeral-badge".*>10</);
     expect(html('今')).toContain('data-overlay="calendar-date"');
   });
-  it('held replacements (租 昨 宜) keep the deterministic fallback and no r2 image', () => {
-    expect(html('租')).toContain('data-visual="rental-sign"');
-    expect(html('昨')).toContain('data-visual="calendar-yesterday"');
-    expect(html('宜')).toContain('data-testid="context-scene"');
+  it('r3 replacements (租 昨 宜) show the r3 image with image-specific overlays; SVG fallback not rendered', () => {
+    expect(html('租')).toContain('zu-rent-r3.webp');
+    expect(html('租')).toMatch(/data-overlay="rent-sign".*FOR RENT/);
+    expect(html('昨')).toContain('zuo-yesterday-r3.webp');
+    expect(html('昨')).toMatch(/data-overlay="calendar-pair".*YESTERDAY.*TODAY/);
+    expect(html('宜')).toContain('yi-suitable-r3.webp');
+    expect(html('宜')).toMatch(/data-overlay="example-caption".*适宜.*便宜/);
     for (const g of ['租', '昨', '宜']) expect(html(g)).not.toContain('-r2.webp');
   });
   it('说 keeps image with caption; contextual card is example-first', () => {

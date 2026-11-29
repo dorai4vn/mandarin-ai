@@ -28,6 +28,8 @@ interface ApprovalEntry {
     overlay: ArtOverlayKind;
     qc: 'candidate-pass' | 'held';
     note?: string;
+    /** r3 only: the held r2 asset this replaces (kept on disk for audit). */
+    supersedes?: { file: string; sha256: string; runId: string; qc: string; note?: string };
   };
 }
 
@@ -43,6 +45,7 @@ export interface LearningVisual {
   captionVi: string | null;
 }
 
+const R3_HANZI = new Set(['租', '昨', '宜']);
 const IMAGE_FILE = /^[a-z0-9-]+\.webp$/;
 
 const ENTRIES = (approval as { entries: ApprovalEntry[] }).entries;
@@ -67,7 +70,9 @@ export function resolveLearningVisual(hanzi: string): LearningVisual | null {
     return null;
   if (!hasImage && e.image !== null) return null;
   const r = e.replacement;
-  if (r && (hasImage || !IMAGE_FILE.test(r.file) || !r.file.endsWith('-r2.webp'))) return null;
+  if (r && (hasImage || !IMAGE_FILE.test(r.file) || !r.file.match(/-r[23]\.webp$/))) return null;
+  // r3 is only valid for the three owner-approved held replacements.
+  if (r && r.file.endsWith('-r3.webp') && !R3_HANZI.has(hanzi)) return null;
   const useR2 = !!r && r.qc === 'candidate-pass';
   const remediation = REMEDIATION_BY_HANZI.get(hanzi) ?? null;
   return {

@@ -58,3 +58,15 @@ Source: Actions artifact 15299698422 (ZIP sha256 016e36d0…ac85a690), workflow 
 | 52 | 昨 | zuo-yesterday-r2.webp | contrast | calendar-date | HELD: dim, glyph-like marks on calendar (not text-free), weak contrast; keep SVG |
 
 Screenshots: docs/artifacts/m3_5-r2-*.png (contact sheets 0-4 = all 52 raw images in remediationArt order; desktop-light, mobile-dark cards with overlays).
+
+## R3 integration (run 46249296055, artifact 15305476239)
+
+ZIP sha256 `f278282c…d5e4`; manifest 305 entries (302 prior unchanged + 3 new); estimate 6.006 <= 6.10; source images text-free. Owner final acceptance still **pending**.
+
+| 字  | file                    | sha256 (prefix) | source QC | overlay (image-specific)                                                          |
+| --- | ----------------------- | --------------- | --------- | --------------------------------------------------------------------------------- |
+| 租  | zu-rent-r3.webp         | 0118b70d        | pass      | `rent-sign`: FOR RENT / 租房 · CHO THUÊ centred x70% y47% on blank sign, keys clear |
+| 昨  | zuo-yesterday-r3.webp   | bf6ba98e        | pass      | `calendar-pair`: YESTERDAY at x30%, TODAY at x68%, y56%, inside blank sheets      |
+| 宜  | yi-suitable-r3.webp     | e07090d9        | pass      | `example-caption`: 适宜 shìyí · thích hợp · 便宜 piányi · rẻ (bottom-left)         |
+
+The held r2 files (and their approval notes, under `supersedes`) remain on disk for audit. Screenshots: `docs/artifacts/m3_5-r3-*-{desktop,mobile}-{light,dark}.png`.

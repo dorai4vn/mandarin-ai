@@ -13,6 +13,8 @@ export type ArtOverlayKind =
   | 'scoreboard-digit'
   | 'calendar-date'
   | 'contrast-pair'
+  | 'rent-sign'
+  | 'calendar-pair'
   | 'example-caption';
 
 /** Exact numerals for counting entries (never drawn by the image model). */
@@ -110,6 +112,65 @@ export function ArtOverlay({
         style={{ ...LIGHT, left: '3%', top: '4%', fontSize: '5.4cqw', padding: '1.2cqw 2.6cqw' }}
       >
         <span lang="zh-Hans">昨天</span> 14 → <span lang="zh-Hans">今天</span> 15
+      </Chip>
+    );
+  } else if (kind === 'rent-sign') {
+    // Image-specific (zu-rent-r3): the blank wooden sign face occupies the right half of the frame
+    // (x 50-97%, y 25-70%); the key ring hangs at its right edge (x>86%), so centre at x70% y47%.
+    body = (
+      <Chip
+        style={{
+          ...DARK,
+          left: '70%',
+          top: '47%',
+          transform: 'translate(-50%,-50%)',
+          textAlign: 'center',
+          whiteSpace: 'nowrap',
+          fontSize: '6cqw',
+          padding: '1.2cqw 2.2cqw',
+        }}
+      >
+        FOR RENT
+        <span style={{ display: 'block', fontSize: '3.3cqw', fontWeight: 600 }}>
+          <span lang="zh-Hans">租房</span> · CHO THUÊ
+        </span>
+      </Chip>
+    );
+  } else if (kind === 'calendar-pair') {
+    // Image-specific (zuo-yesterday-r3): two blank sheets centred ~x30% and ~x68%.
+    const c: CSSProperties = {
+      ...DARK,
+      top: '56%',
+      transform: 'translate(-50%,-50%)',
+      textAlign: 'center',
+      whiteSpace: 'nowrap',
+      fontSize: '4.4cqw',
+      padding: '1cqw 1.8cqw',
+    };
+    const sub: CSSProperties = { display: 'block', fontSize: '3.8cqw', fontWeight: 600 };
+    body = (
+      <>
+        <Chip style={{ ...c, left: '30%' }}>
+          YESTERDAY
+          <span style={sub}>
+            <span lang="zh-Hans">昨天</span> · hôm qua
+          </span>
+        </Chip>
+        <Chip style={{ ...c, left: '68%' }}>
+          TODAY
+          <span style={sub}>
+            <span lang="zh-Hans">今天</span> · hôm nay
+          </span>
+        </Chip>
+      </>
+    );
+  } else if (kind === 'example-caption') {
+    body = (
+      <Chip
+        style={{ ...DARK, left: '3%', bottom: '4%', fontSize: '4.6cqw', padding: '1cqw 2.4cqw' }}
+      >
+        <span lang="zh-Hans">适宜</span> shìyí · thích hợp · <span lang="zh-Hans">便宜</span> piányi
+        · rẻ
       </Chip>
     );
   } else if (kind === 'contrast-pair') {

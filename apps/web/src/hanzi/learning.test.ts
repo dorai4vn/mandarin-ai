@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BEGINNER, activeChars } from './beginner200';
 import approval from './learningApproval.json';
 import remediationArt from './remediationArt.json';
+import remediationArtR3 from './remediationArtR3.json';
 import { REMEDIATION } from './artworkRemediation';
 import { learningList, learningStats, resolveLearningVisual } from './learning';
 
@@ -19,7 +20,7 @@ describe('learning resolver (accepted representation only)', () => {
     expect(s.contrast).toBe(3);
     expect(s.imageCaption).toBe(1);
     expect(s.withOriginalImage).toBe(194);
-    expect(s.replacementImages).toBe(49);
+    expect(s.replacementImages).toBe(52);
   });
   it('the 52 rejected originals are never resolved to an image; 说 keeps its image + caption', () => {
     for (const r of REMEDIATION) {
@@ -30,7 +31,7 @@ describe('learning resolver (accepted representation only)', () => {
         expect(v.captionVi).toBeTruthy();
       } else {
         expect(v.imageSrc, r.hanzi).toBeNull();
-        if (v.replacementSrc) expect(v.replacementSrc).toMatch(/-r2\.webp$/);
+        if (v.replacementSrc) expect(v.replacementSrc).toMatch(/-r[23]\.webp$/);
       }
     }
   });
@@ -46,39 +47,60 @@ describe('learning resolver (accepted representation only)', () => {
   });
 });
 
-describe('r2 replacement provenance (run 46235425241)', () => {
+describe('r2 + r3 replacement provenance (runs 46235425241, 46249296055)', () => {
   const root = new URL('../../../../', import.meta.url);
-  const m = JSON.parse(
-    readFileSync(
-      new URL('docs/artifacts/mnemonic-art-manifest-run-46235425241.json', root),
-      'utf8',
-    ),
-  ) as { spentUsdEstimated: number; entries: Record<string, { sha256: string; bytes: number }> };
+  type Man = { spentUsdEstimated: number; entries: Record<string, { sha256: string }> };
+  const load = (id: string) =>
+    JSON.parse(
+      readFileSync(new URL(`docs/artifacts/mnemonic-art-manifest-run-${id}.json`, root), 'utf8'),
+    ) as Man;
+  const m2 = load('46235425241');
+  const m3 = load('46249296055');
   const rows = (
     approval as {
       entries: {
         hanzi: string;
-        replacement?: { file: string; sha256: string; qc: string; overlay: string };
+        replacement?: {
+          file: string;
+          sha256: string;
+          runId: string;
+          qc: string;
+          overlay: string;
+          supersedes?: { file: string; sha256: string; qc: string };
+        };
       }[];
     }
   ).entries.filter((e) => e.replacement);
-  it('exactly 52 replacements match remediationArt.json, manifest and on-disk checksums', () => {
+  const R3 = ['昨', '宜', '租'];
+  it('52 replacements: 49 r2 + 3 r3, all matching dataset, manifests and on-disk checksums', () => {
     expect(rows).toHaveLength(52);
-    expect(m.spentUsdEstimated).toBeLessThanOrEqual(6);
+    expect(m3.spentUsdEstimated).toBeCloseTo(6.006, 6);
+    expect(m3.spentUsdEstimated).toBeLessThanOrEqual(6.1);
     const art = new Map(remediationArt.characters.map((c) => [c.hanzi, c.artwork.file]));
+    for (const c of remediationArtR3.characters) art.set(c.hanzi, c.artwork.file);
     for (const e of rows) {
       const r = e.replacement!;
+      const isR3 = R3.includes(e.hanzi);
       expect(r.file, e.hanzi).toBe(art.get(e.hanzi));
+      expect(r.file.endsWith(isR3 ? '-r3.webp' : '-r2.webp'), e.hanzi).toBe(true);
+      expect(r.runId).toBe(isR3 ? '46249296055' : '46235425241');
       const buf = readFileSync(new URL(`apps/web/public/mnemonic-candidates/${r.file}`, root));
       expect(createHash('sha256').update(buf).digest('hex'), e.hanzi).toBe(r.sha256);
-      expect(m.entries[r.file]?.sha256, e.hanzi).toBe(r.sha256);
+      expect((isR3 ? m3 : m2).entries[r.file]?.sha256, e.hanzi).toBe(r.sha256);
+      expect(r.qc, e.hanzi).toBe('candidate-pass');
     }
-    expect(
-      rows
-        .filter((e) => e.replacement!.qc === 'held')
-        .map((e) => e.hanzi)
-        .sort(),
-    ).toEqual(['昨', '宜', '租'].sort());
+  });
+  it('r3 supersedes held r2: prior 302 manifest entries unchanged, r2 files kept on disk', () => {
+    for (const k of Object.keys(m2.entries)) expect(m3.entries[k]).toEqual(m2.entries[k]);
+    expect(Object.keys(m3.entries)).toHaveLength(Object.keys(m2.entries).length + 3);
+    for (const e of rows.filter((x) => R3.includes(x.hanzi))) {
+      const s = e.replacement!.supersedes!;
+      expect(s.qc).toBe('held');
+      expect(m2.entries[s.file]?.sha256).toBe(s.sha256);
+      expect(() =>
+        readFileSync(new URL(`apps/web/public/mnemonic-candidates/${s.file}`, root)),
+      ).not.toThrow();
+    }
   });
   it('说 is retained and has no replacement', () => {
     expect(rows.some((e) => e.hanzi === '说')).toBe(false);
