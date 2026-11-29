@@ -1,0 +1,1633 @@
+{
+  "approvedBy": "owner",
+  "evidence": "PR #30 comment 7245795473 (owner visually accepted corrected solutions, not rejected originals)",
+  "scope": "Per-character learning eligibility of the ACTUAL accepted representation only. 'image' = accepted original image (193); 'image-caption' = retained original + required caption (1); contextual/counting/contrast = deterministic remediation, original image NOT eligible (52). This does not approve any image listed with image:null.",
+  "entries": [
+    {
+      "hanzi": "爱",
+      "representation": "image",
+      "image": "ai-love.webp"
+    },
+    {
+      "hanzi": "八",
+      "representation": "image",
+      "image": "ba-eight.webp"
+    },
+    {
+      "hanzi": "爸",
+      "representation": "image",
+      "image": "ba-dad.webp"
+    },
+    {
+      "hanzi": "吧",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ba-suggest-r2.webp",
+        "sha256": "4b1bb189e6681888a2dfcd27d2f9c1ddbbf68a310424cb46c8b8b1da69e8cb40",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "白",
+      "representation": "image",
+      "image": "bai-white.webp"
+    },
+    {
+      "hanzi": "百",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "bai-hundred-r2.webp",
+        "sha256": "b75bbc49b21037ea4c6a6d890182253368191298e66bbad22e2de68da00ceced",
+        "runId": "46235425241",
+        "overlay": "banknote-denomination",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "班",
+      "representation": "image",
+      "image": "ban-class.webp"
+    },
+    {
+      "hanzi": "半",
+      "representation": "image",
+      "image": "ban-half.webp"
+    },
+    {
+      "hanzi": "包",
+      "representation": "image",
+      "image": "bao-bag.webp"
+    },
+    {
+      "hanzi": "杯",
+      "representation": "image",
+      "image": "bei-cup.webp"
+    },
+    {
+      "hanzi": "本",
+      "representation": "image",
+      "image": "ben-volume.webp"
+    },
+    {
+      "hanzi": "边",
+      "representation": "image",
+      "image": "bian-side.webp"
+    },
+    {
+      "hanzi": "便",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "bian-handy-r2.webp",
+        "sha256": "4beea6fc7ae565d874fe9968204b7adbe8e947093210e7578d599b92a267d99c",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "病",
+      "representation": "image",
+      "image": "bing-sick.webp"
+    },
+    {
+      "hanzi": "不",
+      "representation": "image",
+      "image": "bu-not.webp"
+    },
+    {
+      "hanzi": "菜",
+      "representation": "image",
+      "image": "cai-vegetable.webp"
+    },
+    {
+      "hanzi": "茶",
+      "representation": "image",
+      "image": "cha-tea.webp"
+    },
+    {
+      "hanzi": "常",
+      "representation": "image",
+      "image": "chang-often.webp"
+    },
+    {
+      "hanzi": "唱",
+      "representation": "image",
+      "image": "chang-sing.webp"
+    },
+    {
+      "hanzi": "超",
+      "representation": "image",
+      "image": "chao-overtake.webp"
+    },
+    {
+      "hanzi": "车",
+      "representation": "image",
+      "image": "che-vehicle.webp"
+    },
+    {
+      "hanzi": "吃",
+      "representation": "image",
+      "image": "chi-eat.webp"
+    },
+    {
+      "hanzi": "出",
+      "representation": "image",
+      "image": "chu-exit.webp"
+    },
+    {
+      "hanzi": "穿",
+      "representation": "image",
+      "image": "chuan-wear.webp"
+    },
+    {
+      "hanzi": "床",
+      "representation": "image",
+      "image": "chuang-bed.webp"
+    },
+    {
+      "hanzi": "打",
+      "representation": "image",
+      "image": "da-hit.webp"
+    },
+    {
+      "hanzi": "大",
+      "representation": "image",
+      "image": "da-big.webp"
+    },
+    {
+      "hanzi": "蛋",
+      "representation": "image",
+      "image": "dan-egg.webp"
+    },
+    {
+      "hanzi": "到",
+      "representation": "image",
+      "image": "dao-arrive.webp"
+    },
+    {
+      "hanzi": "道",
+      "representation": "image",
+      "image": "dao-road.webp"
+    },
+    {
+      "hanzi": "得",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "de-gain-r2.webp",
+        "sha256": "26d8ad533add88640a247f8ca75ae96a23228d566795d1b5e7db0b504a0ab84c",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "的",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "de-possessive-r2.webp",
+        "sha256": "1ab13c76879acafe50f6a7b2fd6bad835942286da39abdc66dfa64bb823321c1",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "弟",
+      "representation": "image",
+      "image": "di-younger-brother.webp"
+    },
+    {
+      "hanzi": "第",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "di-ordinal-r2.webp",
+        "sha256": "eb88dc6405e4aed2aac143b22d01f80bd6b61066391186f71fbc0e7e807bedcc",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "点",
+      "representation": "image",
+      "image": "dian-point.webp"
+    },
+    {
+      "hanzi": "电",
+      "representation": "image",
+      "image": "dian-lightning.webp"
+    },
+    {
+      "hanzi": "东",
+      "representation": "image",
+      "image": "dong-east.webp"
+    },
+    {
+      "hanzi": "都",
+      "representation": "image",
+      "image": "dou-all.webp"
+    },
+    {
+      "hanzi": "读",
+      "representation": "image",
+      "image": "du-read.webp"
+    },
+    {
+      "hanzi": "对",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "dui-correct-r2.webp",
+        "sha256": "d8165a2c27561e8c886b1b3870898ae3a306426ce0132b00f079a2a39f3a6295",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "多",
+      "representation": "image",
+      "image": "duo-many.webp"
+    },
+    {
+      "hanzi": "儿",
+      "representation": "image",
+      "image": "er-child.webp"
+    },
+    {
+      "hanzi": "二",
+      "representation": "image",
+      "image": "er-two.webp"
+    },
+    {
+      "hanzi": "饭",
+      "representation": "image",
+      "image": "fan-meal.webp"
+    },
+    {
+      "hanzi": "房",
+      "representation": "image",
+      "image": "fang-house.webp"
+    },
+    {
+      "hanzi": "飞",
+      "representation": "image",
+      "image": "fei-fly.webp"
+    },
+    {
+      "hanzi": "非",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "fei-not-r2.webp",
+        "sha256": "a0fe635d3e536664d02ab67136845d936304291db8637efd95d469cf4f767a5f",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "分",
+      "representation": "image",
+      "image": "fen-divide.webp"
+    },
+    {
+      "hanzi": "服",
+      "representation": "image",
+      "image": "fu-clothes.webp"
+    },
+    {
+      "hanzi": "高",
+      "representation": "image",
+      "image": "gao-tall.webp"
+    },
+    {
+      "hanzi": "哥",
+      "representation": "image",
+      "image": "ge-older-brother.webp"
+    },
+    {
+      "hanzi": "歌",
+      "representation": "image",
+      "image": "ge-song.webp"
+    },
+    {
+      "hanzi": "个",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ge-piece-r2.webp",
+        "sha256": "aca9b98c7f60c129bea012b3240b88d58d602e63012cf170e9bf72826fbcb450",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "给",
+      "representation": "image",
+      "image": "gei-give.webp"
+    },
+    {
+      "hanzi": "工",
+      "representation": "image",
+      "image": "gong-work.webp"
+    },
+    {
+      "hanzi": "公",
+      "representation": "image",
+      "image": "gong-public.webp"
+    },
+    {
+      "hanzi": "狗",
+      "representation": "image",
+      "image": "gou-dog.webp"
+    },
+    {
+      "hanzi": "关",
+      "representation": "image",
+      "image": "guan-close.webp"
+    },
+    {
+      "hanzi": "贵",
+      "representation": "image",
+      "image": "gui-costly.webp"
+    },
+    {
+      "hanzi": "国",
+      "representation": "image",
+      "image": "guo-country.webp"
+    },
+    {
+      "hanzi": "果",
+      "representation": "image",
+      "image": "guo-fruit.webp"
+    },
+    {
+      "hanzi": "还",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "hai-still-r2.webp",
+        "sha256": "917972c70cf253d19dd3f1f768e109d52ea37d1afb76563d2aaa0db7cd477fa1",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "孩",
+      "representation": "image",
+      "image": "hai-kid.webp"
+    },
+    {
+      "hanzi": "汉",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "han-han-r2.webp",
+        "sha256": "d06b9ae9a844302d4ef930880acf0f59a885b0162fd84218de83481ad62fe985",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "好",
+      "representation": "image",
+      "image": "hao-good.webp"
+    },
+    {
+      "hanzi": "号",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "hao-number-r2.webp",
+        "sha256": "d1854f199e2983f7022c146e2cc6112abb72a5c2835d300a2495076428ce0a5c",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "喝",
+      "representation": "image",
+      "image": "he-drink.webp"
+    },
+    {
+      "hanzi": "和",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "he-and-r2.webp",
+        "sha256": "778f004e6594cc99e366c9f0804dfe4d40647689530ccbbcc80bd6d8dde6e793",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "很",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "hen-very-r2.webp",
+        "sha256": "9557e7c894e65ea5b151c4b55546a946fdb1da6864d051bd8f9b4ba716808ab9",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "后",
+      "representation": "image",
+      "image": "hou-behind.webp"
+    },
+    {
+      "hanzi": "候",
+      "representation": "image",
+      "image": "hou-wait.webp"
+    },
+    {
+      "hanzi": "话",
+      "representation": "image",
+      "image": "hua-speech.webp"
+    },
+    {
+      "hanzi": "欢",
+      "representation": "image",
+      "image": "huan-joy.webp"
+    },
+    {
+      "hanzi": "回",
+      "representation": "image",
+      "image": "hui-return.webp"
+    },
+    {
+      "hanzi": "会",
+      "representation": "image",
+      "image": "hui-can.webp"
+    },
+    {
+      "hanzi": "火",
+      "representation": "image",
+      "image": "huo-fire.webp"
+    },
+    {
+      "hanzi": "机",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ji-machine-r2.webp",
+        "sha256": "cdeb5d99e622d7d7854493e37c078ec78f1e020181cf3ddf9d04fd5a3421732a",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "鸡",
+      "representation": "image",
+      "image": "ji-chicken.webp"
+    },
+    {
+      "hanzi": "几",
+      "representation": "image",
+      "image": "ji-how-many.webp"
+    },
+    {
+      "hanzi": "家",
+      "representation": "image",
+      "image": "jia-home.webp"
+    },
+    {
+      "hanzi": "间",
+      "representation": "image",
+      "image": "jian-between.webp"
+    },
+    {
+      "hanzi": "见",
+      "representation": "image",
+      "image": "jian-meet.webp"
+    },
+    {
+      "hanzi": "件",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "jian-item-r2.webp",
+        "sha256": "7657396485b514610b4d1181841e7fc952f508761991575c19a534b0852eae4d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "叫",
+      "representation": "image",
+      "image": "jiao-call.webp"
+    },
+    {
+      "hanzi": "姐",
+      "representation": "image",
+      "image": "jie-older-sister.webp"
+    },
+    {
+      "hanzi": "今",
+      "representation": "contrast",
+      "image": null,
+      "replacement": {
+        "file": "jin-today-r2.webp",
+        "sha256": "c6393f95dcab468705e2856db6ae69297e981bfb34a5dbb07899f74dbdae269e",
+        "runId": "46235425241",
+        "overlay": "calendar-date",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "九",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "jiu-nine-r2.webp",
+        "sha256": "5f9224412859591db745954cd26d162c8e8e3dc9be061b71a4c6e406c14224f3",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "觉",
+      "representation": "image",
+      "image": "jue-feel.webp"
+    },
+    {
+      "hanzi": "开",
+      "representation": "image",
+      "image": "kai-open.webp"
+    },
+    {
+      "hanzi": "看",
+      "representation": "image",
+      "image": "kan-look.webp"
+    },
+    {
+      "hanzi": "可",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ke-can-r2.webp",
+        "sha256": "46c9f343a05de2b98b0965d59e9475b8d1709318dcff6ba4f999c11693d11ba2",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "客",
+      "representation": "image",
+      "image": "ke-guest.webp"
+    },
+    {
+      "hanzi": "课",
+      "representation": "image",
+      "image": "ke-lesson.webp"
+    },
+    {
+      "hanzi": "口",
+      "representation": "image",
+      "image": "kou-mouth.webp"
+    },
+    {
+      "hanzi": "块",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "kuai-chunk-r2.webp",
+        "sha256": "f15abd1e9903de196d3be10646d1610917dc6814e6ef39c50745b4b11855f98e",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "来",
+      "representation": "image",
+      "image": "lai-come.webp"
+    },
+    {
+      "hanzi": "老",
+      "representation": "image",
+      "image": "lao-old.webp"
+    },
+    {
+      "hanzi": "了",
+      "representation": "image",
+      "image": "le-completed.webp"
+    },
+    {
+      "hanzi": "冷",
+      "representation": "image",
+      "image": "leng-cold.webp"
+    },
+    {
+      "hanzi": "里",
+      "representation": "image",
+      "image": "li-inside.webp"
+    },
+    {
+      "hanzi": "两",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "liang-two-items-r2.webp",
+        "sha256": "741f02ff5ecc07cea23bb77bfeafa4c6000193921b87f67e48905a7bf96ec9d6",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "亮",
+      "representation": "image",
+      "image": "liang-bright.webp"
+    },
+    {
+      "hanzi": "零",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "ling-zero-r2.webp",
+        "sha256": "31a19e98338896b1006ae6230289a9dabe7de9cb5de5b4618f52231a937e0e55",
+        "runId": "46235425241",
+        "overlay": "scoreboard-digit",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "六",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "liu-six-r2.webp",
+        "sha256": "07708af9cf2a83778704ece39f4f00676e0bd9d8ad008b09e1dcf30f0ed44735",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "妈",
+      "representation": "image",
+      "image": "ma-mom.webp"
+    },
+    {
+      "hanzi": "吗",
+      "representation": "image",
+      "image": "ma-question.webp"
+    },
+    {
+      "hanzi": "买",
+      "representation": "image",
+      "image": "mai-buy.webp"
+    },
+    {
+      "hanzi": "卖",
+      "representation": "image",
+      "image": "mai-sell.webp"
+    },
+    {
+      "hanzi": "忙",
+      "representation": "image",
+      "image": "mang-busy.webp"
+    },
+    {
+      "hanzi": "猫",
+      "representation": "image",
+      "image": "mao-cat.webp"
+    },
+    {
+      "hanzi": "么",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "me-what-suffix-r2.webp",
+        "sha256": "4228e36e0ce7c24caa8a3027e44b7babbebc549e691294fcd937d3cbc064e022",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "没",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "mei-not-have-r2.webp",
+        "sha256": "dc9082366371de743e9855a19c9a76864f7bd0bed7f4056ebfb9a963ccc072a8",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "妹",
+      "representation": "image",
+      "image": "mei-younger-sister.webp"
+    },
+    {
+      "hanzi": "们",
+      "representation": "image",
+      "image": "men-plural.webp"
+    },
+    {
+      "hanzi": "米",
+      "representation": "image",
+      "image": "mi-rice.webp"
+    },
+    {
+      "hanzi": "面",
+      "representation": "image",
+      "image": "mian-noodles.webp"
+    },
+    {
+      "hanzi": "名",
+      "representation": "image",
+      "image": "ming-name.webp"
+    },
+    {
+      "hanzi": "明",
+      "representation": "image",
+      "image": "ming-bright.webp"
+    },
+    {
+      "hanzi": "哪",
+      "representation": "image",
+      "image": "na-which.webp"
+    },
+    {
+      "hanzi": "那",
+      "representation": "image",
+      "image": "na-that.webp"
+    },
+    {
+      "hanzi": "奶",
+      "representation": "image",
+      "image": "nai-milk.webp"
+    },
+    {
+      "hanzi": "男",
+      "representation": "image",
+      "image": "nan-man.webp"
+    },
+    {
+      "hanzi": "脑",
+      "representation": "image",
+      "image": "nao-brain.webp"
+    },
+    {
+      "hanzi": "呢",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ne-and-you-r2.webp",
+        "sha256": "100a4267e2b240c6dc13fd86a507cffec226a01524b7484815499f5bdb32f02c",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "能",
+      "representation": "image",
+      "image": "neng-able.webp"
+    },
+    {
+      "hanzi": "你",
+      "representation": "image",
+      "image": "ni-you.webp"
+    },
+    {
+      "hanzi": "年",
+      "representation": "image",
+      "image": "nian-year.webp"
+    },
+    {
+      "hanzi": "您",
+      "representation": "image",
+      "image": "nin-polite.webp"
+    },
+    {
+      "hanzi": "牛",
+      "representation": "image",
+      "image": "niu-ox.webp"
+    },
+    {
+      "hanzi": "女",
+      "representation": "image",
+      "image": "nu-woman.webp"
+    },
+    {
+      "hanzi": "朋",
+      "representation": "image",
+      "image": "peng-companion.webp"
+    },
+    {
+      "hanzi": "漂",
+      "representation": "image",
+      "image": "piao-pretty.webp"
+    },
+    {
+      "hanzi": "苹",
+      "representation": "image",
+      "image": "ping-apple-part.webp"
+    },
+    {
+      "hanzi": "七",
+      "representation": "image",
+      "image": "qi-seven.webp"
+    },
+    {
+      "hanzi": "期",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "qi-period-r2.webp",
+        "sha256": "07123558316ec0064c46cf10dcf727f6daeb6b60ad08394bb042def999fe528d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "起",
+      "representation": "image",
+      "image": "qi-rise.webp"
+    },
+    {
+      "hanzi": "气",
+      "representation": "image",
+      "image": "qi-air.webp"
+    },
+    {
+      "hanzi": "千",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "qian-thousand-r2.webp",
+        "sha256": "9d3f77bf60c17a0d44938c1983105870e9b87325cdb38640494baf6ba97557d5",
+        "runId": "46235425241",
+        "overlay": "banknote-denomination",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "前",
+      "representation": "image",
+      "image": "qian-front.webp"
+    },
+    {
+      "hanzi": "钱",
+      "representation": "image",
+      "image": "qian-money.webp"
+    },
+    {
+      "hanzi": "请",
+      "representation": "image",
+      "image": "qing-please.webp"
+    },
+    {
+      "hanzi": "去",
+      "representation": "image",
+      "image": "qu-go.webp"
+    },
+    {
+      "hanzi": "热",
+      "representation": "image",
+      "image": "re-hot.webp"
+    },
+    {
+      "hanzi": "人",
+      "representation": "image",
+      "image": "ren-person.webp"
+    },
+    {
+      "hanzi": "认",
+      "representation": "image",
+      "image": "ren-recognise.webp"
+    },
+    {
+      "hanzi": "日",
+      "representation": "image",
+      "image": "ri-sun.webp"
+    },
+    {
+      "hanzi": "三",
+      "representation": "image",
+      "image": "san-three.webp"
+    },
+    {
+      "hanzi": "商",
+      "representation": "image",
+      "image": "shang-trade.webp"
+    },
+    {
+      "hanzi": "上",
+      "representation": "image",
+      "image": "shang-up.webp"
+    },
+    {
+      "hanzi": "少",
+      "representation": "image",
+      "image": "shao-few.webp"
+    },
+    {
+      "hanzi": "谁",
+      "representation": "image",
+      "image": "shei-who.webp"
+    },
+    {
+      "hanzi": "什",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "shen-what-part-r2.webp",
+        "sha256": "e3e7d0da240eac351ec1d061033101405d7f6edab3298eb8b29648c53a8dbfd3",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "生",
+      "representation": "image",
+      "image": "sheng-grow.webp"
+    },
+    {
+      "hanzi": "师",
+      "representation": "image",
+      "image": "shi-teacher.webp"
+    },
+    {
+      "hanzi": "十",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "shi-ten-r2.webp",
+        "sha256": "72886a5d288799d35dfc306c82d3f5e7f53fd37df6db3bb7e0df4dfab243e03b",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "时",
+      "representation": "image",
+      "image": "shi-time.webp"
+    },
+    {
+      "hanzi": "识",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "shi-know-r2.webp",
+        "sha256": "3b764475eed24e903eb08d141d41d0351c2627edaa46613742e9296af32e51a2",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "士",
+      "representation": "image",
+      "image": "shi-soldier.webp"
+    },
+    {
+      "hanzi": "市",
+      "representation": "image",
+      "image": "shi-market.webp"
+    },
+    {
+      "hanzi": "事",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "shi-matter-r2.webp",
+        "sha256": "facabf4272d1e072c34d05b07caaef40255d1f6faabf7dd8ab56bdd543d195c7",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "视",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "shi-look-r2.webp",
+        "sha256": "00e1e02cb6bed72babd2d6223d8375d25ee4d4c3b1012e58a4ddd5f1b5d7e313",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "是",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "shi-be-r2.webp",
+        "sha256": "d4ab1ec7f7647f9038b5d584bc2f9396a9593796dad66b4d2491e971db704879",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "手",
+      "representation": "image",
+      "image": "shou-hand.webp"
+    },
+    {
+      "hanzi": "书",
+      "representation": "image",
+      "image": "shu-book.webp"
+    },
+    {
+      "hanzi": "水",
+      "representation": "image",
+      "image": "shui-water.webp"
+    },
+    {
+      "hanzi": "睡",
+      "representation": "image",
+      "image": "shui-sleep.webp"
+    },
+    {
+      "hanzi": "说",
+      "representation": "image-caption",
+      "image": "shuo-speak.webp",
+      "captionVi": "说 = hành động nói; 话 = lời nói; 语 = ngôn ngữ."
+    },
+    {
+      "hanzi": "司",
+      "representation": "image",
+      "image": "si-driver.webp"
+    },
+    {
+      "hanzi": "四",
+      "representation": "image",
+      "image": "si-four.webp"
+    },
+    {
+      "hanzi": "岁",
+      "representation": "image",
+      "image": "sui-age.webp"
+    },
+    {
+      "hanzi": "他",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ta-he-r2.webp",
+        "sha256": "1b3ac742a3173953b0087129ea6e8f420fafe89e1e06cbabbb1576fd48b23568",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "它",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ta-it-r2.webp",
+        "sha256": "eb85c34047fa2c107c24359bd647e049589a41929ccd58dd1bb08fd7a0ed954a",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "她",
+      "representation": "image",
+      "image": "ta-she.webp"
+    },
+    {
+      "hanzi": "太",
+      "representation": "image",
+      "image": "tai-too-much.webp"
+    },
+    {
+      "hanzi": "题",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ti-question-r2.webp",
+        "sha256": "da544253121e4f09e5e9ee4f38c61d130b54f91a7328804c1b0b69b6182efa87",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "天",
+      "representation": "image",
+      "image": "tian-sky.webp"
+    },
+    {
+      "hanzi": "条",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "tiao-strip-r2.webp",
+        "sha256": "ab490ecf12c35df50e62a0cfd46327e62577457b1044cd2860595f5f9258b219",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "听",
+      "representation": "image",
+      "image": "ting-listen.webp"
+    },
+    {
+      "hanzi": "同",
+      "representation": "image",
+      "image": "tong-same.webp"
+    },
+    {
+      "hanzi": "外",
+      "representation": "image",
+      "image": "wai-outside.webp"
+    },
+    {
+      "hanzi": "玩",
+      "representation": "image",
+      "image": "wan-play.webp"
+    },
+    {
+      "hanzi": "晚",
+      "representation": "image",
+      "image": "wan-evening.webp"
+    },
+    {
+      "hanzi": "喂",
+      "representation": "image",
+      "image": "wei-feed.webp"
+    },
+    {
+      "hanzi": "文",
+      "representation": "image",
+      "image": "wen-writing.webp"
+    },
+    {
+      "hanzi": "问",
+      "representation": "image",
+      "image": "wen-ask.webp"
+    },
+    {
+      "hanzi": "我",
+      "representation": "image",
+      "image": "wo-i-me.webp"
+    },
+    {
+      "hanzi": "五",
+      "representation": "counting",
+      "image": null,
+      "replacement": {
+        "file": "wu-five-r2.webp",
+        "sha256": "46c1ba39abd83643cf2fb3dade3fda990afff96b3bd66897aff9e980397c3ae1",
+        "runId": "46235425241",
+        "overlay": "numeral-badge",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "午",
+      "representation": "image",
+      "image": "wu-noon.webp"
+    },
+    {
+      "hanzi": "西",
+      "representation": "image",
+      "image": "xi-west.webp"
+    },
+    {
+      "hanzi": "息",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "xi-rest-r2.webp",
+        "sha256": "f88d86155e708e9ee7014d681d0a7ac3b318122ec6bc3b7aaf665d496bfe0c13",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "习",
+      "representation": "image",
+      "image": "xi-practise.webp"
+    },
+    {
+      "hanzi": "喜",
+      "representation": "image",
+      "image": "xi-happy.webp"
+    },
+    {
+      "hanzi": "系",
+      "representation": "image",
+      "image": "xi-tie.webp"
+    },
+    {
+      "hanzi": "下",
+      "representation": "image",
+      "image": "xia-down.webp"
+    },
+    {
+      "hanzi": "先",
+      "representation": "image",
+      "image": "xian-first.webp"
+    },
+    {
+      "hanzi": "现",
+      "representation": "image",
+      "image": "xian-now.webp"
+    },
+    {
+      "hanzi": "想",
+      "representation": "image",
+      "image": "xiang-think.webp"
+    },
+    {
+      "hanzi": "小",
+      "representation": "image",
+      "image": "xiao-small.webp"
+    },
+    {
+      "hanzi": "校",
+      "representation": "image",
+      "image": "xiao-school.webp"
+    },
+    {
+      "hanzi": "些",
+      "representation": "image",
+      "image": "xie-some.webp"
+    },
+    {
+      "hanzi": "写",
+      "representation": "image",
+      "image": "xie-write.webp"
+    },
+    {
+      "hanzi": "谢",
+      "representation": "image",
+      "image": "xie-thanks.webp"
+    },
+    {
+      "hanzi": "新",
+      "representation": "image",
+      "image": "xin-new.webp"
+    },
+    {
+      "hanzi": "星",
+      "representation": "image",
+      "image": "xing-star.webp"
+    },
+    {
+      "hanzi": "兴",
+      "representation": "image",
+      "image": "xing-delight.webp"
+    },
+    {
+      "hanzi": "休",
+      "representation": "image",
+      "image": "xiu-rest.webp"
+    },
+    {
+      "hanzi": "学",
+      "representation": "image",
+      "image": "xue-study.webp"
+    },
+    {
+      "hanzi": "雪",
+      "representation": "image",
+      "image": "xue-snow.webp"
+    },
+    {
+      "hanzi": "样",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "yang-kind-r2.webp",
+        "sha256": "e4e62daabf76ec5ceda13a1b515bf8ed65ca5c96d25db7d537dfe0d6849b259d",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "要",
+      "representation": "image",
+      "image": "yao-want.webp"
+    },
+    {
+      "hanzi": "也",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "ye-also-r2.webp",
+        "sha256": "57fe67dad7ba368ebd197d3715074b2d5f78109be89df954bedfe35e5a0fcbe9",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "一",
+      "representation": "image",
+      "image": "yi-one.webp"
+    },
+    {
+      "hanzi": "衣",
+      "representation": "image",
+      "image": "yi-clothes.webp"
+    },
+    {
+      "hanzi": "医",
+      "representation": "image",
+      "image": "yi-doctor.webp"
+    },
+    {
+      "hanzi": "宜",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "yi-suitable-r3.webp",
+        "sha256": "e07090d98f6ce9136d2281cd562c23d1d2e85ee02da42cb7a55a5dadd4145d29",
+        "runId": "46249296055",
+        "overlay": "example-caption",
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "yi-suitable-r2.webp",
+          "sha256": "00971e21d081c0d286fee7b55281450029425b11714348021daf7e6c8f5d2746",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Fruit-stall bargain cue is weak/generic for cheap/suitable; held (contextual scene retained)."
+        }
+      }
+    },
+    {
+      "hanzi": "以",
+      "representation": "image",
+      "image": "yi-use.webp"
+    },
+    {
+      "hanzi": "椅",
+      "representation": "image",
+      "image": "yi-chair.webp"
+    },
+    {
+      "hanzi": "影",
+      "representation": "image",
+      "image": "ying-shadow.webp"
+    },
+    {
+      "hanzi": "友",
+      "representation": "image",
+      "image": "you-friend.webp"
+    },
+    {
+      "hanzi": "有",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "you-have-r2.webp",
+        "sha256": "101cc289091a891fc06640800987cba9bd1aa9a7119ceeb65af432592b959ad2",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "雨",
+      "representation": "image",
+      "image": "yu-rain.webp"
+    },
+    {
+      "hanzi": "语",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "yu-language-r2.webp",
+        "sha256": "f0fcff69e3f99eaafb7023387bbaffa8ffea9dc5c8e978cb65f397b8b13bc113",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "元",
+      "representation": "image",
+      "image": "yuan-coin.webp"
+    },
+    {
+      "hanzi": "院",
+      "representation": "image",
+      "image": "yuan-courtyard.webp"
+    },
+    {
+      "hanzi": "月",
+      "representation": "image",
+      "image": "yue-moon.webp"
+    },
+    {
+      "hanzi": "再",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "zai-again-r2.webp",
+        "sha256": "8decef173d143436cd21bdc6677699dd897489e85fad4b11934ed7cfd846c196",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "在",
+      "representation": "image",
+      "image": "zai-at.webp"
+    },
+    {
+      "hanzi": "早",
+      "representation": "image",
+      "image": "zao-early.webp"
+    },
+    {
+      "hanzi": "怎",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "zen-how-r2.webp",
+        "sha256": "5a0dedf141ba8e2eac10e873bcd81033c26e735ff5b80cf76fa1d08abd1eed5e",
+        "runId": "46235425241",
+        "overlay": "dialogue-bubble",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "找",
+      "representation": "image",
+      "image": "zhao-search.webp"
+    },
+    {
+      "hanzi": "这",
+      "representation": "image",
+      "image": "zhe-this.webp"
+    },
+    {
+      "hanzi": "真",
+      "representation": "image",
+      "image": "zhen-real.webp"
+    },
+    {
+      "hanzi": "正",
+      "representation": "image",
+      "image": "zheng-upright.webp"
+    },
+    {
+      "hanzi": "知",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "zhi-know-r2.webp",
+        "sha256": "8710ec6ab60674e7509e5089d80318f1a21b1825a690288f5de72c849856ab04",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "只",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "zhi-only-r2.webp",
+        "sha256": "c40ec4e230d1b1f5aa4053140371a9068ef50c4631a42542486d1a86e769e531",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "中",
+      "representation": "image",
+      "image": "zhong-middle.webp"
+    },
+    {
+      "hanzi": "钟",
+      "representation": "image",
+      "image": "zhong-bell.webp"
+    },
+    {
+      "hanzi": "住",
+      "representation": "image",
+      "image": "zhu-live.webp"
+    },
+    {
+      "hanzi": "桌",
+      "representation": "image",
+      "image": "zhuo-table.webp"
+    },
+    {
+      "hanzi": "子",
+      "representation": "image",
+      "image": "zi-child.webp"
+    },
+    {
+      "hanzi": "字",
+      "representation": "contextual",
+      "image": null,
+      "replacement": {
+        "file": "zi-character-r2.webp",
+        "sha256": "ecd9b9b1caa68998245b7d03b0a8399d8de363851b2d98bfeae346058b0f412b",
+        "runId": "46235425241",
+        "overlay": "example-caption",
+        "qc": "candidate-pass"
+      }
+    },
+    {
+      "hanzi": "租",
+      "representation": "contrast",
+      "image": null,
+      "replacement": {
+        "file": "zu-rent-r3.webp",
+        "sha256": "0118b70dbadecc31db2d7d1f2086176771100c329d3bab5f4877a8b7dcd7e36d",
+        "runId": "46249296055",
+        "overlay": "rent-sign",
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "zu-rent-r2.webp",
+          "sha256": "7ac63b48383d4c5e96a196ab4f5da5cd97dc595fe7415378dc6bf1d25abb363b",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Key/bundle handover is ambiguous between renting and buying; held until owner decides (deterministic sign visual retained)."
+        }
+      }
+    },
+    {
+      "hanzi": "昨",
+      "representation": "contrast",
+      "image": null,
+      "replacement": {
+        "file": "zuo-yesterday-r3.webp",
+        "sha256": "bf6ba98ea1f8db70bf90f8ae00b45209484e8b74226d0bd70d3160657e20e9f8",
+        "runId": "46249296055",
+        "overlay": "calendar-pair",
+        "qc": "candidate-pass",
+        "note": "r3 source visual passed QC (text-free, semantic cue matches approved examples); owner final acceptance pending.",
+        "supersedes": {
+          "file": "zuo-yesterday-r2.webp",
+          "sha256": "f55656cfa08b687cbc0b8e0d4c9ae8baa9af3ec2c038bc8bd71e9157ee0af4bb",
+          "runId": "46235425241",
+          "qc": "held",
+          "note": "Dim scene with calendar glyph-like noise; not text-free and weak contrast; held (deterministic calendar visual retained)."
+        }
+      }
+    },
+    {
+      "hanzi": "作",
+      "representation": "image",
+      "image": "zuo-make.webp"
+    },
+    {
+      "hanzi": "坐",
+      "representation": "image",
+      "image": "zuo-sit.webp"
+    },
+    {
+      "hanzi": "做",
+      "representation": "image",
+      "image": "zuo-do.webp"
+    }
+  ],
+  "replacementProvenance": {
+    "source": "Actions artifact 15299698422 (zip sha256 016e36d02a542ebfba2c70da1667ed42b8b3d20406c94e1bf251b214ac85a690), run 46235425241, workflow mnemonic-art-pilot, model gpt-image-2",
+    "manifest": "docs/artifacts/mnemonic-art-manifest-run-46235425241.json",
+    "ownerApproval": "pending",
+    "qcBy": "automated+visual review (Claude); candidates only, not owner-approved",
+    "ledgerEstimatedUsd": 5.9475
+  }
+}

@@ -13,6 +13,15 @@ export const PILOT_MAX_IMAGES = 10;
 // Production (240 new active images) mode: explicit owner budget per dispatch. This is a sanity ceiling on a typo, NOT a
 // provider-enforced cap and NOT the approved budget (the owner's --max-spend-usd is). Provider-side limit still advised.
 export const PRODUCTION_SANITY_MAX_USD = 6; // owner-approved cumulative ESTIMATED budget for this scope (2026-11-27)
+/** Owner-approved cumulative ESTIMATED ceiling for the round-3 (r3) replacement of exactly 3 held images ONLY (租 昨 宜). Applies solely
+ *  to the R3 dataset (see loadRemediationDataset); every other mode keeps PRODUCTION_SANITY_MAX_USD. */
+export const R3_SANITY_MAX_USD = 6.1;
+/** Explicit, code-level allowlist for r3: exactly these three characters/files, nothing else may ever use the raised ceiling. */
+export const R3_ALLOWLIST = Object.freeze({
+  租: 'zu-rent-r3.webp',
+  昨: 'zuo-yesterday-r3.webp',
+  宜: 'yi-suitable-r3.webp',
+});
 export const PRODUCTION_MAX_BATCH = 200;
 export const PRODUCTION_MIN_STORED = 10; // pilot images must already be stored (carried manifest) before bulk spend
 /** Active = in the Level 1 syllabus set. Records without a `set` (synthetic test fixtures, old datasets) count as active. */
@@ -74,6 +83,54 @@ export function reviewDataset(data) {
     }
   }
   return out;
+}
+
+/**
+ * Targeted remediation set (M3.5 final): NEW files (`*-r2.webp`) for characters whose original image was not recommended.
+ * Never touches existing manifest entries or files. Returns { merged, chars }: `merged` = base dataset + remediation chars
+ * (so the carried-ledger guard sees the r2 entries as known, not orphans); `chars` = the remediation characters in batch order.
+ */
+export function loadRemediationDataset(path, base) {
+  const rem = JSON.parse(readFileSync(path, 'utf8'));
+  if (!Array.isArray(rem.characters)) throw new Error('remediation: bad shape');
+  const isR3 = rem.round === 'r3';
+  if (rem.round !== undefined && !isR3) throw new Error(`remediation: unknown round ${rem.round}`);
+  if (isR3) {
+    const want = Object.keys(R3_ALLOWLIST).sort().join('');
+    if (
+      rem.characters
+        .map((c) => c.hanzi)
+        .sort()
+        .join('') !== want
+    )
+      throw new Error('remediation: r3 must contain exactly the 3 allowlisted characters 租昨宜');
+  }
+  const baseFiles = new Set(base.characters.map((c) => c.artwork.file));
+  const byHanzi = new Map(base.characters.filter(isActive).map((c) => [c.hanzi, c]));
+  const files = new Set();
+  rem.characters.forEach((c, i) => {
+    const b = byHanzi.get(c.hanzi);
+    if (!b) throw new Error(`remediation: ${c.hanzi} is not an active base character`);
+    const f = c.artwork?.file;
+    if (!(isR3 ? /^[a-z0-9-]+-r3\.webp$/ : /^[a-z0-9-]+-r2\.webp$/).test(f ?? ''))
+      throw new Error(`remediation: bad file ${f}`);
+    if (isR3 && R3_ALLOWLIST[c.hanzi] !== f)
+      throw new Error(`remediation: ${c.hanzi}/${f} is not in the r3 allowlist`);
+    if (baseFiles.has(f) || files.has(f)) throw new Error(`remediation: file collision ${f}`);
+    files.add(f);
+    if (c.batchOrder !== i + 1)
+      throw new Error(`remediation: batchOrder of ${c.hanzi} must be ${i + 1}`);
+    if ((c.artwork.brief ?? '').length < 70 || /[一-鿿]/.test(c.artwork.brief))
+      throw new Error(`remediation: brief of ${c.hanzi} too short or contains Hanzi`);
+    if (c.id !== b.id) throw new Error(`remediation: id mismatch for ${c.hanzi}`);
+  });
+  if (new Set(rem.characters.map((c) => c.hanzi)).size !== rem.characters.length)
+    throw new Error('remediation: duplicate character');
+  return {
+    merged: { ...base, characters: [...base.characters, ...rem.characters] },
+    chars: rem.characters,
+    round: isR3 ? 'r3' : 'r2',
+  };
 }
 
 /** Explicit selection only: --only 山,水  or --ids 1-10,15. Returns characters. */
@@ -454,6 +511,7 @@ export async function run({
   production = false,
   revise = false,
   recover,
+  sanityMaxUsd = PRODUCTION_SANITY_MAX_USD,
   maxImages = PILOT_MAX_IMAGES,
   rates,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -475,6 +533,35 @@ export async function run({
     if (force) throw new Error('recover must not be combined with force');
   }
   const manifest = loadManifest(manifestPath);
+  // Raised r3 ceiling: usable ONLY for the exact 3 allowlisted r3 files, on top of stored r2 entries, with no force/revise/recover.
+  const r3Mode = sanityMaxUsd !== PRODUCTION_SANITY_MAX_USD;
+  if (r3Mode) {
+    if (sanityMaxUsd !== R3_SANITY_MAX_USD)
+      throw new Error(`r3: sanity ceiling must be exactly ${R3_SANITY_MAX_USD}`);
+    const allowed = new Set(Object.values(R3_ALLOWLIST));
+    if (!production || force || revise || recover)
+      throw new Error('r3: requires production and forbids force/revise/recover');
+    if (selection.length < 1 || selection.length > 3 || maxImages > 3 || maxRetries !== 0)
+      throw new Error('r3: at most 3 images, batch size <= 3, retries 0');
+    for (const c of selection)
+      if (!allowed.has(c.artwork.file))
+        throw new Error(`r3: ${c.artwork.file} is not in the r3 allowlist`);
+    for (const h of Object.keys(R3_ALLOWLIST)) {
+      const r2 =
+        h === '租'
+          ? 'zu-rent-r2.webp'
+          : h === '昨'
+            ? 'zuo-yesterday-r2.webp'
+            : 'yi-suitable-r2.webp';
+      if (manifest.entries[r2]?.status !== 'stored')
+        throw new Error(`r3: prior r2 entry ${r2} must be stored in the carried ledger`);
+    }
+  }
+  const priorSnapshot = r3Mode
+    ? JSON.stringify(
+        Object.entries(manifest.entries).filter(([f]) => !Object.values(R3_ALLOWLIST).includes(f)),
+      )
+    : null;
   if (recover) {
     // Fail closed unless the manifest holds exactly the authorized failed item: one failed attempt, expected error, never recovered before.
     const f = manifest.entries[recover.file];
@@ -549,10 +636,8 @@ export async function run({
   summary.blocked = plan.filter((p) => p.action.startsWith('blocked')).length;
   if (production && maxSpendUsd > 0) {
     // Budget input is validated on dry-run too, so the pre-secret preflight rejects what the live step would reject.
-    if (maxSpendUsd > PRODUCTION_SANITY_MAX_USD)
-      throw new Error(
-        `production: --max-spend-usd above sanity ceiling ${PRODUCTION_SANITY_MAX_USD}`,
-      );
+    if (maxSpendUsd > sanityMaxUsd)
+      throw new Error(`production: --max-spend-usd above sanity ceiling ${sanityMaxUsd}`);
     if (manifest.spentUsdEstimated > maxSpendUsd)
       throw new Error(
         `spend guard: ${manifest.spentUsdEstimated} already spent exceeds max ${maxSpendUsd}`,
@@ -580,10 +665,8 @@ export async function run({
 
   if (!(maxSpendUsd > 0)) throw new Error('live requires --max-spend-usd > 0');
   if (production) {
-    if (maxSpendUsd > PRODUCTION_SANITY_MAX_USD)
-      throw new Error(
-        `production: --max-spend-usd above sanity ceiling ${PRODUCTION_SANITY_MAX_USD}`,
-      );
+    if (maxSpendUsd > sanityMaxUsd)
+      throw new Error(`production: --max-spend-usd above sanity ceiling ${sanityMaxUsd}`);
     const stored = Object.values(manifest.entries).filter((x) => x.status === 'stored').length;
     if (stored < PRODUCTION_MIN_STORED)
       throw new Error(
@@ -726,6 +809,15 @@ export async function run({
       break;
     }
   }
+  if (
+    priorSnapshot !== null &&
+    JSON.stringify(
+      Object.entries(loadManifest(manifestPath).entries).filter(
+        ([f]) => !Object.values(R3_ALLOWLIST).includes(f),
+      ),
+    ) !== priorSnapshot
+  )
+    throw new Error('r3: a prior ledger entry changed (immutable); aborting');
   return { summary, plan: [] };
 }
 const round6 = (n) => Math.round(n * 1e6) / 1e6;

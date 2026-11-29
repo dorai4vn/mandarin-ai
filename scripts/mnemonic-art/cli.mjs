@@ -11,6 +11,8 @@
 //        is archived under mnemonic/superseded/ and kept in entry.history; not allowed with --production)
 //        --recover-file F --recover-expect-error TEXT  (production only, both required) retry exactly ONE failed entry once; refused unless it is
 //        failed with that error text, 1 attempt, never recovered. Failed attempt is kept in entry.failedAttempts; no --force.
+//        --remediation FILE  select from the targeted *-r2 replacement set (apps/web/src/hanzi/remediationArt.json): new files only, requires --production
+//        r3: a remediation file with "round":"r3" (apps/web/src/hanzi/remediationArtR3.json: exactly 租 昨 宜 -> *-r3.webp) unlocks the 6.10 ceiling for those 3 only
 //        --max-spend-usd N   --max-retries N(0-3)   --out DIR (default .mnemonic-art)
 // Env (live, and production `plan` for the non-secret pricing vars; never printed): MNEMONIC_IMAGE_API_KEY, MNEMONIC_IMAGE_MODEL,
 //        MNEMONIC_INPUT_USD_PER_M, MNEMONIC_OUTPUT_USD_PER_M, MNEMONIC_MAX_INPUT_TOKENS, MNEMONIC_MAX_OUTPUT_TOKENS,
@@ -20,6 +22,8 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import {
   loadDataset,
+  loadRemediationDataset,
+  R3_SANITY_MAX_USD,
   reviewDataset,
   select,
   run,
@@ -56,6 +60,7 @@ const { values: a, positionals } = parseArgs({
     'batch-size': { type: 'string' },
     'recover-file': { type: 'string' },
     'recover-expect-error': { type: 'string' },
+    remediation: { type: 'string' },
     out: { type: 'string', default: '.mnemonic-art' },
     dataset: { type: 'string', default: 'apps/web/src/hanzi/beginner200.json' },
   },
@@ -64,7 +69,24 @@ const cmd = positionals[0] ?? 'plan';
 if (!!a['recover-file'] !== !!a['recover-expect-error'])
   throw new Error('--recover-file and --recover-expect-error must be given together');
 if (a['recover-file'] && !a.production) throw new Error('--recover-file requires --production');
-const data = loadDataset(a.dataset);
+let data = loadDataset(a.dataset);
+let remChars;
+let sanityMaxUsd; // undefined = default 6; only the r3 dataset raises it (6.10)
+if (a.remediation) {
+  if (!a.production && !a.mock)
+    throw new Error('--remediation requires --production (ledger guards)');
+  if (a.revise || a.force) throw new Error('--remediation never overwrites: no --revise/--force');
+  let r = loadRemediationDataset(a.remediation, data);
+  if (r.round === 'r3') {
+    // r3 sits on top of the r2 set (so the carried-ledger guard knows the 52 r2 entries) and unlocks the owner-approved 6.10 ceiling
+    // for exactly the 3 allowlisted files; run() re-checks the allowlist, batch<=3, retries 0, no force/revise, immutable prior ledger.
+    const r2 = loadRemediationDataset('apps/web/src/hanzi/remediationArt.json', data);
+    r = loadRemediationDataset(a.remediation, r2.merged);
+    sanityMaxUsd = R3_SANITY_MAX_USD;
+  }
+  data = r.merged;
+  remChars = r.chars;
+}
 const manifestPath = join(a.out, 'manifest.json');
 if (a['expect-manifest'] !== undefined) {
   if (!['existing', 'none'].includes(a['expect-manifest']))
@@ -105,7 +127,18 @@ if (cmd !== 'plan' && cmd !== 'generate') throw new Error(`unknown command ${cmd
 if (!a.only && !a.ids && !a.all)
   throw new Error('explicit selection required: --only, --ids or --all');
 
-const selection = select(data, a);
+const selection = remChars
+  ? a.all
+    ? remChars
+    : (a.only ?? '')
+        .split(',')
+        .filter(Boolean)
+        .map((h) => {
+          const c = remChars.find((x) => x.hanzi === h.trim());
+          if (!c) throw new Error(`select: ${h} not in remediation set`);
+          return c;
+        })
+  : select(data, a);
 let live = cmd === 'generate' && !!a.live;
 let provider,
   optimize,
@@ -166,6 +199,7 @@ const result = await run({
   maxRetries: Number(a['max-retries'] ?? (a.production ? 0 : 2)),
   production: !!a.production,
   revise: !!a.revise,
+  ...(sanityMaxUsd ? { sanityMaxUsd } : {}),
   recover: a['recover-file']
     ? { file: a['recover-file'], expectedError: a['recover-expect-error'], runId: a['run-id'] }
     : undefined,

@@ -7,7 +7,7 @@ import type { VisualKind } from './artworkRemediation';
  */
 export const VISUAL_LABEL: Record<VisualKind, string> = {
   'banknote-100': 'Tờ tiền hư cấu mệnh giá 100 (一百)',
-  'banknote-1000': 'Mười tờ tiền hư cấu mệnh giá 100 = 1000 (一千)',
+  'banknote-1000': 'Tờ tiền hư cấu mệnh giá 1000 (一千) = 10 × 100',
   'scoreboard-0': 'Bảng tỉ số 0 : 0 (零)',
   'calendar-today': 'Lịch đối chiếu: hôm qua → HÔM NAY (今天) được đánh dấu',
   'calendar-yesterday': 'Lịch đối chiếu: HÔM QUA (昨天) được đánh dấu → hôm nay',
@@ -161,22 +161,20 @@ export function VisualConcept({ kind, hanzi }: { kind: VisualKind; hanzi: string
     box = '0 0 220 120';
     body = <Note x={30} y={25} w={160} h={74} value={100} />;
   } else if (kind === 'banknote-1000') {
-    box = '0 0 260 150';
+    box = '0 0 220 120';
     body = (
       <>
-        {Array.from({ length: 10 }, (_, i) => (
-          <Note key={i} x={14 + i * 7} y={14 + i * 8} w={150} h={64} value={100} />
-        ))}
+        <Note x={20} y={14} w={180} h={78} value={1000} />
         <text
-          x={240}
-          y={130}
-          textAnchor="end"
-          fontSize={20}
-          fontWeight={700}
+          x={110}
+          y={112}
+          textAnchor="middle"
+          fontSize={13}
+          fontWeight={600}
           fill="currentColor"
           fontFamily={FONT}
         >
-          10 × 100 = 1000
+          1000 = 10 × 100
         </text>
       </>
     );

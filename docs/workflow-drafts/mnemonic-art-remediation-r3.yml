@@ -1,0 +1,526 @@
+# ACTIVATION PATCH (r3) for .github/workflows/mnemonic-art-remediation.yml - NOT ACTIVE until the owner applies it on main via a SEPARATE workflow-only PR.
+# Adds ONE input `round` (r2 default = unchanged behaviour; r3 = exactly the 3 held replacements 租 昨 宜 -> *-r3.webp, batch 3, cumulative budget <= 6.10).
+# M3.5 targeted regeneration (NEW files only; existing entries/files are never touched; 说 is retained, never regenerated).
+# Owner copies this file to .github/workflows/ on main via a SEPARATE workflow-only PR (the Claude app cannot write workflows), TOGETHER with the ledger-chain
+# patch to mnemonic-art-pilot.yml and mnemonic-art-production.yml (see docs/M3_5_REGENERATION_RUNBOOK.md) so all three launchers share one ledger head.
+# Selection comes from apps/web/src/hanzi/remediationArt.json at reviewed_sha (batchOrder 1..52; first 4 = canary). Same protected environment, concurrency group and artifact chain.
+# Do NOT dispatch until the owner has QC'd the revised briefs and given the final go. No force or revise flags; retries 0; stops on first error.
+# Trust note: the code at reviewed_sha runs in the job that holds the API key -> the owner must have read that exact commit.
+name: Mnemonic artwork remediation (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: 'Full 40-hex commit SHA of the owner-reviewed branch tip that contains scripts/mnemonic-art'
+        required: true
+      previous_run_id:
+        description: 'Run ID of the LATEST previous pilot/production run (carries manifest + cumulative spend). Always required.'
+        required: true
+      round:
+        description: 'r2 = the original 52-image set (unchanged rules, <= 6). r3 = exactly 租 昨 宜 (*-r3.webp), batch_size must be 3, budget <= 6.10.'
+        type: choice
+        options: ['r2', 'r3']
+        default: 'r2'
+      batch_size:
+        description: 'Max NEW images this dispatch (serial, in batchOrder). r2: 4 = canary first. r3: must be 3.'
+        type: choice
+        options: ['3', '4', '12', '24', '52']
+        default: '4'
+      confirm_budget_usd:
+        description: 'CUMULATIVE max USD across ALL runs incl. pilot (owner-approved estimate, not a provider cap). r2: <= 6. r3: <= 6.10.'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mnemonic-art-pilot # shared with the pilot launcher: never two spenders at once
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main' && github.actor == 'dorai4vn' && github.triggering_actor == 'dorai4vn'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: mnemonic-art-pilot # REUSED protected environment (same owner reviewer, same secret/vars scope); shows inputs before approval. See docs/MNEMONIC_ART_CLI.md
+    env:
+      IN_SHA: ${{ inputs.reviewed_sha }}
+      IN_BATCH: ${{ inputs.batch_size }}
+      IN_ROUND: ${{ inputs.round }}
+      DATASET: ${{ inputs.round == 'r3' && 'apps/web/src/hanzi/remediationArtR3.json' || 'apps/web/src/hanzi/remediationArt.json' }}
+      IN_BUDGET: ${{ inputs.confirm_budget_usd }}
+      PREV_RUN: ${{ inputs.previous_run_id }}
+      GH_REPO: ${{ github.repository }}
+      THIS_RUN: ${{ github.run_id }}
+    steps:
+      - name: Reject reruns (run_attempt must be 1; before any artifact or secret operation)
+        env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          [ "$RUN_ATTEMPT" = "1" ] || { echo "::error::reruns are refused (run_attempt=$RUN_ATTEMPT); dispatch a new run"; exit 1; }
+
+      - name: Validate inputs (python3 stdlib; no code checked out, no secret)
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import os, re, sys
+
+          def fail(msg):
+              print("::error::" + msg)
+              sys.exit(1)
+
+          e = os.environ.get
+          if not re.fullmatch(r"[0-9a-f]{40}", e("IN_SHA", ""), re.ASCII):
+              fail("reviewed_sha must be a full 40-hex SHA")
+          if not re.fullmatch(r"[0-9]{1,20}", e("PREV_RUN", ""), re.ASCII):
+              fail("previous_run_id required (digits)")
+          rnd = e("IN_ROUND", "")
+          if rnd not in ("r2", "r3"):
+              fail("round must be r2 or r3")
+          if rnd == "r3":
+              if e("IN_BATCH", "") != "3":
+                  fail("round r3 requires batch_size 3 (exactly the three allowlisted replacements)")
+          elif e("IN_BATCH", "") not in ("4", "12", "24", "52"):
+              fail("round r2: batch_size must be 4, 12, 24 or 52")
+          b = e("IN_BUDGET", "")
+          cap = 6.1 if rnd == "r3" else 6.0
+          if not re.fullmatch(r"[0-9]{1,2}(\.[0-9]{1,2})?", b, re.ASCII) or not 0 < float(b) <= cap:
+              fail("confirm_budget_usd must be > 0 and <= %s for round %s (owner-approved cumulative estimate, not a provider cap)" % (cap, rnd))
+          print("inputs ok")
+          PY
+
+      - name: Verify ledger chain (workflow-specific paginated API, all attempts, fail closed; before checkout, no secret)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          LEDGER_MODE: chain
+        run: |
+          set -euo pipefail
+          python3 -I - ledger <<'PY'
+          import json, os, re, subprocess, sys
+
+          # Shared, fail-closed spend-ledger discovery for ALL THREE artwork launchers (pilot, production, remediation).
+          # Canonical source: this block is embedded byte-identical in each workflow (a test enforces it). Stdlib only, no secret.
+          # Usage: python3 -I - ledger   (before checkout)   |   python3 -I - manifest   (after artifact download)
+
+          WR = "workflow_" + "runs"  # key name built so the workflow-trigger lint (no workflow_run trigger) stays literal-free
+          WORKFLOWS = ["mnemonic-art-pilot.yml", "mnemonic-art-production.yml", "mnemonic-art-remediation.yml"]
+          ARTIFACT = "mnemonic-art-pilot"
+          e = os.environ.get
+
+
+          def fail(msg):
+              print("::error::" + msg)
+              sys.exit(1)
+
+
+          def num(k):
+              v = e(k, "")
+              if not re.fullmatch(r"[0-9]{1,20}", v, re.ASCII):
+                  fail(k + " missing or not numeric")
+              return int(v)
+
+
+          def gh(path):
+              r = subprocess.run(["gh", "api", "--paginate", "--slurp", path], capture_output=True, text=True)
+              if r.returncode != 0:
+                  fail("gh api failed (fail closed): " + path)
+              try:
+                  pages = json.loads(r.stdout)
+              except ValueError:
+                  fail("malformed JSON from " + path)
+              if not isinstance(pages, list) or not pages or not all(isinstance(p, dict) for p in pages):
+                  fail("malformed API response from " + path)
+              return pages
+
+
+          def listing(path, key):
+              items = []
+              for p in gh(path):
+                  if not isinstance(p.get(key), list) or not all(isinstance(i, dict) for i in p[key]):
+                      fail("malformed API response (" + key + ") from " + path)
+                  items += p[key]
+              return items
+
+
+          def spend_possible(repo, run):
+              """True unless this run PROVABLY never reached Generate in ANY attempt and has no artifact."""
+              rid, att = run["id"], run["run_attempt"]
+              arts = gh("repos/%s/actions/runs/%d/artifacts?per_page=100" % (repo, rid))
+              if not isinstance(arts[0].get("total_count"), int):
+                  fail("malformed artifacts response for run %d" % rid)
+              if arts[0]["total_count"] != 0:
+                  return True
+              jobs = listing("repos/%s/actions/runs/%d/jobs?filter=all&per_page=100" % (repo, rid), "jobs")
+              if not jobs or {j.get("run_attempt") for j in jobs} != set(range(1, att + 1)):
+                  return True  # cannot prove every attempt was inspected
+              for j in jobs:
+                  steps = j.get("steps")
+                  if j.get("status") != "completed" or not isinstance(steps, list):
+                      return True
+                  if steps:
+                      gen = [s for s in steps if isinstance(s, dict) and str(s.get("name", "")).startswith("Generate")]
+                      if len(gen) != 1 or gen[0].get("conclusion") != "skipped":
+                          return True
+              return False
+
+
+          def check_run(r, wf):
+              if not (isinstance(r.get("id"), int) and isinstance(r.get("created_at"), str)
+                      and isinstance(r.get("run_attempt"), int) and r["run_attempt"] >= 1):
+                  fail("malformed run record (id/created_at/run_attempt) in " + wf)
+              if not str(r.get("path", "")).split("@")[0].endswith("/" + wf):
+                  fail("run %s does not belong to %s" % (r["id"], wf))
+
+
+          def ledger():
+              repo, this, prev = e("GH_REPO", ""), num("THIS_RUN"), e("PREV_RUN", "")
+              if e("RUN_ATTEMPT", "") != "1":
+                  fail("reruns are refused (run_attempt != 1): a rerun could re-spend or hide earlier spend; dispatch a new run")
+              if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo):
+                  fail("GH_REPO invalid")
+              mode, recover = e("LEDGER_MODE", ""), e("RECOVER_RUN", "")
+              if mode not in ("first", "chain"):
+                  fail("LEDGER_MODE must be first or chain")
+              cands = {}
+              for wf in WORKFLOWS:
+                  base = "repos/%s/actions/workflows/%s/runs?per_page=100" % (repo, wf)
+                  for r in listing(base + "&status=in_progress", WR):
+                      check_run(r, wf)
+                      if r["id"] != this:
+                          fail("another artwork run (%d) is in progress; refusing (never two spenders)" % r["id"])
+                  for r in listing(base + "&status=completed", WR):
+                      check_run(r, wf)
+                      if r["id"] != this:
+                          cands[r["id"]] = r
+              ordered = sorted(cands.values(), key=lambda r: (r["created_at"], r["id"]), reverse=True)
+              if mode == "first":
+                  if recover:
+                      run = gh("repos/%s/actions/runs/%s" % (repo, recover))[0]
+                      if run.get("status") != "completed" or run.get("conclusion") != "failure" \
+                              or not str(run.get("path", "")).split("@")[0].endswith("/mnemonic-art-pilot.yml") \
+                              or run.get("id") != int(recover) or not isinstance(run.get("run_attempt"), int) \
+                              or not isinstance(run.get("created_at"), str):
+                          fail("recovery refused: run %s is not a completed failed mnemonic-art-pilot run" % recover)
+                      if spend_possible(repo, run):
+                          fail("recovery refused: run %s not proven free of Generate/artifacts in every attempt" % recover)
+                      ordered = [r for r in ordered if r["id"] != int(recover)]
+                  if ordered:
+                      fail("first_run=true refused: previous artwork run(s) exist (%s). Use previous_run_id." % ordered[0]["id"])
+                  print("ledger: first run, no prior ledger-bearing run")
+                  return
+              head = None
+              for r in ordered:
+                  if spend_possible(repo, r):
+                      if r["run_attempt"] != 1:
+                          fail("run %d has reruns and possible spend; ledger ambiguous, owner review required" % r["id"])
+                      head = r
+                      break
+                  print("ledger: run %d proven to have spent nothing (no artifact, Generate never ran in any attempt); ignored" % r["id"])
+              if head is None:
+                  fail("no previous ledger-bearing run exists; the carried manifest is required")
+              if str(head["id"]) != prev:
+                  fail("previous_run_id must be the LATEST run (%d), not %s (older manifests would reset spend)" % (head["id"], prev))
+              arts = [a for a in listing("repos/%s/actions/runs/%d/artifacts?per_page=100" % (repo, head["id"]), "artifacts")
+                      if a.get("name") == ARTIFACT]
+              if len(arts) != 1 or arts[0].get("expired") is not False:
+                  fail("ledger run %d must carry exactly one non-expired '%s' artifact (missing/expired/ambiguous)" % (head["id"], ARTIFACT))
+              print("ledger ok: head run %d" % head["id"])
+
+
+          def manifest():
+              prev, this = num("PREV_RUN"), num("THIS_RUN")
+              try:
+                  with open(e("MANIFEST", ".mnemonic-art/manifest.json"), encoding="utf-8") as f:
+                      m = json.load(f)
+              except (OSError, ValueError):
+                  fail("carried manifest missing or not valid JSON")
+              ok = isinstance(m, dict) and isinstance(m.get("entries"), dict) and isinstance(m.get("runs"), list) and m["runs"]
+              spent = m.get("spentUsdEstimated") if isinstance(m, dict) else None
+              if not ok or isinstance(spent, bool) or not isinstance(spent, (int, float)) or spent <= 0:
+                  fail("carried manifest malformed (entries/runs/spentUsdEstimated)")
+              ids, last = [], 0
+              for r in m["runs"]:
+                  a = r.get("spentUsdEstimatedAfter") if isinstance(r, dict) else None
+                  if isinstance(a, bool) or not isinstance(a, (int, float)) or a < last or not re.fullmatch(r"[0-9]{1,20}", str(r.get("runId"))):
+                      fail("carried manifest run history malformed or not monotonic")
+                  ids.append(int(r["runId"]))
+                  last = a
+              if len(set(ids)) != len(ids) or this in ids:
+                  fail("carried manifest run history has duplicate ids or already contains this run")
+              if ids[-1] != prev:
+                  fail("carried manifest was not written by previous_run_id %d (last recorded run %d)" % (prev, ids[-1]))
+              if spent + 1e-9 < last:
+                  fail("carried manifest spentUsdEstimated is below its last run amount")
+              print("manifest provenance ok: written by run %d" % prev)
+
+
+          {"ledger": ledger, "manifest": manifest}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: fail("usage: ledger|manifest"))()
+          PY
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
+        with:
+          ref: ${{ inputs.reviewed_sha }}
+          persist-credentials: false
+      - name: Assert exact reviewed commit
+        run: |
+          set -euo pipefail
+          [ "$(git rev-parse HEAD)" = "$IN_SHA" ] || { echo "checked-out HEAD != reviewed_sha"; exit 1; }
+          test -f scripts/mnemonic-art/cli.mjs
+          git log -1 --format='reviewing %H %s' | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5 (node24, peeled tag commit)
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 (node24)
+        with:
+          node-version: 22
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Restore previous manifest (spend carry-over + existing images)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$PREV_RUN" --repo "$GH_REPO" --name mnemonic-art-pilot --dir .mnemonic-art
+          test -f .mnemonic-art/manifest.json || { echo "previous artifact has no manifest.json"; exit 1; }
+
+      - name: Validate carried manifest provenance (no secret)
+        if: ${{ inputs.previous_run_id != '' }}
+        run: |
+          set -euo pipefail
+          python3 -I - manifest <<'PY'
+          import json, os, re, subprocess, sys
+
+          # Shared, fail-closed spend-ledger discovery for ALL THREE artwork launchers (pilot, production, remediation).
+          # Canonical source: this block is embedded byte-identical in each workflow (a test enforces it). Stdlib only, no secret.
+          # Usage: python3 -I - ledger   (before checkout)   |   python3 -I - manifest   (after artifact download)
+
+          WR = "workflow_" + "runs"  # key name built so the workflow-trigger lint (no workflow_run trigger) stays literal-free
+          WORKFLOWS = ["mnemonic-art-pilot.yml", "mnemonic-art-production.yml", "mnemonic-art-remediation.yml"]
+          ARTIFACT = "mnemonic-art-pilot"
+          e = os.environ.get
+
+
+          def fail(msg):
+              print("::error::" + msg)
+              sys.exit(1)
+
+
+          def num(k):
+              v = e(k, "")
+              if not re.fullmatch(r"[0-9]{1,20}", v, re.ASCII):
+                  fail(k + " missing or not numeric")
+              return int(v)
+
+
+          def gh(path):
+              r = subprocess.run(["gh", "api", "--paginate", "--slurp", path], capture_output=True, text=True)
+              if r.returncode != 0:
+                  fail("gh api failed (fail closed): " + path)
+              try:
+                  pages = json.loads(r.stdout)
+              except ValueError:
+                  fail("malformed JSON from " + path)
+              if not isinstance(pages, list) or not pages or not all(isinstance(p, dict) for p in pages):
+                  fail("malformed API response from " + path)
+              return pages
+
+
+          def listing(path, key):
+              items = []
+              for p in gh(path):
+                  if not isinstance(p.get(key), list) or not all(isinstance(i, dict) for i in p[key]):
+                      fail("malformed API response (" + key + ") from " + path)
+                  items += p[key]
+              return items
+
+
+          def spend_possible(repo, run):
+              """True unless this run PROVABLY never reached Generate in ANY attempt and has no artifact."""
+              rid, att = run["id"], run["run_attempt"]
+              arts = gh("repos/%s/actions/runs/%d/artifacts?per_page=100" % (repo, rid))
+              if not isinstance(arts[0].get("total_count"), int):
+                  fail("malformed artifacts response for run %d" % rid)
+              if arts[0]["total_count"] != 0:
+                  return True
+              jobs = listing("repos/%s/actions/runs/%d/jobs?filter=all&per_page=100" % (repo, rid), "jobs")
+              if not jobs or {j.get("run_attempt") for j in jobs} != set(range(1, att + 1)):
+                  return True  # cannot prove every attempt was inspected
+              for j in jobs:
+                  steps = j.get("steps")
+                  if j.get("status") != "completed" or not isinstance(steps, list):
+                      return True
+                  if steps:
+                      gen = [s for s in steps if isinstance(s, dict) and str(s.get("name", "")).startswith("Generate")]
+                      if len(gen) != 1 or gen[0].get("conclusion") != "skipped":
+                          return True
+              return False
+
+
+          def check_run(r, wf):
+              if not (isinstance(r.get("id"), int) and isinstance(r.get("created_at"), str)
+                      and isinstance(r.get("run_attempt"), int) and r["run_attempt"] >= 1):
+                  fail("malformed run record (id/created_at/run_attempt) in " + wf)
+              if not str(r.get("path", "")).split("@")[0].endswith("/" + wf):
+                  fail("run %s does not belong to %s" % (r["id"], wf))
+
+
+          def ledger():
+              repo, this, prev = e("GH_REPO", ""), num("THIS_RUN"), e("PREV_RUN", "")
+              if e("RUN_ATTEMPT", "") != "1":
+                  fail("reruns are refused (run_attempt != 1): a rerun could re-spend or hide earlier spend; dispatch a new run")
+              if not re.fullmatch(r"[^/\s]+/[^/\s]+", repo):
+                  fail("GH_REPO invalid")
+              mode, recover = e("LEDGER_MODE", ""), e("RECOVER_RUN", "")
+              if mode not in ("first", "chain"):
+                  fail("LEDGER_MODE must be first or chain")
+              cands = {}
+              for wf in WORKFLOWS:
+                  base = "repos/%s/actions/workflows/%s/runs?per_page=100" % (repo, wf)
+                  for r in listing(base + "&status=in_progress", WR):
+                      check_run(r, wf)
+                      if r["id"] != this:
+                          fail("another artwork run (%d) is in progress; refusing (never two spenders)" % r["id"])
+                  for r in listing(base + "&status=completed", WR):
+                      check_run(r, wf)
+                      if r["id"] != this:
+                          cands[r["id"]] = r
+              ordered = sorted(cands.values(), key=lambda r: (r["created_at"], r["id"]), reverse=True)
+              if mode == "first":
+                  if recover:
+                      run = gh("repos/%s/actions/runs/%s" % (repo, recover))[0]
+                      if run.get("status") != "completed" or run.get("conclusion") != "failure" \
+                              or not str(run.get("path", "")).split("@")[0].endswith("/mnemonic-art-pilot.yml") \
+                              or run.get("id") != int(recover) or not isinstance(run.get("run_attempt"), int) \
+                              or not isinstance(run.get("created_at"), str):
+                          fail("recovery refused: run %s is not a completed failed mnemonic-art-pilot run" % recover)
+                      if spend_possible(repo, run):
+                          fail("recovery refused: run %s not proven free of Generate/artifacts in every attempt" % recover)
+                      ordered = [r for r in ordered if r["id"] != int(recover)]
+                  if ordered:
+                      fail("first_run=true refused: previous artwork run(s) exist (%s). Use previous_run_id." % ordered[0]["id"])
+                  print("ledger: first run, no prior ledger-bearing run")
+                  return
+              head = None
+              for r in ordered:
+                  if spend_possible(repo, r):
+                      if r["run_attempt"] != 1:
+                          fail("run %d has reruns and possible spend; ledger ambiguous, owner review required" % r["id"])
+                      head = r
+                      break
+                  print("ledger: run %d proven to have spent nothing (no artifact, Generate never ran in any attempt); ignored" % r["id"])
+              if head is None:
+                  fail("no previous ledger-bearing run exists; the carried manifest is required")
+              if str(head["id"]) != prev:
+                  fail("previous_run_id must be the LATEST run (%d), not %s (older manifests would reset spend)" % (head["id"], prev))
+              arts = [a for a in listing("repos/%s/actions/runs/%d/artifacts?per_page=100" % (repo, head["id"]), "artifacts")
+                      if a.get("name") == ARTIFACT]
+              if len(arts) != 1 or arts[0].get("expired") is not False:
+                  fail("ledger run %d must carry exactly one non-expired '%s' artifact (missing/expired/ambiguous)" % (head["id"], ARTIFACT))
+              print("ledger ok: head run %d" % head["id"])
+
+
+          def manifest():
+              prev, this = num("PREV_RUN"), num("THIS_RUN")
+              try:
+                  with open(e("MANIFEST", ".mnemonic-art/manifest.json"), encoding="utf-8") as f:
+                      m = json.load(f)
+              except (OSError, ValueError):
+                  fail("carried manifest missing or not valid JSON")
+              ok = isinstance(m, dict) and isinstance(m.get("entries"), dict) and isinstance(m.get("runs"), list) and m["runs"]
+              spent = m.get("spentUsdEstimated") if isinstance(m, dict) else None
+              if not ok or isinstance(spent, bool) or not isinstance(spent, (int, float)) or spent <= 0:
+                  fail("carried manifest malformed (entries/runs/spentUsdEstimated)")
+              ids, last = [], 0
+              for r in m["runs"]:
+                  a = r.get("spentUsdEstimatedAfter") if isinstance(r, dict) else None
+                  if isinstance(a, bool) or not isinstance(a, (int, float)) or a < last or not re.fullmatch(r"[0-9]{1,20}", str(r.get("runId"))):
+                      fail("carried manifest run history malformed or not monotonic")
+                  ids.append(int(r["runId"]))
+                  last = a
+              if len(set(ids)) != len(ids) or this in ids:
+                  fail("carried manifest run history has duplicate ids or already contains this run")
+              if ids[-1] != prev:
+                  fail("carried manifest was not written by previous_run_id %d (last recorded run %d)" % (prev, ids[-1]))
+              if spent + 1e-9 < last:
+                  fail("carried manifest spentUsdEstimated is below its last run amount")
+              print("manifest provenance ok: written by run %d" % prev)
+
+
+          {"ledger": ledger, "manifest": manifest}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: fail("usage: ledger|manifest"))()
+          PY
+
+      - name: Offline checks and style/model consistency (no secret)
+        env:
+          MODEL: ${{ vars.MNEMONIC_IMAGE_MODEL }}
+          # NON-SECRET owner-configured pricing inputs only (no API key in this step): the production plan computes the
+          # conservative per-call bound from them and checks spent + ALL remaining active x bound <= budget, failing closed.
+          MNEMONIC_INPUT_USD_PER_M: ${{ vars.MNEMONIC_INPUT_USD_PER_M }}
+          MNEMONIC_OUTPUT_USD_PER_M: ${{ vars.MNEMONIC_OUTPUT_USD_PER_M }}
+          MNEMONIC_MAX_INPUT_TOKENS: ${{ vars.MNEMONIC_MAX_INPUT_TOKENS }}
+          MNEMONIC_MAX_OUTPUT_TOKENS: ${{ vars.MNEMONIC_MAX_OUTPUT_TOKENS }}
+          MNEMONIC_PRICING_SOURCE_URL: ${{ vars.MNEMONIC_PRICING_SOURCE_URL }}
+          MNEMONIC_PRICING_VERIFIED_ON: ${{ vars.MNEMONIC_PRICING_VERIFIED_ON }}
+        run: |
+          set -euo pipefail
+          pnpm test:mnemonic-art
+          pnpm mnemonic-art review
+          # Approved pilot images must have been made with the same model as this run will use.
+          jq -e --arg m "$MODEL" '[.entries[] | select(.status == "stored") | .model] | length >= 10 and all(. == $m)' \
+            .mnemonic-art/manifest.json >/dev/null \
+            || { echo "carried manifest: fewer than 10 stored images or model differs from vars.MNEMONIC_IMAGE_MODEL"; exit 1; }
+          pnpm mnemonic-art verify
+          # Production-mode dry-run: exercises the carried-ledger guard (10 retained incl. superseded files, run-history prefix,
+          # spend floor, prompt hashes, archive exclusion) and the PROJECTED cumulative budget check (spent + all remaining active x
+          # conservative bound from the non-secret pricing vars, independent of batch size) BEFORE the secret-bearing step.
+          pnpm mnemonic-art plan --remediation "$DATASET" --all --production --expect-manifest existing \
+            --batch-size "$IN_BATCH" --max-spend-usd "$IN_BUDGET"
+
+      - name: Generate (the ONLY step with the secret; serial, retries 0, stops on first error)
+        env:
+          MNEMONIC_IMAGE_API_KEY: ${{ secrets.MNEMONIC_IMAGE_API_KEY }}
+          MNEMONIC_IMAGE_MODEL: ${{ vars.MNEMONIC_IMAGE_MODEL }}
+          MNEMONIC_IMAGE_QUALITY: low # exact approved pilot quality; not an input
+          MNEMONIC_INPUT_USD_PER_M: ${{ vars.MNEMONIC_INPUT_USD_PER_M }}
+          MNEMONIC_OUTPUT_USD_PER_M: ${{ vars.MNEMONIC_OUTPUT_USD_PER_M }}
+          MNEMONIC_MAX_INPUT_TOKENS: ${{ vars.MNEMONIC_MAX_INPUT_TOKENS }}
+          MNEMONIC_MAX_OUTPUT_TOKENS: ${{ vars.MNEMONIC_MAX_OUTPUT_TOKENS }}
+          MNEMONIC_PRICING_SOURCE_URL: ${{ vars.MNEMONIC_PRICING_SOURCE_URL }}
+          MNEMONIC_PRICING_VERIFIED_ON: ${{ vars.MNEMONIC_PRICING_VERIFIED_ON }}
+        run: |
+          set -uo pipefail
+          status=0
+          pnpm mnemonic-art generate --remediation "$DATASET" --all --production --live --storage local --max-retries 0 \
+            --batch-size "$IN_BATCH" --max-spend-usd "$IN_BUDGET" --expect-manifest existing \
+            --run-id "$THIS_RUN" --commit "$IN_SHA" | tee generate.log || status=$?
+          # Summary line only (no secrets are ever printed by the CLI).
+          summary=$(grep '^{"live"' generate.log | tail -1 || true)
+          echo "$summary" >> "$GITHUB_STEP_SUMMARY"
+          # Never false-green: failed>0 or stoppedEarly (or any CLI error / missing summary) fails this step; the artifact is still uploaded.
+          if [ -z "$summary" ] || ! jq -e '.failed == 0 and .stoppedEarly == false' <<<"$summary" >/dev/null; then
+            echo "::error::generation reported failed>0 or stoppedEarly (or no summary); failing the run. Candidate artifact is still uploaded."
+            exit 1
+          fi
+          exit "$status"
+
+      - name: Detect candidate artifacts
+        id: detect
+        if: always()
+        run: |
+          if [ -f .mnemonic-art/manifest.json ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Verify checksums
+        if: ${{ always() && steps.install.outcome == 'success' && steps.detect.outputs.exists == 'true' }}
+        run: pnpm mnemonic-art verify
+
+      - name: Upload candidate artifacts (local only, no cloud write; also on failure)
+        if: ${{ always() && steps.detect.outputs.exists == 'true' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (node24; v5 is still node20)
+        with:
+          name: mnemonic-art-pilot # same name: one ledger chain across pilot and production
+          path: .mnemonic-art/
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
