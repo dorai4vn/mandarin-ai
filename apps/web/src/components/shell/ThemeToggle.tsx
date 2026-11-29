@@ -25,7 +25,7 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
       data-theme-choice={current}
       onClick={() => change(NEXT[current])}
       aria-label={`Giao diện: ${LABEL[current]}. Nhấn để chuyển sang ${LABEL[NEXT[current]]}`}
-      className="flex h-11 min-w-11 items-center justify-center gap-3 rounded-control px-2.5 text-sm font-medium text-fg-muted hover:bg-[var(--state-hover)] hover:text-fg"
+      className={`flex h-11 items-center gap-3 rounded-control text-sm font-medium text-fg-muted hover:bg-[var(--state-hover)] hover:text-fg ${withLabel ? 'px-3' : 'min-w-11 justify-center px-2.5'}`}
     >
       <Icon width={24} height={24} className="shrink-0" />
       {withLabel && <span className="nav-label whitespace-nowrap">{LABEL[current]}</span>}

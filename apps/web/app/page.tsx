@@ -69,6 +69,13 @@ export default function Home() {
           <StudyCard tone="lavender" title="Nghe hiểu" comingSoon />
           <StudyCard tone="mint" title="Luyện viết" comingSoon />
         </div>
+        <div className="mt-4" data-testid="home-visual-mnemonic">
+          <CardLink
+            href="/lab/visual-mnemonic"
+            title="Hán tự trực quan"
+            description="Thư viện hình gợi nhớ chữ Hán bằng hình ảnh."
+          />
+        </div>
       </section>
 
       <section aria-labelledby="lab" className="mt-10">
