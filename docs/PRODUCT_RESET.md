@@ -15,7 +15,8 @@ Tài liệu chuẩn (canonical) cho hướng sản phẩm hiện hành. Khi mâu
 | Đăng nhập invite-only, RLS, `sync_operations` (M1) | **Đã phát hành, ỔN ĐỊNH** | Giữ nguyên; đóng băng mở rộng |
 | Từ điển + thư viện khóa khởi động 66 từ (M2) | **Đã phát hành** | Giữ |
 | Quiz + SRS (M3) | **Đã phát hành** | Giữ, không mở rộng thêm |
-| Hình minh họa ghi nhớ + lịch sử chữ Hán 山 (M3.5) | **Pilot** (`apps/web/src/hanzi`), 山 `pending_owner_review` | Nền cho R1 |
+| Hình minh họa ghi nhớ 246 chữ (thư viện M3.5) | **Đã phát hành** (gallery 246 chữ) | Giữ |
+| Lịch sử chữ Hán (M3.5) | **Pilot chỉ 山** (`apps/web/src/hanzi`), `pending_owner_review` | Nền cho R1; chưa có chữ nào khác |
 | HSK 3.0 module + tích hợp lịch sử Hán tự (PR #44) | **Đã phát hành production** (deployment READY, CI #174 xanh) | **Chưa có QC thật** đăng nhập trên Safari/iPhone/PWA — xem §8 |
 | Handwriting (M0 spike), voice, PDF upload thô | Spike/MOCK/TẮT | Đóng băng, giữ mã |
 | M4 (PDF pipeline), M5–M7 (viết tay, nói, AI tutor, XP/streak) | Chưa bắt đầu | **Đóng băng**; không bắt đầu M4 |
@@ -23,6 +24,8 @@ Tài liệu chuẩn (canonical) cho hướng sản phẩm hiện hành. Khi mâu
 ## 3. Phạm vi V1 và non-goals
 
 **Trong V1:** (1) Hanzi Discovery — "Khám phá lịch sử Hán tự" (R1); (2) toàn bộ HSK 3.0 Level 1 end-to-end (R2); (3) tiến độ + từ điển + quiz hiện có; (4) hiệu năng/mobile Safari-first (R3).
+
+**Truy cập:** invite-only giữ nguyên. "Nội dung hiển thị độc lập với cá nhân hóa" chỉ nghĩa là dữ liệu nội dung không phụ thuộc tiến độ/đồng bộ; **không** ngụ ý truy cập ẩn danh/công khai — mọi route vẫn sau đăng nhập.
 
 **Ngoài V1 (đóng băng, giữ mã, không xóa):** mở rộng đồng bộ đám mây, học thích ứng nâng cao, thành tích/XP/streak/bảng xếp hạng, pipeline PDF (M4), nhận dạng viết tay (M5), nghe/nói (M6), AI tutor (M7), quên mật khẩu qua email. Không có migration/đổi schema phá hủy; không đổi auth/RLS.
 
@@ -54,7 +57,7 @@ CI thực tế (`.github/workflows/ci.yml`, chạy ở PR, push `main`, dispatch
 |---|---|---|
 | T0 | Chỉ docs | Rà soát liên kết/nhất quán; `pnpm check:secrets` |
 | T1 | Dữ liệu/nội dung Hanzi, văn bản | test unit của `apps/web` cho `hanzi`/`learning`; lint + typecheck |
-| T2 | UI/CSS | T1 + `check:contrast`, `check:css-vars`, E2E file liên quan (1 engine) |
+| T2 | UI/CSS/theme/PWA | T1 + `check:contrast`, `check:css-vars`, E2E file liên quan gồm **ít nhất một lượt WebKit mobile**; CI đầy đủ (Chromium/Firefox/WebKit) không đổi |
 | T3 | Auth/sync/DB/RLS/hạ tầng | Toàn bộ T2 + `database` job cục bộ; bắt buộc review riêng |
 
 Dev dùng tầng thấp nhất đủ che thay đổi; **trước merge/phát hành luôn chạy đủ CI** (6/6 job). Không làm yếu/bỏ qua test để xanh.
