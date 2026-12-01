@@ -2,7 +2,8 @@ import { learningStats } from './learning';
 
 /** One HSK 3.0 level entry for the Visual Hanzi gallery header. */
 export type HskLevel = {
-  id: 1 | 2 | 3;
+  /** Any positive level number; only levels with a dataset provider are `available`. */
+  id: number;
   label: string; // pill label, e.g. "Cấp 1"
   title: string; // module title
   subtitle: string;
@@ -36,14 +37,21 @@ export type HskLevelStats = {
 
 /** Counts derived from the actual dataset; undefined for levels without data. */
 export function hskLevelStats(level: HskLevel): HskLevelStats | undefined {
-  if (level.id !== 1) return undefined;
-  const s = learningStats();
-  return {
-    characters: s.total,
-    images: s.image + s.imageCaption,
-    supplementary: s.contextual + s.counting + s.contrast,
-    examples: s.contextual,
-    counting: s.counting,
-    contrast: s.contrast,
-  };
+  const provider = LEVEL_STATS_PROVIDERS[level.id];
+  return provider ? provider() : undefined;
 }
+
+/** Dataset providers per level id. Level 1 is the only real dataset; others stay unregistered. */
+const LEVEL_STATS_PROVIDERS: Record<number, () => HskLevelStats> = {
+  1: () => {
+    const s = learningStats();
+    return {
+      characters: s.total,
+      images: s.image + s.imageCaption,
+      supplementary: s.contextual + s.counting + s.contrast,
+      examples: s.contextual,
+      counting: s.counting,
+      contrast: s.contrast,
+    };
+  },
+};

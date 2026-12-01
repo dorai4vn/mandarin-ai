@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalScroll, screenshot } from './helpers';
+import { expectNoHorizontalScroll } from './helpers';
 
 test.describe('HSK 3.0 module header (Visual Hanzi)', () => {
   test('counts, level pills, disclaimer, gallery preserved', async ({ page }) => {
@@ -39,7 +39,33 @@ test.describe('HSK 3.0 module header (Visual Hanzi)', () => {
         body: await header.screenshot(),
         contentType: 'image/png',
       });
-      await screenshot(page, info, `hsk-header-page-${scheme}`);
+      // Bounded captures (viewport-sized): the 246-card gallery makes a fullPage PNG exceed the
+      // 32767px limit. Top-of-page + scrolled-to-grid cover the whole screen styling.
+      await info.attach(`${info.project.name}-hsk-screen-top-${scheme}`, {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      });
+      await page.getByTestId('learning-grid').scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollBy(0, -80));
+      await info.attach(`${info.project.name}-hsk-screen-grid-${scheme}`, {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      });
     });
   }
+
+  test('tabs: mnemonic / history under shared header, keyboard accessible', async ({ page }) => {
+    await page.goto('/lab/visual-mnemonic');
+    const mn = page.getByTestId('hsk-tab-mnemonic');
+    const hi = page.getByTestId('hsk-tab-history');
+    await expect(mn).toHaveAttribute('aria-selected', 'true');
+    await mn.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(hi).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('hsk-module-header')).toBeVisible();
+    await expect(page.getByTestId('hsk-panel-history')).toBeVisible();
+    await expect(page.getByTestId('hsk-panel-mnemonic')).toBeHidden();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByTestId('learning-grid').locator('li')).toHaveCount(246);
+  });
 });

@@ -340,7 +340,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { expanded, toggle } = useSidebarPref();
   return (
     <ToastProvider>
-      <div className="app-shell min-h-dvh md:grid md:grid-cols-[calc(72px+env(safe-area-inset-left))_1fr] lg:grid-cols-[calc(var(--sidebar-w)+env(safe-area-inset-left))_1fr]">
+      <div
+        data-screen={path === '/lab/visual-mnemonic' ? 'visual-hanzi' : undefined}
+        className="app-shell min-h-dvh md:grid md:grid-cols-[calc(72px+env(safe-area-inset-left))_1fr] lg:grid-cols-[calc(var(--sidebar-w)+env(safe-area-inset-left))_1fr]"
+      >
         <Sidebar variant="rail" path={path} />
         <Sidebar variant="desktop" path={path} expanded={expanded} onToggle={toggle} />
 
