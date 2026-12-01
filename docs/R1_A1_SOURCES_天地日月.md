@@ -41,31 +41,33 @@ Chỉ có dữ liệu lịch sử cho 山 (`apps/web/src/hanzi/data.ts`); không
 
 Tổng: 7 ứng viên có metadata đã xem (6 CC0, 1 public domain/Sinica CC0), 2 HOLD (月 kim văn, 月 triện), 2 PENDING (天 triện, 地 triện).
 
-## Quy tắc dòng thời gian linh hoạt (quyết định chủ dự án 2026-12-01, comment #issuecomment-7324017062)
+## Quy tắc dòng thời gian linh hoạt (quyết định chủ dự án 2026-12-01, comment #issuecomment-7324017062; làm rõ tại comment kích hoạt run 46736099664, supersedes mọi diễn đạt hạn chế trước đó)
 Thay thế ma trận giai đoạn cứng. Áp dụng cho cả 12 chữ.
-- **5 điểm dừng thị giác**: (1) dạng **cổ nhất có nguồn đáng tin** (không nhất thiết giáp cốt; nếu cổ nhất là kim văn hoặc muộn hơn thì bắt đầu từ đó); (2–4) **3 mẫu trung gian tự do**: khác biệt thị giác, nguồn đáng tin, xếp theo **niên đại thực của mẫu** khi biết; (5) **chữ chuẩn hiện đại**.
-- Không bắt buộc chuỗi giáp cốt → kim văn → đại triện → tiểu triện. Triện, lệ, khải, hành, thảo… đều hợp lệ nếu có nguồn và niên đại.
-- Các hệ chữ **chồng lấn**; không ngụ ý tiến hoá trực tiếp/phả hệ, không tween, không niên đại giả. Thiếu một loại chữ **không phải blocker**.
+- **Phạm vi tìm kiếm = TẤT CẢ dạng chữ/biến thể lịch sử có chứng cứ**, không phải danh sách loại chữ. Giáp cốt, kim văn, triện, lệ, khải, hành, thảo… chỉ là **ví dụ**. Hợp lệ thêm: biến thể theo vùng, theo thời kỳ, theo bia/minh văn cụ thể, bản thảo/văn bản khai quật, biến thể chính tả lịch sử và mọi dạng khác có nguồn đáng tin. Nhiều mẫu cùng một hệ chữ hoặc cùng thời kỳ được chấp nhận nếu khác biệt thị giác và hữu ích cho câu chuyện; không ngụ ý hậu duệ trực tiếp, không bịa thứ tự niên đại.
+- **Theo dõi thiếu sót chỉ bằng "điểm dừng thị giác hữu ích có nguồn còn thiếu"**, không ghi khoảng trống theo tên loại chữ.
+- **5 điểm dừng thị giác**: (1) dạng **cổ nhất có nguồn đáng tin** (không nhất thiết giáp cốt; nếu cổ nhất là kim văn hoặc muộn hơn thì bắt đầu từ đó); (2–4) **3 biến thể lịch sử chọn tự do**: khác biệt thị giác, nguồn đáng tin, xếp theo **niên đại thực của mẫu** khi biết; (5) **chữ chuẩn hiện đại**.
+- Không bắt buộc bất kỳ chuỗi loại chữ cố định nào. Mọi dạng có chứng cứ đều hợp lệ nếu có nguồn và niên đại.
+- Các hệ chữ **chồng lấn**; không ngụ ý tiến hoá trực tiếp/phả hệ, không tween, không niên đại giả. Thiếu một loại chữ cụ thể **không phải blocker**.
 - Thiếu bằng chứng → **báo khoảng trống, không bịa**. Bản vẽ lại có nguồn phải gắn nhãn đúng (redraw), giữ ghi công/giấy phép/bất định; **hash SHA-256 asset thực sự đưa vào bản phát hành**. Không cần đối chiếu ảnh dập gốc cho mọi mẫu.
 - Cờ HOLD/PENDING trên giai đoạn **tuỳ chọn** là **có thể thay thế**, không chặn nếu có lựa chọn hợp lệ khác. Đây là quyết định phạm vi, **không** hạ chuẩn nguồn gốc, bảo mật hay cổng release.
 
-## Tiến độ 5 điểm dừng theo chữ (chỉ dùng bằng chứng M đã có; chưa chữ nào ready)
+## Tiến độ 5 điểm dừng theo chữ (chỉ dùng bằng chứng M đã có; chưa chữ nào ready; "thiếu" = số điểm dừng thị giác hữu ích có nguồn, không phải loại chữ)
 Ký hiệu: ✔M = có ứng viên metadata đã xem (chờ P); ⛔ = khoảng trống cần nghiên cứu; "Hiện đại" = chữ chuẩn (phông chữ app, không cần asset Commons; cần ghi giấy phép phông khi tích hợp).
 
 | Chữ | Điểm 1 (cổ nhất có nguồn) | Trung gian (cần 3) | Điểm 5 | Có / cần |
 |---|---|---|---|---|
-| 天 | #1 giáp cốt ✔M (cần làm rõ Thương/Chu; **có thể thay** bằng #2 làm điểm đầu nếu không làm rõ được) | #2 kim văn cuối Thương ✔M; #3 triện PENDING; ⛔ 1 mẫu nữa (lệ/khải/hành/triện khác) | Hiện đại | 2 cổ + hiện đại = 3/5 (nếu #3 xong: 4/5) |
-| 地 | #4 kim văn cuối Tây Chu ✔M (**là điểm đầu hợp lệ; không cần giáp cốt**; cần xác nhận độc lập Sinica) | #5 triện PENDING; ⛔ 2 mẫu nữa | Hiện đại | 1 cổ + hiện đại = 2/5 (nếu #5: 3/5) |
-| 日 | #6 giáp cốt ✔M | #7 kim văn giữa Tây Chu ✔M (kiểm khớp); #8 triện Thuyết văn ✔M (mẫu truyền lại — nhãn "mẫu truyền lại", không phải hiện vật Tần); ⛔ 1 mẫu (lệ/khải/hành) | Hiện đại | 3 cổ + hiện đại = 4/5 |
-| 月 | #9 giáp cốt ✔M | #10 kim văn HOLD, #11 triện HOLD (**tuỳ chọn, có thể thay**); ⛔ 3 mẫu | Hiện đại | 1 chắc + hiện đại = 2/5 (HOLD nếu giải quyết: 4/5) |
+| 天 | #1 giáp cốt ✔M (cần làm rõ Thương/Chu; **có thể thay** bằng #2 làm điểm đầu nếu không làm rõ được) | #2 kim văn cuối Thương ✔M; #3 triện PENDING; ⛔ thiếu 1 điểm dừng | Hiện đại | 2 cổ + hiện đại = 3/5 (nếu #3 xong: 4/5) |
+| 地 | #4 kim văn cuối Tây Chu ✔M (**là điểm đầu hợp lệ; không cần giáp cốt**; cần xác nhận độc lập Sinica) | #5 triện PENDING; ⛔ thiếu 2 điểm dừng | Hiện đại | 1 cổ + hiện đại = 2/5 (nếu #5: 3/5) |
+| 日 | #6 giáp cốt ✔M | #7 kim văn giữa Tây Chu ✔M (kiểm khớp); #8 triện Thuyết văn ✔M (mẫu truyền lại — nhãn "mẫu truyền lại", không phải hiện vật Tần); ⛔ thiếu 1 điểm dừng | Hiện đại | 3 cổ + hiện đại = 4/5 |
+| 月 | #9 giáp cốt ✔M | #10 kim văn HOLD, #11 triện HOLD (**tuỳ chọn, có thể thay**); ⛔ thiếu 3 điểm dừng | Hiện đại | 1 chắc + hiện đại = 2/5 (HOLD nếu giải quyết: 4/5) |
 
-Thứ tự theo niên đại thực của mẫu: giáp cốt (Thương) → kim văn (cuối Thương/Tây Chu) → triện Thuyết văn (mẫu truyền lại, mốc muộn) → lệ/khải/hành → hiện đại. Thứ tự này là **thứ tự niên đại mẫu, không khẳng định mẫu này sinh ra mẫu kia**.
+Thứ tự theo niên đại thực của từng mẫu khi biết (với các mẫu hiện có: giáp cốt Thương → kim văn cuối Thương/Tây Chu → triện Thuyết văn là mẫu truyền lại, mốc muộn → hiện đại; chỉ là thứ tự của mẫu đang có, không phải khuôn bắt buộc). Thứ tự này là **thứ tự niên đại mẫu, không khẳng định mẫu này sinh ra mẫu kia**.
 
 ### Khoảng trống cụ thể cho ChatGPT/chủ dự án (Claude không có network, không tự tra)
-1. 天: làm rõ giáp cốt #1 là Thương hay Chu (chú thích vs mô tả); lấy metadata `File:天-seal` (thất bại trước); 1 mẫu trung gian có nguồn (vd. lệ thư/khải/hành hoặc triện khác) với URL tệp, giấy phép, người tạo, tham chiếu.
-2. 地: xác nhận độc lập kim văn #4 (Sinica 34.E059 㝬簋); lấy metadata `File:地-seal`; 2 mẫu trung gian nữa (nguồn đáng tin, bất kể loại chữ). Giáp cốt **không** cần.
-3. 日: 1 mẫu trung gian (lệ/khải/hành…) có nguồn; kiểm khớp tệp–tham chiếu cho #7.
-4. 月: 3 mẫu trung gian (ưu tiên mẫu không dính HOLD); hoặc đối chiếu b10357/b10286 (#10) và giấy phép hiện tại của #11 nếu muốn dùng lại.
+1. 天: làm rõ giáp cốt #1 là Thương hay Chu (chú thích vs mô tả); lấy metadata `File:天-seal` (thất bại trước); 1 biến thể lịch sử có nguồn (bất kể loại chữ) với URL tệp, giấy phép, người tạo, tham chiếu.
+2. 地: xác nhận độc lập kim văn #4 (Sinica 34.E059 㝬簋); lấy metadata `File:地-seal`; 2 biến thể lịch sử nữa (nguồn đáng tin, bất kể loại chữ/vùng/thời kỳ). Giáp cốt **không** cần.
+3. 日: 1 biến thể lịch sử có nguồn; kiểm khớp tệp–tham chiếu cho #7.
+4. 月: 3 biến thể lịch sử (ưu tiên mẫu không dính HOLD); hoặc đối chiếu b10357/b10286 (#10) và giấy phép hiện tại của #11 nếu muốn dùng lại.
 5. Cả 4: nguồn/giấy phép chữ chuẩn hiện đại (phông dự định dùng trong app) — xác nhận.
 
 ## Bản nháp câu chuyện tiếng Việt (DRAFT — chưa duyệt, chưa phát hành)
@@ -80,7 +82,7 @@ Diễn giải từ CUHK (M); không sao chép nguyên văn. Mọi câu cần ghi
 **地 (dì) — đất.** 地 là chữ hình thanh: bộ 土 (đất) gợi nghĩa, 也 gợi âm (theo Thuyết văn). Chữ này đối với 天 — trời trên, đất dưới. Không nên kể 地 như một bức tranh vẽ lại mặt đất. *Nguồn: CUHK (地), phân tích Thuyết văn như CUHK nêu.*
 
 ## Tiêu chí QC cho điểm dừng (cập nhật theo quy tắc linh hoạt)
-Một chữ chỉ "ready" khi: (a) đủ 5 điểm dừng hoặc chủ dự án chấp nhận rõ số điểm ít hơn kèm lý do; (b) mỗi điểm có URL tệp riêng, người tạo, tham chiếu gốc khi kiểm được, giấy phép, niên đại/giai đoạn rộng, nhãn redraw, bất định; (c) asset đưa vào bản phát hành đã tải trong bước được phép và có **SHA-256**; (d) không tween, không ngụ ý tiến hoá trực tiếp; (e) thứ tự theo niên đại mẫu; (f) câu chuyện đối chiếu nguồn học thuật gốc và chủ dự án duyệt thị giác/nội dung. HOLD/PENDING trên điểm tuỳ chọn không chặn nếu đã có thay thế hợp lệ; điểm đầu và điểm hiện đại luôn bắt buộc.
+Một chữ chỉ "ready" khi: (a) đủ 5 điểm dừng thị giác (đầu = dạng cổ nhất có nguồn đáng tin; 3 biến thể lịch sử chọn tự do, có thể cùng hệ chữ/thời kỳ nếu khác biệt thị giác và hữu ích; cuối = chữ chuẩn hiện đại) hoặc chủ dự án chấp nhận rõ số điểm ít hơn kèm lý do; (b) mỗi điểm có URL tệp riêng, người tạo, tham chiếu gốc khi kiểm được, giấy phép, niên đại/giai đoạn rộng, nhãn redraw, bất định; (c) asset đưa vào bản phát hành đã tải trong bước được phép và có **SHA-256**; (d) không tween, không ngụ ý tiến hoá trực tiếp; (e) thứ tự theo niên đại mẫu; (f) câu chuyện đối chiếu nguồn học thuật gốc và chủ dự án duyệt thị giác/nội dung. HOLD/PENDING trên điểm tuỳ chọn không chặn nếu đã có thay thế hợp lệ; điểm đầu và điểm hiện đại luôn bắt buộc.
 
 ## Cổng còn lại trước khi "ready"
 1. Bổ sung khoảng trống ở trên (ChatGPT/chủ dự án cung cấp bằng chứng).
