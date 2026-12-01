@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState } from 'react';
 import { hasHanziHistory } from './glyphs';
+import { loadHistoryView, loadedHistoryView, type HistoryView } from './historyLoader';
 
 /**
  * Reusable lesson/dictionary entry point (M4 can render it inside a lesson). Lazy-loads the
@@ -10,15 +11,18 @@ import { hasHanziHistory } from './glyphs';
 export function HanziHistory({ glyph }: { glyph: string }) {
   const supported = hasHanziHistory(glyph);
   const [state, setState] = useState<
-    { s: 'loading' } | { s: 'error' } | { s: 'ready'; View: ComponentType<{ glyph: string }> }
-  >({ s: 'loading' });
+    { s: 'loading' } | { s: 'error' } | { s: 'ready'; View: HistoryView }
+  >(() => {
+    const View = loadedHistoryView();
+    return View ? { s: 'ready', View } : { s: 'loading' };
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!supported) return;
     let live = true;
-    import('./HanziHistoryView')
-      .then((m) => live && setState({ s: 'ready', View: m.default }))
+    loadHistoryView()
+      .then((m) => live && setState({ s: 'ready', View: m }))
       .catch(() => live && setState({ s: 'error' }));
     return () => {
       live = false;
@@ -28,7 +32,7 @@ export function HanziHistory({ glyph }: { glyph: string }) {
   if (!supported) return null;
   if (state.s === 'loading')
     return (
-      <p className="mt-5 text-sm text-fg-muted" data-testid="hanzi-history-loading">
+      <p className="mt-5 text-sm text-fg-muted" role="status" data-testid="hanzi-history-loading">
         Đang tải lịch sử chữ…
       </p>
     );

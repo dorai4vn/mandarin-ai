@@ -68,4 +68,50 @@ test.describe('HSK 3.0 module header (Visual Hanzi)', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(page.getByTestId('learning-grid').locator('li')).toHaveCount(246);
   });
+
+  test('history tab renders real 山 history (mouse/touch), retains filter', async ({
+    page,
+  }, info) => {
+    await page.goto('/lab/visual-mnemonic');
+    await page.getByTestId('learning-filter-contextual').click();
+    await expect(page.getByTestId('learning-grid').locator('li')).toHaveCount(42);
+    await page.getByTestId('hsk-tab-history').click();
+    const h = page.getByTestId('hanzi-history');
+    await expect(h).toBeVisible({ timeout: 10_000 });
+    await expect(h).toHaveAttribute('data-glyph', '山');
+    await expect(page.getByTestId('hanzi-history-loading')).toHaveCount(0);
+    await expect(page.getByTestId('hanzi-history-stage')).toBeVisible();
+    await expect(page.getByTestId('hanzi-review-status')).toHaveText('Chưa được chủ dự án duyệt');
+    await page.getByTestId('hanzi-play').click();
+    await expect(page.getByTestId('hanzi-history-controls')).toBeVisible();
+    // Inactive gallery is unmounted (no hidden 246-card DOM) but filter state survives.
+    await expect(page.getByTestId('learning-grid')).toHaveCount(0);
+    await info.attach(`${info.project.name}-hsk-history`, {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    await page.getByTestId('hsk-tab-mnemonic').click();
+    await expect(page.getByTestId('learning-filter-contextual')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByTestId('learning-grid').locator('li')).toHaveCount(42);
+  });
+
+  test('history chunk failure shows error, retry recovers', async ({ page }) => {
+    let fail = true;
+    await page.route('**/_next/static/chunks/*.js', async (route) => {
+      const res = await route.fetch();
+      const body = await res.text();
+      if (fail && body.includes('hanzi-history-stage')) return route.abort('failed');
+      return route.fulfill({ response: res, body });
+    });
+    await page.goto('/lab/visual-mnemonic');
+    await page.getByTestId('hsk-tab-history').click();
+    await expect(page.getByTestId('hanzi-history-offline')).toBeVisible({ timeout: 15_000 });
+    fail = false;
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.getByTestId('hanzi-history')).toHaveAttribute('data-glyph', '山');
+    await expect(page.getByTestId('hanzi-history-loading')).toHaveCount(0);
+  });
 });
