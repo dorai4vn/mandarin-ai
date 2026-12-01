@@ -1,5 +1,7 @@
 # Mandarin AI — Technical Architecture v2.1 (cross-platform web)
 
+> **Product Reset (D-045):** không đổi kiến trúc. Ranh giới mới (xem `docs/PRODUCT_RESET.md` §5): nội dung học/Hanzi là dữ liệu tĩnh chỉ đọc, tách khỏi lớp cá nhân hóa; không bảng/migration mới; auth/RLS/sync giữ nguyên và đóng băng mở rộng.
+
 > v2.1 (D-028): Mandarin AI is a cross-platform web application for desktop, laptop, tablet and smartphone browsers (Chrome, Edge, Firefox, Safari on Windows, macOS, iOS, Android). PWA install, offline and Web Push are progressive enhancements. v2.0 moved the client from React Native/Expo to Next.js (D-018 … D-027). v1.3 incorporated owner decisions D-001 … D-013. The authoritative decision log is `docs/DECISIONS.md`; this document describes the resulting architecture.
 
 ## Architecture decision record

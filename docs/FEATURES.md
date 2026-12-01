@@ -4,6 +4,8 @@ Trạng thái: `Chưa bắt đầu` · `Đang làm` · `MOCKED` (chạy bằng a
 
 Cập nhật lần cuối: 2026-11-24 — web app cross-platform (D-018, D-028). Phạm vi 11 module giữ nguyên. Trạng thái M0-PWA xem `docs/M0_PWA_REPORT.md`; bảng hạ tầng cuối file là của M0 native (PR #1).
 
+> **Product Reset (2026-12-01, D-045):** ưu tiên Content First (R0→R4, xem `docs/PRODUCT_RESET.md`). Các dòng M4–M7 (PDF, viết tay, nói, AI tutor, XP/streak, mở rộng đồng bộ) là **ĐÓNG BĂNG** — giữ mã, không phát triển. HSK 3.0 + lịch sử Hán tự (PR #44) đã lên production; QC Safari/iPhone thật chưa xác minh.
+
 | PRD | Tính năng | Milestone | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | PRD-01 | Nhập từ vựng hằng ngày (shared lexicon + custom vocabulary, provenance) | M2 | **Đã làm (M2, D-043)** | Nhập tay (pinyin số → dấu), gợi ý lexeme dùng chung (không ghi đè), trùng → liên kết, nguồn gốc (ngày, cách thêm, bài); offline + đa thiết bị qua log đồng bộ |
