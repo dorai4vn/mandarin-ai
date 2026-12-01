@@ -1,12 +1,17 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { HanziHistory } from './HanziHistory';
+import { HskModuleHeader } from './HskModuleHeader';
+import { prefetchHistoryView } from './historyLoader';
+import { DEFAULT_HSK_LEVEL } from './hskLevels';
 import { LearningVisualCard } from './LearningVisualCard';
-import {
-  REPRESENTATION_LABEL,
-  learningList,
-  learningStats,
-  type LearningRepresentation,
-} from './learning';
+import { REPRESENTATION_LABEL, learningList, type LearningRepresentation } from './learning';
+
+type Tab = 'mnemonic' | 'history';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'mnemonic', label: 'Hình gợi nhớ' },
+  { id: 'history', label: 'Lịch sử Hán tự' },
+];
 
 type Filter = 'all' | 'image' | 'contextual' | 'counting' | 'contrast';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -21,47 +26,110 @@ const group = (r: LearningRepresentation): Filter => (r === 'image-caption' ? 'i
 /** Default learner gallery: 246 active characters, accepted representation only. */
 export function LearningGallery() {
   const [filter, setFilter] = useState<Filter>('all');
+  const [tab, setTab] = useState<Tab>('mnemonic');
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onTabKey = (e: KeyboardEvent, i: number) => {
+    const n = TABS.length;
+    const j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : -1;
+    if (e.key === 'Home' || e.key === 'End' || j >= 0) {
+      e.preventDefault();
+      const t = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : j;
+      setTab(TABS[t]!.id);
+      tabRefs.current[t]?.focus();
+    }
+  };
+  // Prefetch the small history chunk shortly after mount so the tab opens instantly.
+  useEffect(() => {
+    const id = window.setTimeout(prefetchHistoryView, 1500);
+    return () => window.clearTimeout(id);
+  }, []);
   const all = learningList();
-  const stats = learningStats();
   const count = (f: Filter) =>
     f === 'all' ? all.length : all.filter((v) => group(v.representation) === f).length;
   const shown = all.filter((v) => filter === 'all' || group(v.representation) === filter);
   return (
     <div data-testid="learning-gallery">
-      <p className="mb-2 text-sm" data-testid="learning-summary" role="status">
-        {stats.total} chữ đang học · {stats.image + stats.imageCaption} hình gợi nhớ ·{' '}
-        {stats.remediation - stats.imageCaption} thẻ ví dụ, đếm số và so sánh.
-      </p>
-      <p className="mb-3 text-xs font-semibold text-accent-text" data-testid="learning-notice">
-        Gợi nhớ hiện đại — không phải bằng chứng lịch sử.
-      </p>
-      <div role="group" aria-label="Lọc theo kiểu minh họa" className="mb-3 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
+      <HskModuleHeader level={DEFAULT_HSK_LEVEL} />
+      <div role="tablist" aria-label="Nội dung cấp HSK" className="mb-4 flex gap-2">
+        {TABS.map((t, i) => (
           <button
-            key={f.id}
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
             type="button"
-            aria-pressed={filter === f.id}
-            data-testid={`learning-filter-${f.id}`}
-            onClick={() => setFilter(f.id)}
-            className={`min-h-[44px] rounded-control border px-3 text-sm ${
-              filter === f.id ? 'border-accent-text font-semibold' : 'border-line'
+            role="tab"
+            id={`hsk-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`hsk-panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            data-testid={`hsk-tab-${t.id}`}
+            onClick={() => setTab(t.id)}
+            onPointerEnter={prefetchHistoryView}
+            onFocus={prefetchHistoryView}
+            onKeyDown={(e) => onTabKey(e, i)}
+            className={`min-h-[44px] rounded-control border px-4 text-sm ${
+              tab === t.id
+                ? 'border-primary bg-primary-subtle font-semibold text-primary-strong'
+                : 'border-line text-fg-muted'
             }`}
           >
-            {f.label} ({count(f.id)})
+            {t.label}
           </button>
         ))}
       </div>
-      <ul
-        className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        data-testid="learning-grid"
-        aria-label="Chữ Hán đang học"
+      <div
+        role="tabpanel"
+        id="hsk-panel-history"
+        aria-labelledby="hsk-tab-history"
+        hidden={tab !== 'history'}
+        data-testid="hsk-panel-history"
       >
-        {shown.map((v) => (
-          <li key={v.char.hanzi} className="min-w-0 [&>*]:h-full">
-            <LearningVisualCard glyph={v.char.hanzi} />
-          </li>
-        ))}
-      </ul>
+        {tab === 'history' ? <HanziHistory glyph="山" /> : null}
+      </div>
+      {tab === 'mnemonic' ? (
+        <div
+          role="tabpanel"
+          id="hsk-panel-mnemonic"
+          aria-labelledby="hsk-tab-mnemonic"
+          data-testid="hsk-panel-mnemonic"
+        >
+          <p className="mb-3 text-xs font-semibold text-accent-text" data-testid="learning-notice">
+            Gợi nhớ hiện đại — không phải bằng chứng lịch sử.
+          </p>
+          <div
+            role="group"
+            aria-label="Lọc theo kiểu minh họa"
+            className="mb-3 flex flex-wrap gap-2"
+          >
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                data-testid={`learning-filter-${f.id}`}
+                onClick={() => setFilter(f.id)}
+                className={`min-h-[44px] rounded-control border px-3 text-sm ${
+                  filter === f.id ? 'border-accent-text font-semibold' : 'border-line'
+                }`}
+              >
+                {f.label} ({count(f.id)})
+              </button>
+            ))}
+          </div>
+          <ul
+            className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            data-testid="learning-grid"
+            aria-label="Chữ Hán đang học"
+          >
+            {shown.map((v) => (
+              <li key={v.char.hanzi} className="min-w-0 [&>*]:h-full">
+                <LearningVisualCard glyph={v.char.hanzi} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

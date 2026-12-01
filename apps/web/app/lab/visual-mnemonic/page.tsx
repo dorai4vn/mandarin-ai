@@ -10,7 +10,7 @@ export default function VisualMnemonicPage() {
     <>
       <PageHeader
         title="Hình gợi nhớ Hán tự"
-        lead="Hình, câu ví dụ và sơ đồ giúp ghi nhớ 246 chữ HSK 3.0 cấp 1."
+        lead="Hình, câu ví dụ và sơ đồ giúp ghi nhớ chữ Hán theo cấp HSK 3.0."
       />
       <LearningGallery />
       <p className="mt-6 text-xs text-fg-muted">

@@ -277,3 +277,50 @@ textarea {
 .brand-mark {
   background: var(--brand-mark) center / contain no-repeat;
 }
+
+/*
+ * Visual Hanzi screen palette (owner-approved, issue #43). Scoped to `data-screen="visual-hanzi"`
+ * on the app shell (sidebar + content), so other routes keep the global tokens. Overrides tokens
+ * only; semantic warning/error/success colours and artwork are untouched.
+ */
+.app-shell[data-screen='visual-hanzi'] {
+  --bg-page: #f3f6fc;
+  --bg-subtle: #e9eff9;
+  --surface-default: #ffffff;
+  --fg-default: #172640;
+  --fg-muted: #52647e;
+  --border-default: #dce5f2;
+  --primary-solid: #3264d8;
+  --primary-subtle: #e3ebfb;
+  --primary-text-strong: #254ba8;
+  --study-blue-bg: #e8f0fc;
+  --state-hover: rgb(23 38 64 / 0.05);
+  background: var(--bg-page);
+  color: var(--fg-default);
+}
+:root[data-theme='dark'] .app-shell[data-screen='visual-hanzi'] {
+  --bg-page: #0c1322;
+  --bg-subtle: #111a2e;
+  --surface-default: #141d33;
+  --fg-default: #e6ecf8;
+  --fg-muted: #a7b4cc;
+  --border-default: #263556;
+  --primary-solid: #7ea2f5;
+  --primary-subtle: #1b2a54;
+  --primary-text-strong: #bccdfb;
+  --study-blue-bg: #14294a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .app-shell[data-screen='visual-hanzi'] {
+    --bg-page: #0c1322;
+    --bg-subtle: #111a2e;
+    --surface-default: #141d33;
+    --fg-default: #e6ecf8;
+    --fg-muted: #a7b4cc;
+    --border-default: #263556;
+    --primary-solid: #7ea2f5;
+    --primary-subtle: #1b2a54;
+    --primary-text-strong: #bccdfb;
+    --study-blue-bg: #14294a;
+  }
+}
