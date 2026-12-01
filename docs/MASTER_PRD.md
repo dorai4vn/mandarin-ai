@@ -2,6 +2,8 @@
 
 Version: 2.5 | Date: 2026-11-24 | Status: Product requirements approved; cross-platform web application (D-018, D-028); M0-PWA in progress
 
+> **Product Reset (2026-12-01, D-045, issue #45):** direction is now Content First — R0 docs → R1 Hanzi Discovery (12 characters) → R2 HSK 3.0 L1 → R3 performance/mobile → R4 V1 acceptance. M4–M7 scope below is **frozen (code preserved, not started)** and the milestone order here is superseded for planning. Canonical: `docs/PRODUCT_RESET.md`.
+
 > v1.3 aligned this PRD with owner decisions D-001 … D-013. v2.0 changed the delivery platform from a React Native/Expo iOS app to a Next.js web app (D-018). v2.1 fixes the scope as a **cross-platform web application** for desktop, laptop, tablet and smartphone browsers; PWA install, offline and Web Push are progressive enhancements, never requirements (D-028). **All 11 functional domains are kept.** Where wording differs, `docs/DECISIONS.md` is authoritative.
 
 ## 1. Product definition

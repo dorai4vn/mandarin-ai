@@ -4,6 +4,9 @@ Checklist dùng cho mỗi milestone và mỗi lần phát hành bản beta. Đá
 
 Phạm vi (D-028): web app chạy trên Chrome, Edge, Firefox, Safari bản hiện đại; Windows, macOS, iOS, Android; desktop, laptop, tablet, smartphone. PWA, offline, Web Push là progressive enhancements.
 
+## A0. Kiểm thử phân tầng rủi ro (D-045)
+Khi phát triển dùng tầng T0–T3 trong `docs/PRODUCT_RESET.md` §6. **Cổng phát hành không đổi:** mục A–C đầy đủ + CI 6/6 job (checks, E2E ×3 engine, mobile-legacy, database) trước merge; QC thật Safari iPhone/PWA đã đăng nhập ghi nhận riêng, chưa xác minh = ghi rõ "chưa xác minh".
+
 ## A. Mỗi Pull Request
 - [ ] Làm trên feature branch; không push thẳng `main`; không tự merge.
 - [ ] `pnpm install --frozen-lockfile` thành công.

@@ -1,5 +1,7 @@
 # Mandarin AI — Claude Code Execution Plan v2.1 (cross-platform web)
 
+> **Product Reset (2026-12-01, D-045, issue #45):** direction is now Content First — R0 docs → R1 Hanzi Discovery (12 characters) → R2 HSK 3.0 L1 → R3 performance/mobile → R4 V1 acceptance. M4–M7 scope below is **frozen (code preserved, not started)** and the milestone order here is superseded for planning. Canonical: `docs/PRODUCT_RESET.md`.
+
 > v2.1 re-plans delivery for a cross-platform Next.js web application (desktop, laptop, tablet, smartphone; Chrome, Edge, Firefox, Safari) with PWA features as progressive enhancements (D-018 … D-030). Functional scope (11 PRD domains) is unchanged. The original M0 (native Expo spike, PR #1) is superseded by **M0-PWA**; its reusable parts are carried over per `docs/MIGRATION_M0_PWA.md`.
 
 This plan prioritizes a real cross-platform web application usable in any modern browser, audited architecture, and real data operations. The HSK 3.0 PDF will be imported by the owner **after** the app is ready. Do not request it as a prerequisite. Use a self-authored small PDF fixture in tests.

@@ -392,3 +392,9 @@ Quy ước:
 - **Lựa chọn:** (1) Pilot 山 với 3 hình vector từ Wikimedia Commons được gắn nhãn Public domain (giáp cốt, kim văn, tiểu triện); lệ thư thiếu và hiển thị là thiếu; khải thư là chữ hiện đại bằng phông. (2) Hoạt ảnh = chuyển mờ CSS giữa các giai đoạn, **không morph/nội suy**. (3) Dữ liệu nhúng trong mã (không bảng DB mới, không migration); mô hình trường khớp `hanzi_historical_forms` trong ARCHITECTURE để chuyển sang DB sau. (4) Thứ tự nét tách riêng; `hanzi-writer-data` (APL) chưa tích hợp.
 - **Hạn chế đã biết:** Hình là bản vẽ lại của contributor Commons, chưa đối chiếu với bản dập/ấn bản gốc; nhãn PD là của Commons, chưa có tư vấn pháp lý; `reviewStatus = pending_owner_review`.
 - **Hệ quả:** Thêm chữ mới = thêm dữ liệu có nguồn + test; không thêm chữ khi chưa xác minh giấy phép.
+
+## D-045 — Product Reset: Content First (R0→R4), đóng băng mở rộng ngoài V1
+- **Ngày:** 2026-12-01 · **Trạng thái:** đề xuất R0, chờ chủ dự án duyệt (issue #45).
+- **Bối cảnh:** M1–M3.5 và PR #44 (HSK 3.0 + lịch sử Hán tự) đã phát hành; mở rộng tiếp theo (M4 PDF…) làm loãng giá trị học tập.
+- **Lựa chọn:** Lộ trình R0 docs → R1 Hanzi Discovery (天地日月 / 人父母子 / 山水火木, 3 chương) → R2 HSK 3.0 L1 → R3 hiệu năng/mobile → R4 nghiệm thu V1. Đóng băng (giữ mã) đồng bộ mở rộng, thích ứng nâng cao, XP/streak, PDF, viết tay, giọng nói. Auth invite-only/RLS giữ nguyên. Kiểm thử dev phân tầng rủi ro; cổng CI/phát hành đầy đủ không đổi.
+- **Hệ quả:** M4 không bắt đầu khi chưa được chủ dự án yêu cầu; không migration; nguồn/giấy phép từng chữ phải mở và xác minh thật trước khi tích hợp. Chi tiết: `docs/PRODUCT_RESET.md`.
