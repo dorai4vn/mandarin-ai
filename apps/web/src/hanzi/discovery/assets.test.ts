@@ -41,19 +41,25 @@ describe('hanzi-discovery assets', () => {
   it('SHA-256 of every shipped SVG matches MANIFEST.txt', () => {
     const manifest = readFileSync(join(DIR, 'MANIFEST.txt'), 'utf8');
     for (const f of svgs) {
-      const h = createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex');
+      const h = createHash('sha256')
+        .update(readFileSync(join(DIR, f)))
+        .digest('hex');
       expect(manifest, f).toContain(`${h}  ${f}`);
     }
   });
 
   it('upstream SHA1 of newly acquired files matches Commons-reported value', () => {
-    const sha1 = (f: string) => createHash('sha1').update(readFileSync(join(DIR, f))).digest('hex');
+    const sha1 = (f: string) =>
+      createHash('sha1')
+        .update(readFileSync(join(DIR, f)))
+        .digest('hex');
     expect(sha1('yue-silk.svg')).toBe('fed19ed70bb68c5a43cf9e349f33441f34975e7b');
     expect(sha1('yue-clerical-qing.svg')).toBe('af1fdcf7588c52d72dc81741796ac4d10a670520');
   });
 
   it('SVGs contain no active content or external references', () => {
-    const bannedEl = /<\s*(script|foreignObject|style|image|use|a|iframe|object|embed|animate\w*|set|link|audio|video)\b/i;
+    const bannedEl =
+      /<\s*(script|foreignObject|style|image|use|a|iframe|object|embed|animate\w*|set|link|audio|video)\b/i;
     for (const f of svgs) {
       const t = readFileSync(join(DIR, f), 'utf8');
       expect(bannedEl.test(t), `${f}: banned element`).toBe(false);
@@ -65,7 +71,9 @@ describe('hanzi-discovery assets', () => {
       const urls = t.match(/https?:\/\/[^"'\s<)]+/g) ?? [];
       for (const u of urls) {
         expect(
-          /^https?:\/\/(www\.w3\.org|purl\.org|creativecommons\.org|sodipodi\.sourceforge\.net|www\.inkscape\.org)/.test(u),
+          /^https?:\/\/(www\.w3\.org|purl\.org|creativecommons\.org|sodipodi\.sourceforge\.net|www\.inkscape\.org)/.test(
+            u,
+          ),
           `${f}: ${u}`,
         ).toBe(true);
       }

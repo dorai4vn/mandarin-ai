@@ -85,10 +85,20 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
   }) => {
     // Exact expected mapping: "<glyph>:<stop>" -> local file. Stops not listed must render text, not an image.
     const EXPECTED: Record<string, string> = {
-      '天:1': 'tian-oracle.svg', '天:2': 'tian-bronze-shang.svg', '天:3': 'tian-seal.svg', '天:4': 'tian-clerical-han.svg',
-      '地:1': 'di-bronze.svg', '地:2': 'di-seal.svg',
-      '日:1': 'ri-oracle.svg', '日:2': 'ri-bronze.svg', '日:3': 'ri-seal.svg', '日:4': 'ri-clerical-qing.svg',
-      '月:1': 'yue-oracle.svg', '月:2': 'yue-oracle-2.svg', '月:3': 'yue-silk.svg', '月:4': 'yue-clerical-qing.svg',
+      '天:1': 'tian-oracle.svg',
+      '天:2': 'tian-bronze-shang.svg',
+      '天:3': 'tian-seal.svg',
+      '天:4': 'tian-clerical-han.svg',
+      '地:1': 'di-bronze.svg',
+      '地:2': 'di-seal.svg',
+      '日:1': 'ri-oracle.svg',
+      '日:2': 'ri-bronze.svg',
+      '日:3': 'ri-seal.svg',
+      '日:4': 'ri-clerical-qing.svg',
+      '月:1': 'yue-oracle.svg',
+      '月:2': 'yue-oracle-2.svg',
+      '月:3': 'yue-silk.svg',
+      '月:4': 'yue-clerical-qing.svg',
     };
     await page.goto('/lab/hanzi-discovery');
     const seen: Record<string, string> = {};
@@ -96,7 +106,10 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       await page.getByTestId(`discovery-card-${g}`).click();
       for (let n = 1; n <= 5; n++) {
         await page.getByTestId(`discovery-stop-${n}`).click();
-        await expect(page.getByTestId(`discovery-stop-${n}`)).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByTestId(`discovery-stop-${n}`)).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
         const tile = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph');
         const key = `${g}:${n}`;
         if ((await tile.getAttribute('data-kind')) === 'image') {
@@ -104,7 +117,7 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
           await expect
             .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
             .toBeGreaterThan(0);
-          seen[key] = (await img.getAttribute('src'))!.split('/').pop()!;
+          seen[key] = ((await img.getAttribute('src')) ?? '').split('/').pop() ?? '';
           // Separate check: decoded pixels are not blank (rasterise the same-origin image on a canvas).
           const nonBlank = await img.evaluate((el: HTMLImageElement) => {
             const c = document.createElement('canvas');
@@ -113,7 +126,7 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
             x.drawImage(el, 0, 0, 128, 128);
             const d = x.getImageData(0, 0, 128, 128).data;
             let n = 0;
-            for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+            for (let i = 3; i < d.length; i += 4) if ((d[i] ?? 0) > 0) n++;
             return n;
           });
           expect(nonBlank, `${key} rendered pixels`).toBeGreaterThan(100);
