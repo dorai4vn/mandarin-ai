@@ -72,12 +72,42 @@ Tổng thiếu điểm dừng hữu ích có nguồn: 天 1 + 地 2 + 日 0 + �
 
 Thứ tự theo niên đại thực của từng mẫu khi biết (với các mẫu hiện có: giáp cốt Thương → kim văn cuối Thương/Tây Chu → triện Thuyết văn là mẫu truyền lại, mốc muộn → hiện đại; chỉ là thứ tự của mẫu đang có, không phải khuôn bắt buộc). Thứ tự này là **thứ tự niên đại mẫu, không khẳng định mẫu này sinh ra mẫu kia**.
 
-### Khoảng trống cụ thể cho ChatGPT/chủ dự án (Claude không có network, không tự tra)
+### [ĐÃ LỖI THỜI — thay bằng mục "Lựa chọn ứng viên 20 điểm dừng"] Khoảng trống cụ thể trước đây
 1. 天: làm rõ giáp cốt #1 là Thương hay Chu (chú thích vs mô tả); 1 biến thể lịch sử có nguồn (bất kể loại chữ) với URL tệp, giấy phép, người tạo, tham chiếu.
 2. 地: xác nhận độc lập kim văn #4 (Sinica 34.E059 㝬簋); 2 biến thể lịch sử nữa (nguồn đáng tin, bất kể loại chữ/vùng/thời kỳ). Giáp cốt **không** cần.
 3. 日: kiểm khớp tệp–tham chiếu cho #7; niên đại/nguồn cho #12 và #13 nếu muốn xếp thứ tự; (không thiếu điểm dừng).
 4. 月: 2 biến thể lịch sử nữa (ưu tiên mẫu không dính HOLD); hoặc đối chiếu b10357/b10286 (#10) và giấy phép hiện tại của #11 nếu muốn dùng lại.
 5. Cả 4: nguồn/giấy phép chữ chuẩn hiện đại (phông dự định dùng trong app) — xác nhận.
+
+## Lựa chọn ứng viên 20 điểm dừng (cập nhật 2026-12-02, comment kích hoạt run 46958077718) — CANDIDATE, chưa duyệt thị giác, chưa ready
+Nguồn bằng chứng mới do ChatGPT/chủ dự án cung cấp (đã mở trang; Claude không mở nguồn nào, không tải byte, không hash). Mỗi chữ chọn đúng 5 điểm dừng: điểm 1 = dạng cổ nhất có nguồn trong bộ ứng viên; điểm 2–4 = biến thể tự chọn; điểm 5 = chữ chuẩn hiện đại (phông app; cần ghi giấy phép phông khi tích hợp). Thứ tự dưới đây là thứ tự **niên đại của mẫu khi biết / thứ tự trình bày tạm**, **không** khẳng định mẫu này sinh ra mẫu kia, không tween. "Khác biệt thị giác" **chưa được khẳng định** cho đến khi duyệt thị giác.
+
+### Ứng viên bổ sung vào sổ đăng ký
+| # | Chữ | Nguồn (URL) | Loại / giai đoạn | Giấy phép / ghi công (theo trang/chủ dự án) | Bất định |
+|---|---|---|---|---|---|
+| 15 | 天 | https://commons.wikimedia.org/wiki/File:天-clerical-han.svg | Lệ thư Đông Hán (25–220 CE); vẽ tay lại từ Sinica | CC0; Ian Remsen, tạo 2024-05-08 | Redraw, nhãn bắt buộc; chưa tải byte |
+| 16 | 月 | https://commons.wikimedia.org/wiki/File:月-oracle-2.svg | Giáp cốt Thương, 賓組 (mẫu thay thế cho #9) | CC0/PD; Wargaz 2018-08-30; Sinica 42.EEB0 乙6819 合4611 | Cùng mã Sinica 42.EEB0 với #9 nhưng tham chiếu khác (乙6819 vs 簠天1) — đối chiếu khi duyệt |
+| 17 | 月 | https://commons.wikimedia.org/wiki/File:月-silk.svg | Chữ cổ dạng giản/lụa Sở (nhóm Chu slip/silk theo metadata) | Thẻ public-domain ancient-script (theo trang đã mở) | **Hiện vật cụ thể và người đóng góp chưa xác nhận**; không ghi niên đại chính xác |
+| 18 | 地 | https://dict.variants.moe.edu.tw/dictView.jsp?ID=7597&la=0 và ID=7596 (chủ dự án báo đã mở cả hai; chưa gán ID↔chữ) | **埊** — biến thể gắn với thời Võ Tắc Thiên (núi/nước/đất); biến thể có ghi trong từ điển | Từ điển MOE (Đài Loan): chỉ làm nguồn tham chiếu; **hiển thị bằng phông app, không sao chép ảnh MOE** | Phân biệt **niên đại được ghi nhận** với **thời điểm sáng tạo**; không phải hiện vật có niên đại; cần kiểm phông có glyph |
+| 19 | 地 | cùng các mục MOE ở trên | **坔** — biến thể bàn trong 廣韻, 集韻, 正字通 (正字通 coi là dạng viết tắt của 埊) | Như #18 | Như #18; không suy hậu duệ trực tiếp từ 埊 |
+| 20 | 天 | https://dict.variants.moe.edu.tw/dictView.jsp?ID=-9213&la=1 | **兲** (dẫn trong 四聲篇海), **䒶** (dẫn trong 玉篇, 廣韻): biến thể có ghi trong từ điển | Như #18 | **Không phải hiện vật có niên đại**; chỉ là phương án thay thế/phụ, **không chọn làm điểm dừng chính** |
+
+### Bộ 20 điểm dừng
+| Chữ | 1 (cổ nhất) | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 天 | #1 giáp cốt (**giữ cảnh báo**: chú thích tệp ghi Chu, mô tả ghi Thương) | #2 kim văn cuối Thương | #3 triện kiểu Thuyết văn (redraw, mẫu truyền lại, không niên đại hiện vật) | #15 lệ thư Đông Hán | Hiện đại |
+| 地 | #4 kim văn cuối Tây Chu (cần xác nhận độc lập Sinica 34.E059) | #5 triện kiểu Thuyết văn (redraw) | #18 埊 (biến thể thời Võ Tắc Thiên) | #19 坔 (biến thể trong 廣韻/集韻/正字通) | Hiện đại 地 |
+| 日 | #6 giáp cốt | #7 kim văn giữa Tây Chu (kiểm khớp tệp–tham chiếu) | #8 triện Thuyết văn (mẫu truyền lại) | #13 lệ thư kiểu Thanh (redraw) | Hiện đại (dự phòng: #12 Liushutong) |
+| 月 | #9 giáp cốt 歷組 | #16 giáp cốt 賓組 (cùng thời kỳ; thứ tự #9/#16 **không** ngụ ý) | #17 dạng Sở/lụa | #14 lệ thư kiểu Thanh (redraw) | Hiện đại |
+
+Ghi chú theo chữ:
+- **天**: 5/5 ứng viên. #3 (triện, không niên đại) đặt trước #15 chỉ là vị trí trình bày tạm. 兲/䒶 là phương án thay, gắn nhãn "biến thể có ghi trong từ điển".
+- **地**: 5/5 ứng viên. #18/#19 là dạng **ghi nhận trong từ điển/văn bản**, không phải hiện vật; thứ tự 埊 → 坔 chỉ theo trình bày, không khẳng định 坔 phái sinh từ 埊 dù 正字通 coi 坔 là dạng viết tắt. Không gọi 地 là tượng hình.
+- **日**: 5/5 ứng viên; vị trí #13 và #12 không có niên đại nguồn.
+- **月**: 5/5 ứng viên. #10, #11 vẫn HOLD (tuỳ chọn, không dùng). #17 cần xác nhận hiện vật + người đóng góp (không chặn soạn nháp chương khác).
+- Sinica CC0 (nguồn) **không** đồng nghĩa giấy phép SVG Sears (#3, #5, #12).
+
+**Trạng thái: 4/4 chữ đủ số ứng viên để duyệt thị giác sơ bộ; 0/4 ready.** Khoảng trống điểm dừng hữu ích: **0**. Việc còn lại là kiểm tra, không phải thiếu ứng viên (xem "Cổng còn lại"): chưa tải byte/SHA-256 (chỉ asset thật sự ship), duyệt thị giác, xác nhận #1 Thương/Chu, #4 Sinica, #7 khớp, #17 hiện vật/người đóng góp, phông có glyph 埊/坔 (và 兲/䒶 nếu dùng), giấy phép phông chuẩn hiện đại, đọc tài liệu học thuật gốc. Các mục này không chặn soạn nháp A2/A3.
 
 ## Bản nháp câu chuyện tiếng Việt (DRAFT — chưa duyệt, chưa phát hành)
 Diễn giải từ CUHK (M); không sao chép nguyên văn. Mọi câu cần ghi nguồn khi lên UI. Chưa kiểm đối chiếu với tác phẩm học thuật gốc.
