@@ -10,19 +10,24 @@ import {
   type DiscoveryStop,
   type StopTag,
 } from './chapter01';
+import v from './variants.module.css';
 
-/** Characters the app font (Noto Sans SC) does not cover → shown as code points, never as tofu. */
-const NO_FONT: Record<string, string> = { 埊: 'U+57CA', 坔: 'U+5764', 兲: 'U+5170', 䒶: 'U+44B6' };
-const NO_FONT_RE = new RegExp(`(${Object.keys(NO_FONT).join('|')})`, 'u');
+/** Dictionary variants outside the app font; drawn with the bundled, unicode-range-scoped variant font. */
+const VARIANT_RE = /([\u57CA\u5754\u5172\u44B6])/u;
 
-/** Wraps CJK runs in HanziText so they use the zh-Hans font; uncovered variants become code points. */
+/** Wraps CJK runs in HanziText (zh-Hans font); the four dictionary variants use the local variant font. */
 function Zh({ children }: { children: string }) {
   return (
     <>
-      {children.split(NO_FONT_RE).map((seg, k) =>
+      {children.split(VARIANT_RE).map((seg, k) =>
         k % 2 === 1 ? (
-          <span key={k} className="font-mono text-[0.9em]" data-testid="discovery-codepoint">
-            {NO_FONT[seg]}
+          <span
+            key={k}
+            lang="zh-Hant"
+            className={`${v.variant} hanzi`}
+            data-testid="discovery-variant"
+          >
+            {seg}
           </span>
         ) : (
           seg
@@ -60,16 +65,13 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
   const [failed, setFailed] = useState(false);
   const box = size === 'lg' ? 'h-48 md:h-56' : 'h-20';
   const big = size === 'lg' ? 'text-[120px]' : 'text-[44px]';
-  let kind: 'image' | 'font' | 'codepoint' | 'pending' = 'pending';
+  let kind: 'image' | 'font' | 'pending' = 'pending';
   if (stop.asset && !failed) kind = 'image';
   else if (stop.text) kind = 'font';
-  else if (stop.codepoint) kind = 'codepoint';
   return (
     <div
       className={`flex ${box} w-full items-center justify-center overflow-hidden rounded-xl border ${
-        kind === 'pending' || kind === 'codepoint'
-          ? 'border-dashed border-line-strong'
-          : 'border-line'
+        kind === 'pending' ? 'border-dashed border-line-strong' : 'border-line'
       } bg-sunken`}
       data-testid="discovery-glyph"
       data-kind={kind}
@@ -84,21 +86,14 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
         />
       )}
       {kind === 'font' && (
-        <HanziText className={`${big} leading-none text-fg`} aria-hidden="true">
+        <HanziText
+          className={`${big} leading-none text-fg ${stop.codepoint ? v.variant : ''}`}
+          aria-hidden="true"
+          data-testid="discovery-glyph-text"
+          data-codepoint={stop.codepoint}
+        >
           {stop.text}
         </HanziText>
-      )}
-      {kind === 'codepoint' && (
-        <p className="px-2 text-center">
-          <span className={`block font-mono ${size === 'lg' ? 'text-3xl' : 'text-base'} text-fg`}>
-            {stop.codepoint}
-          </span>
-          {size === 'lg' && (
-            <span className="mt-1 block text-xs text-fg-subtle">
-              Chưa có phông xác nhận hỗ trợ ký tự này — không hiển thị để tránh ô vuông lỗi.
-            </span>
-          )}
-        </p>
       )}
       {kind === 'pending' && (
         <p className="px-3 text-center text-xs text-fg-subtle">
@@ -131,6 +126,9 @@ function StopPanel({ stop, n, total }: { stop: DiscoveryStop; n: number; total: 
         <h4 className="text-lg font-semibold text-fg">
           <Zh>{stop.label}</Zh>
         </h4>
+        {stop.codepoint && (
+          <p className="text-xs text-fg-subtle">Mã Unicode {stop.codepoint} (siêu dữ liệu)</p>
+        )}
         <p className="mt-1 text-fg-muted">
           <Zh>{stop.caption}</Zh>
         </p>

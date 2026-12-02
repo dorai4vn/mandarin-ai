@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
-  test('4 cards, 5 selectable stops, source collapsed, no tofu codepoint tiles', async ({
-    page,
-  }) => {
+  test('4 cards, 5 selectable stops, source collapsed, real variant glyphs', async ({ page }) => {
     await page.goto('/lab/hanzi-discovery');
     for (const g of ['天', '地', '日', '月']) {
       await page.getByTestId(`discovery-card-${g}`).click();
@@ -12,13 +10,46 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       await expect(page.getByTestId('discovery-story')).toBeVisible();
     }
     await page.getByTestId('discovery-card-地').click();
-    // 埊/坔 never rendered as text (no confirmed font coverage) → code point tile.
-    await page.getByTestId('discovery-stop-3').click();
-    await expect(page.getByTestId('discovery-glyph').last()).toHaveAttribute(
-      'data-kind',
-      'codepoint',
+    // 埊/坔 render as real characters with the bundled local variant font (code point = metadata only).
+    for (const [stop, ch, cp] of [
+      ['discovery-stop-3', '埊', 'U+57CA'],
+      ['discovery-stop-4', '坔', 'U+5754'],
+    ] as const) {
+      await page.getByTestId(stop).click();
+      const glyph = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph-text');
+      await expect(glyph).toHaveText(ch);
+      await expect(glyph).toHaveAttribute('data-codepoint', cp);
+      await expect(page.getByTestId(stop).getByTestId('discovery-glyph-text')).toHaveText(ch);
+    }
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.fonts.check('16px "Discovery Variants TC"', '\u57CA\u5754');
+    });
+    expect(loaded).toBe(true);
+    // Proof the glyphs have real outlines (not .notdef): pixels with the local font differ from the
+    // fallback-font render (tofu) for every variant character.
+    const distinct = await page.evaluate(async () => {
+      await document.fonts.load('48px "Discovery Variants TC"', '\u57CA\u5754\u5172\u44B6');
+      const draw = (ch: string, fam: string) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 64;
+        const x = c.getContext('2d')!;
+        x.font = `48px ${fam}`;
+        x.fillText(ch, 4, 50);
+        return c.toDataURL();
+      };
+      return ['\u57CA', '\u5754', '\u5172', '\u44B6'].map(
+        (ch) => draw(ch, '"Discovery Variants TC"') !== draw(ch, 'sans-serif'),
+      );
+    });
+    expect(distinct).toEqual([true, true, true, true]);
+    const fontReq = await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((r) => r.name)
+        .filter((n) => /\.woff2/.test(n)),
     );
-    await expect(page.getByTestId('discovery-stop-panel')).toContainText('U+57CA');
+    expect(fontReq.every((n) => new URL(n).origin === new URL(page.url()).origin)).toBe(true);
     // Source note is collapsed by default.
     await expect(page.getByTestId('discovery-source-details')).not.toHaveAttribute('open', '');
   });

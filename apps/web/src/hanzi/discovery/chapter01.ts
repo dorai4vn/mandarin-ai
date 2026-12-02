@@ -19,7 +19,7 @@ export interface DiscoveryStop {
   text?: string;
   /** Same-origin path of a reviewed/shipped SVG (public/hanzi-discovery/). None exists yet — see manifest. */
   asset?: string;
-  /** Code point shown INSTEAD of the glyph when no font with confirmed coverage exists (avoids tofu). */
+  /** Code point, metadata only (never the visible glyph). Marks a dictionary variant drawn with the bundled variant font. */
   codepoint?: string;
   tags: StopTag[];
 }
@@ -136,20 +136,23 @@ export const CHAPTER_01 = {
           label: '埊 — thời Võ Tắc Thiên',
           caption: 'Biến thể ghi nhận gắn với thời Võ Tắc Thiên: núi, nước, đất.',
           source:
-            'Từ điển biến thể MOE (ID 7597 / 7596; chưa gán ID↔chữ). Hiển thị bằng phông app, không chép ảnh MOE.',
+            'Từ điển biến thể MOE (ID 7597 / 7596; chưa gán ID↔chữ). Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE.',
           reg: '#18',
           url: `${MOE}7597&la=0`,
+          text: '埊',
           codepoint: 'U+57CA',
-          tags: ['dict', 'font-pending'],
+          tags: ['dict'],
         },
         {
           label: '坔 — dạng trong từ điển',
           caption: 'Biến thể được bàn trong 廣韻, 集韻, 正字通.',
-          source: 'Từ điển biến thể MOE, cùng mục. Cần kiểm phông có glyph.',
+          source:
+            'Từ điển biến thể MOE, cùng mục. Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL).',
           reg: '#19',
           url: `${MOE}7596`,
-          codepoint: 'U+5764',
-          tags: ['dict', 'font-pending'],
+          text: '坔',
+          codepoint: 'U+5754',
+          tags: ['dict'],
         },
         modern('地'),
       ],
@@ -273,6 +276,6 @@ export const RELEASE_CHECKLIST = [
   'Tải byte asset được chọn trong bước được phép; SHA-256 chỉ cho asset ship.',
   'Giấy phép từng tệp (Sears và Sinica CC0 tách riêng); xác nhận tác giả gốc khi kiểm được.',
   'Làm rõ: 天 #1 Thương/Chu; 地 #4 Sinica 34.E059; 日 #7 tệp–tham chiếu; 月 #17 hiện vật; 月 #9/#16 tham chiếu.',
-  'Gán ID MOE 7597/7596 ↔ 埊/坔; kiểm phông có glyph 埊 坔 và giấy phép phông.',
+  'Gán ID MOE 7597/7596 ↔ 埊/坔; phông bản con Noto Sans CJK TC (OFL) đã kiểm cmap 埊 坔 兲 䒶.',
   'Chủ dự án duyệt nội dung tiếng Việt; đọc tài liệu học thuật gốc.',
 ];
