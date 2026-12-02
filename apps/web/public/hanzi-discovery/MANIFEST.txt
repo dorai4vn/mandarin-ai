@@ -11,3 +11,6 @@ f38c8e118185e7caa5a66faa1fb2fcf0d71403af3ffc2fc35bef72b375084fb6  ri-bronze.svg 
 ee85d8544ba0f6e8357b75f82d7e725905029fed4c9703ee074aae65ceb137eb  ri-clerical-qing.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/Character_Ri4_Cler.svg
 2c13c84573b0b078bb13883c01aa74c877214bfb46f42698286047fdca4b599b  yue-oracle.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/月-oracle.svg
 4807f49491cc6f6b57dac9330de5312778ac5ed78f5859aa01e8c1adcc5c5995  yue-oracle-2.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/月-oracle-2.svg
+2026-12-02 (Chapter 01 QC batch) — fetched once each via Special:FilePath, HTTP 200, bytes unmodified; upstream SHA1 verified equal to Commons-reported value:
+be4071e471d411ea8130c69c704fe5623b67b6076af44be30ada8ee9a7da99d4  yue-silk.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/月-silk.svg  (3085 B, SHA1 fed19ed70bb68c5a43cf9e349f33441f34975e7b)
+11623a74f7ebe7783b480a025db4f5fbd584846d2025b3108f1789fbe782b886  yue-clerical-qing.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/Character_Yue4_Cler.svg  (1566 B, SHA1 af1fdcf7588c52d72dc81741796ac4d10a670520)

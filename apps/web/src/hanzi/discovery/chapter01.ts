@@ -2,7 +2,7 @@
  * R1-B VISUAL PREVIEW data — chapter 01 "Thiên địa" (天 地 日 月).
  * Source of truth for content: docs/R1_A1_CONTENT_PACKAGE_天地日月.md (+ docs/R1_A1_SOURCES_天地日月.md,
  * register numbers in `reg`). EVERYTHING here is a CANDIDATE awaiting owner visual/content approval:
- * no Commons SVG has been downloaded, hashed or visually QC'd, and no glyph is drawn or generated
+ * 14 Commons SVGs are shipped locally (SHA-256 in public/hanzi-discovery/MANIFEST.txt; licences in LICENSES.md, none approved), none visually QC'd, and no glyph is drawn or generated
  * by the app. Stops whose glyph is a Unicode character (dictionary variants, modern) are rendered
  * as text in the app font; all other stops show an honest "image not loaded" tile with the source link.
  */
@@ -277,6 +277,8 @@ const LOCAL_ASSETS: Record<string, string> = {
   'Character_Ri4_Cler.svg': '/hanzi-discovery/ri-clerical-qing.svg',
   '月-oracle.svg': '/hanzi-discovery/yue-oracle.svg',
   '月-oracle-2.svg': '/hanzi-discovery/yue-oracle-2.svg',
+  '月-silk.svg': '/hanzi-discovery/yue-silk.svg',
+  'Character_Yue4_Cler.svg': '/hanzi-discovery/yue-clerical-qing.svg',
 };
 for (const ch of CHAPTER_01.chars) {
   for (const st of ch.stops) {
