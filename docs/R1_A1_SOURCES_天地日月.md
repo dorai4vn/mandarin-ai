@@ -29,17 +29,22 @@ Chỉ có dữ liệu lịch sử cho 山 (`apps/web/src/hanzi/data.ts`); không
 |---|---|---|---|---|---|---|---|---|
 | 1 | 天 | https://commons.wikimedia.org/wiki/File:天-oracle.svg | Giáp cốt (Thương, theo mô tả) | CC0 / public domain | Sinica 41.E045 乙6390 合22103 午組 | Remsense, rev. 2024-05-10 | **Chú thích tệp ghi Chu, mô tả ghi Thương — mâu thuẫn, cần làm rõ.** | Metadata đã xem; chờ P |
 | 2 | 天 | https://commons.wikimedia.org/wiki/File:天-bronze-shang.svg | Kim văn cuối Thương | CC0 / public domain | Sinica 31.E038 天父辛卣 | 沈澄心, revert 2022-03-10 | — | Metadata đã xem; chờ P |
-| 3 | 天 | File:天-seal (trang tồn tại) | — | — | — | — | **Lấy metadata thất bại.** Không ghi giai đoạn. | **PENDING** |
+| 3 | 天 | https://commons.wikimedia.org/wiki/File:天-seal.svg | Triện kiểu Thuyết văn, **bản vẽ lại** (redraw); không ghi niên đại hiện vật | Sears permission và Sinica CC0 được trang nêu **riêng biệt** — chưa suy ra giấy phép SVG từ CC0 của Sinica | Sears s00004; Sinica 27.5929 | chưa ghi | Không suy niên đại. Mẫu truyền lại kiểu Thuyết văn, không phải hiện vật có niên đại. | Metadata đã xem (2026-12-02, ChatGPT); chờ P |
 | 4 | 地 | https://commons.wikimedia.org/wiki/File:地-bronze.svg | Kim văn, cuối Tây Chu (theo metadata) | Public domain; nguồn Sinica CC0 | Sinica 34.E059 㝬簋 | Wargaz, 2018-04-18 | **CUHK không liệt kê ví dụ kim văn cho 地; cần xác nhận độc lập từ Sinica. Không suy ra liên tục với dạng hiện đại.** | Metadata đã xem; chờ P + xác nhận độc lập |
-| 5 | 地 | File:地-seal | — | — | — | — | **Lấy metadata thất bại.** Không ghi giai đoạn. | **PENDING** |
+| 5 | 地 | https://commons.wikimedia.org/wiki/File:地-seal.svg | Triện kiểu Thuyết văn, **bản vẽ lại** (redraw); không ghi niên đại hiện vật | Sears permission và Sinica CC0 nêu **riêng biệt**, như #3 | Sears S10133; Sinica 27.5730 | chưa ghi | Không suy niên đại; không suy liên tục với dạng hiện đại. | Metadata đã xem (2026-12-02, ChatGPT); chờ P |
 | 6 | 日 | https://commons.wikimedia.org/wiki/File:日-oracle.svg | Giáp cốt (Thương) | CC0 | Sinica 42.ED48 鐵180.2 合5216 | Wargaz, 2018-03-26 | — | Metadata đã xem; chờ P |
 | 7 | 日 | https://commons.wikimedia.org/wiki/File:日-bronze.svg | Kim văn giữa Tây Chu | Trang CC0 | Sinica 32.EE8F 師虎簋; cũng Sears b09941 | AnonMoos, rev. 2011-03-01 | **Cần kiểm sự khớp chính xác giữa tệp và tham chiếu.** | Metadata đã xem; chờ P |
 | 8 | 日 | https://commons.wikimedia.org/wiki/File:日-seal.svg | Triện Thuyết văn (mẫu truyền lại, **không phải hiện vật Tần có niên đại**) | Trang CC0 | Sinica 27.65E5; Sears s04780 | Wargaz, 2018-06-14 | — | Metadata đã xem; chờ P |
 | 9 | 月 | https://commons.wikimedia.org/wiki/File:月-oracle.svg | Giáp cốt (Thương), 歷組 | CC0 | Sinica 42.EEB0 簠天1 合33694 | Wargaz, 2018-05-15 | — | Metadata đã xem; chờ P |
 | 10 | 月 | https://commons.wikimedia.org/wiki/File:月-bronze.svg | **Không xác định / mâu thuẫn** | Thẻ public-domain ancient-script, kèm thông báo cho phép của Richard Sears | Văn bản nguồn b10357 nhưng comment bản sửa mới nhất b10286 | Chanueting, 2007-04-29 | **HOLD cho đến khi đối chiếu tham chiếu/niên đại.** | **HOLD** |
 | 11 | 月 | https://commons.wikimedia.org/wiki/File:月-seal.svg | Triện (chưa xác định cụ thể) | Thẻ public-domain ancient-script, kèm thông báo cho phép của Sears | s04916 | Yug, 2021-10-26 (bản trước: VulpesVulpes42 từ Sinica, 2015-11-07) | **HOLD cho đến khi làm rõ nguồn/giấy phép của asset hiện tại.** | **HOLD** |
+| 12 | 日 | https://commons.wikimedia.org/wiki/File:日-bigseal.svg | Kiểu Liushutong (六書通), bản vẽ lại; **không suy niên đại** | Sears agreement (theo trang) | Sears L25733 | chưa ghi | Nguồn gốc niên đại không rõ; chỉ xếp vị trí tương đối khi có nguồn. | Metadata đã xem (2026-12-02, ChatGPT); chờ P |
+| 13 | 日 | https://commons.wikimedia.org/wiki/File:Character_Ri4_Cler.svg | Lệ thư kiểu Thanh, bản vẽ lại; **hiện vật cụ thể không rõ** | Khai báo public domain trên Commons | — | Lee Sau Dan (theo xem lịch sử tệp trước đó) | Không suy niên đại; nhãn redraw bắt buộc. | Metadata đã xem (2026-12-02, ChatGPT); chờ P |
+| 14 | 月 | https://commons.wikimedia.org/wiki/File:Character_Yue4_Cler.svg | Lệ thư kiểu Thanh, bản vẽ lại; **hiện vật cụ thể không rõ** | Khai báo public domain trên Commons | — | Lee Sau Dan (theo xem lịch sử tệp trước đó) | Như #13. | Metadata đã xem (2026-12-02, ChatGPT); chờ P |
 
-Tổng: 7 ứng viên có metadata đã xem (6 CC0, 1 public domain/Sinica CC0), 2 HOLD (月 kim văn, 月 triện), 2 PENDING (天 triện, 地 triện).
+Tổng: 12 ứng viên có metadata đã xem (trong đó #1–#2, #6–#9 CC0; #4 PD/Sinica CC0; #3, #5, #12 theo Sears permission; #13–#14 PD khai báo), 2 HOLD (#10 月 kim văn, #11 月 triện — tuỳ chọn, có thể thay), 0 PENDING metadata. Không có byte nào được tải, không có hash. Cập nhật 2026-12-02: bổ sung #3, #5, #12, #13, #14.
+
+(Dòng tổng cũ — 7 ứng viên, 2 HOLD, 2 PENDING — đã lỗi thời.) Tổng cũ: 7 ứng viên có metadata đã xem (6 CC0, 1 public domain/Sinica CC0), 2 HOLD (月 kim văn, 月 triện), 2 PENDING (天 triện, 地 triện).
 
 ## Quy tắc dòng thời gian linh hoạt (quyết định chủ dự án 2026-12-01, comment #issuecomment-7324017062; làm rõ tại comment kích hoạt run 46736099664, supersedes mọi diễn đạt hạn chế trước đó)
 Thay thế ma trận giai đoạn cứng. Áp dụng cho cả 12 chữ.
@@ -56,18 +61,22 @@ Ký hiệu: ✔M = có ứng viên metadata đã xem (chờ P); ⛔ = khoảng t
 
 | Chữ | Điểm 1 (cổ nhất có nguồn) | Trung gian (cần 3) | Điểm 5 | Có / cần |
 |---|---|---|---|---|
-| 天 | #1 giáp cốt ✔M (cần làm rõ Thương/Chu; **có thể thay** bằng #2 làm điểm đầu nếu không làm rõ được) | #2 kim văn cuối Thương ✔M; #3 triện PENDING; ⛔ thiếu 1 điểm dừng | Hiện đại | 2 cổ + hiện đại = 3/5 (nếu #3 xong: 4/5) |
-| 地 | #4 kim văn cuối Tây Chu ✔M (**là điểm đầu hợp lệ; không cần giáp cốt**; cần xác nhận độc lập Sinica) | #5 triện PENDING; ⛔ thiếu 2 điểm dừng | Hiện đại | 1 cổ + hiện đại = 2/5 (nếu #5: 3/5) |
-| 日 | #6 giáp cốt ✔M | #7 kim văn giữa Tây Chu ✔M (kiểm khớp); #8 triện Thuyết văn ✔M (mẫu truyền lại — nhãn "mẫu truyền lại", không phải hiện vật Tần); ⛔ thiếu 1 điểm dừng | Hiện đại | 3 cổ + hiện đại = 4/5 |
-| 月 | #9 giáp cốt ✔M | #10 kim văn HOLD, #11 triện HOLD (**tuỳ chọn, có thể thay**); ⛔ thiếu 3 điểm dừng | Hiện đại | 1 chắc + hiện đại = 2/5 (HOLD nếu giải quyết: 4/5) |
+| 天 | #1 giáp cốt ✔M (làm rõ Thương/Chu; **có thể thay** bằng #2 làm điểm đầu) | #2 kim văn cuối Thương ✔M; #3 triện kiểu Thuyết văn ✔M (redraw); ⛔ thiếu 1 điểm dừng | Hiện đại | 3 cổ + hiện đại = 4/5; thiếu 1 |
+| 地 | #4 kim văn cuối Tây Chu ✔M (**điểm đầu hợp lệ**; cần xác nhận độc lập Sinica) | #5 triện kiểu Thuyết văn ✔M (redraw); ⛔ thiếu 2 điểm dừng | Hiện đại | 2 cổ + hiện đại = 3/5; thiếu 2 |
+| 日 | #6 giáp cốt ✔M | Chọn 3 trong: #7 kim văn giữa Tây Chu (kiểm khớp), #8 triện Thuyết văn (mẫu truyền lại), #12 kiểu Liushutong (redraw, niên đại không rõ), #13 lệ thư kiểu Thanh (redraw, hiện vật không rõ) — **4 ứng viên cho 3 chỗ, không thiếu** | Hiện đại | 5/5 ứng viên (chưa ready); thiếu 0 |
+| 月 | #9 giáp cốt ✔M | #14 lệ thư kiểu Thanh ✔M (redraw); #10, #11 HOLD (tuỳ chọn, có thể thay); ⛔ thiếu 2 điểm dừng (3 nếu bỏ #14) | Hiện đại | 2 cổ + hiện đại = 3/5; thiếu 2 |
+
+Tổng thiếu điểm dừng hữu ích có nguồn: 天 1 + 地 2 + 日 0 + 月 2 = **5**, cộng xác nhận chữ chuẩn hiện đại (4 chữ).
+
+Đề xuất chọn cho 日 (chờ duyệt thị giác): #6 → #7 → #8 → #13 → hiện đại; #12 là phương án dự phòng. Niên đại của #12 và #13 **không được suy ra**; vị trí trước khi có nguồn niên đại chỉ là tạm. Redraw phải gắn nhãn; Sinica CC0 (nguồn) **không** đồng nghĩa giấy phép SVG Sears.
 
 Thứ tự theo niên đại thực của từng mẫu khi biết (với các mẫu hiện có: giáp cốt Thương → kim văn cuối Thương/Tây Chu → triện Thuyết văn là mẫu truyền lại, mốc muộn → hiện đại; chỉ là thứ tự của mẫu đang có, không phải khuôn bắt buộc). Thứ tự này là **thứ tự niên đại mẫu, không khẳng định mẫu này sinh ra mẫu kia**.
 
 ### Khoảng trống cụ thể cho ChatGPT/chủ dự án (Claude không có network, không tự tra)
-1. 天: làm rõ giáp cốt #1 là Thương hay Chu (chú thích vs mô tả); lấy metadata `File:天-seal` (thất bại trước); 1 biến thể lịch sử có nguồn (bất kể loại chữ) với URL tệp, giấy phép, người tạo, tham chiếu.
-2. 地: xác nhận độc lập kim văn #4 (Sinica 34.E059 㝬簋); lấy metadata `File:地-seal`; 2 biến thể lịch sử nữa (nguồn đáng tin, bất kể loại chữ/vùng/thời kỳ). Giáp cốt **không** cần.
-3. 日: 1 biến thể lịch sử có nguồn; kiểm khớp tệp–tham chiếu cho #7.
-4. 月: 3 biến thể lịch sử (ưu tiên mẫu không dính HOLD); hoặc đối chiếu b10357/b10286 (#10) và giấy phép hiện tại của #11 nếu muốn dùng lại.
+1. 天: làm rõ giáp cốt #1 là Thương hay Chu (chú thích vs mô tả); 1 biến thể lịch sử có nguồn (bất kể loại chữ) với URL tệp, giấy phép, người tạo, tham chiếu.
+2. 地: xác nhận độc lập kim văn #4 (Sinica 34.E059 㝬簋); 2 biến thể lịch sử nữa (nguồn đáng tin, bất kể loại chữ/vùng/thời kỳ). Giáp cốt **không** cần.
+3. 日: kiểm khớp tệp–tham chiếu cho #7; niên đại/nguồn cho #12 và #13 nếu muốn xếp thứ tự; (không thiếu điểm dừng).
+4. 月: 2 biến thể lịch sử nữa (ưu tiên mẫu không dính HOLD); hoặc đối chiếu b10357/b10286 (#10) và giấy phép hiện tại của #11 nếu muốn dùng lại.
 5. Cả 4: nguồn/giấy phép chữ chuẩn hiện đại (phông dự định dùng trong app) — xác nhận.
 
 ## Bản nháp câu chuyện tiếng Việt (DRAFT — chưa duyệt, chưa phát hành)
