@@ -62,7 +62,8 @@ function TagChip({ tag }: { tag: StopTag }) {
 
 /** Historical-glyph layer only. Illustration art is a separate layer (see ArtFigure). */
 function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
+  const failed = failedSrc === stop.asset;
   const box = size === 'lg' ? 'h-48 md:h-56' : 'h-20';
   const big = size === 'lg' ? 'text-[120px]' : 'text-[44px]';
   let kind: 'image' | 'font' | 'pending' = 'pending';
@@ -82,7 +83,7 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
           src={stop.asset}
           alt=""
           className="h-full w-full object-contain p-3 dark:invert"
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(stop.asset)}
         />
       )}
       {kind === 'font' && (

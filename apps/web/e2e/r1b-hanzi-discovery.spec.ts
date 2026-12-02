@@ -79,4 +79,28 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
     await page.getByTestId('discovery-card-地').click();
     await expect(page.getByTestId('discovery-art')).toHaveCount(0);
   });
+
+  test('all 20 stops interact; mapped historic SVGs load with real pixels', async ({ page }) => {
+    await page.goto('/lab/hanzi-discovery');
+    let images = 0;
+    for (const g of ['天', '地', '日', '月']) {
+      await page.getByTestId(`discovery-card-${g}`).click();
+      for (let n = 1; n <= 5; n++) {
+        await page.getByTestId(`discovery-stop-${n}`).click();
+        await expect(page.getByTestId(`discovery-stop-${n}`)).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
+        const tile = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph');
+        if ((await tile.getAttribute('data-kind')) === 'image') {
+          const img = tile.locator('img');
+          await expect
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
+            .toBeGreaterThan(0);
+          images++;
+        }
+      }
+    }
+    expect(images).toBe(12); // 14 mapped minus 月-silk, Character_Yue4_Cler (not yet acquired)
+  });
 });

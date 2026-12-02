@@ -1,0 +1,13 @@
+Fetched 2026-12-02 from Wikimedia Commons Special:FilePath; bytes unmodified. Licence/contributor: see file pages and R1 source register. Candidate, pending owner visual approval.
+25e375a43601df3fb8e303913a1eba0f7aafa3d4e8362c5c9a451d9fbde08746  tian-oracle.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/天-oracle.svg
+be35b067ae41f18463a8a7fdab1b7f721f71a06c6d82bd196c360ab3fe4d0c1c  tian-bronze-shang.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/天-bronze-shang.svg
+cdfe51c6706d80e8f93c16e798a8e8639e8c4cfa8dba9d8fa0acf5ebced965bf  tian-seal.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/天-seal.svg
+6fcbb17b4c541351beb0351a2ad9695bcf26f83098b645efc73b697b62a40ab8  tian-clerical-han.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/天-clerical-han.svg
+d9d565cd976aac59b0267ae4b1de3403b7475ddb4677158194e1f3c4ae5f1046  di-bronze.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/地-bronze.svg
+8b14bd76d1a75c19e826fed3317c335d8e7e688e684bbd4b83c88c6e5ad0af74  di-seal.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/地-seal.svg
+d74a19e24f4d7e077e9816a2101485ee3b29508940a54b256a45910fb1ff4ddb  ri-oracle.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/日-oracle.svg
+f38c8e118185e7caa5a66faa1fb2fcf0d71403af3ffc2fc35bef72b375084fb6  ri-bronze.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/日-bronze.svg
+9c253a13d152bb2edae22880a80d706027e8603c415dd9340b2f1bfa7b49924d  ri-seal.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/日-seal.svg
+ee85d8544ba0f6e8357b75f82d7e725905029fed4c9703ee074aae65ceb137eb  ri-clerical-qing.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/Character_Ri4_Cler.svg
+2c13c84573b0b078bb13883c01aa74c877214bfb46f42698286047fdca4b599b  yue-oracle.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/月-oracle.svg
+4807f49491cc6f6b57dac9330de5312778ac5ed78f5859aa01e8c1adcc5c5995  yue-oracle-2.svg  <- https://commons.wikimedia.org/wiki/Special:FilePath/月-oracle-2.svg

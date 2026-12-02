@@ -17,7 +17,7 @@ export interface DiscoveryStop {
   url?: string;
   /** Unicode text to render in the app font (dictionary variants, modern). Absent = image not loaded. */
   text?: string;
-  /** Same-origin path of a reviewed/shipped SVG (public/hanzi-discovery/). None exists yet — see manifest. */
+  /** Same-origin path of a reviewed/shipped SVG (public/hanzi-discovery/). See public/hanzi-discovery/MANIFEST.txt. */
   asset?: string;
   /** Code point, metadata only (never the visible glyph). Marks a dictionary variant drawn with the bundled variant font. */
   codepoint?: string;
@@ -262,6 +262,28 @@ export const CHAPTER_01 = {
     },
   ] as DiscoveryChar[],
 };
+
+/** Local same-origin copies (public/hanzi-discovery/, bytes unmodified, SHA-256 in MANIFEST.txt), keyed by Commons file name. */
+const LOCAL_ASSETS: Record<string, string> = {
+  '天-oracle.svg': '/hanzi-discovery/tian-oracle.svg',
+  '天-bronze-shang.svg': '/hanzi-discovery/tian-bronze-shang.svg',
+  '天-seal.svg': '/hanzi-discovery/tian-seal.svg',
+  '天-clerical-han.svg': '/hanzi-discovery/tian-clerical-han.svg',
+  '地-bronze.svg': '/hanzi-discovery/di-bronze.svg',
+  '地-seal.svg': '/hanzi-discovery/di-seal.svg',
+  '日-oracle.svg': '/hanzi-discovery/ri-oracle.svg',
+  '日-bronze.svg': '/hanzi-discovery/ri-bronze.svg',
+  '日-seal.svg': '/hanzi-discovery/ri-seal.svg',
+  'Character_Ri4_Cler.svg': '/hanzi-discovery/ri-clerical-qing.svg',
+  '月-oracle.svg': '/hanzi-discovery/yue-oracle.svg',
+  '月-oracle-2.svg': '/hanzi-discovery/yue-oracle-2.svg',
+};
+for (const ch of CHAPTER_01.chars) {
+  for (const st of ch.stops) {
+    const f = st.url?.startsWith(C) ? decodeURIComponent(st.url.slice(C.length)) : undefined;
+    if (f && LOCAL_ASSETS[f]) st.asset = LOCAL_ASSETS[f];
+  }
+}
 
 export const TAG_LABEL: Record<StopTag, string> = {
   candidate: 'Ứng viên · hình chưa duyệt',
