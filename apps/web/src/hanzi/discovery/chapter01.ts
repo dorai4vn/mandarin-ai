@@ -17,6 +17,10 @@ export interface DiscoveryStop {
   url?: string;
   /** Unicode text to render in the app font (dictionary variants, modern). Absent = image not loaded. */
   text?: string;
+  /** Same-origin path of a reviewed/shipped SVG (public/hanzi-discovery/). None exists yet — see manifest. */
+  asset?: string;
+  /** Code point shown INSTEAD of the glyph when no font with confirmed coverage exists (avoids tofu). */
+  codepoint?: string;
   tags: StopTag[];
 }
 
@@ -28,6 +32,8 @@ export interface DiscoveryChar {
   storySource: string;
   /** Neutral reading note shown under the timeline when the data warrants it. */
   caution?: string;
+  /** Separate illustration layer (existing mnemonic art, NOT historical evidence). Absent = none relevant. */
+  art?: { src: string; alt: string; note: string };
   stops: [DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop];
 }
 
@@ -56,6 +62,11 @@ export const CHAPTER_01 = {
       storySource: 'CUHK, mục 天',
       caution:
         'Các dạng dưới đây là mẫu độc lập, không phải chuỗi sinh ra nhau. Dạng 兲 và 䒶 là biến thể có ghi trong từ điển (phương án phụ, chưa dùng).',
+      art: {
+        src: '/mnemonic-candidates/tian-sky.webp',
+        alt: 'Tranh minh hoạ bầu trời',
+        note: 'Tranh gợi nhớ HSK sẵn có (ứng viên, chưa duyệt) — minh hoạ, không phải bằng chứng lịch sử.',
+      },
       stops: [
         {
           label: 'Giáp cốt',
@@ -128,7 +139,7 @@ export const CHAPTER_01 = {
             'Từ điển biến thể MOE (ID 7597 / 7596; chưa gán ID↔chữ). Hiển thị bằng phông app, không chép ảnh MOE.',
           reg: '#18',
           url: `${MOE}7597&la=0`,
-          text: '埊',
+          codepoint: 'U+57CA',
           tags: ['dict', 'font-pending'],
         },
         {
@@ -137,7 +148,7 @@ export const CHAPTER_01 = {
           source: 'Từ điển biến thể MOE, cùng mục. Cần kiểm phông có glyph.',
           reg: '#19',
           url: `${MOE}7596`,
-          text: '坔',
+          codepoint: 'U+5764',
           tags: ['dict', 'font-pending'],
         },
         modern('地'),
@@ -152,6 +163,11 @@ export const CHAPTER_01 = {
       storySource: 'CUHK, mục 日',
       caution:
         'Dự phòng (chưa chọn): 日-bigseal, kiểu Liushutong, vẽ lại, niên đại không rõ (#12).',
+      art: {
+        src: '/mnemonic-candidates/ri-sun.webp',
+        alt: 'Tranh minh hoạ mặt trời',
+        note: 'Tranh gợi nhớ HSK sẵn có (ứng viên, chưa duyệt) — minh hoạ, không phải bằng chứng lịch sử.',
+      },
       stops: [
         {
           label: 'Giáp cốt',
@@ -198,6 +214,11 @@ export const CHAPTER_01 = {
       storySource: 'CUHK, mục 月',
       caution:
         'Hai dạng giáp cốt cùng thời Thương: thứ tự giữa chúng không được ngụ ý. Dạng Sở là điểm yếu nhất — nếu không xác nhận được hiện vật thì thay hoặc bỏ.',
+      art: {
+        src: '/mnemonic-candidates/yue-moon.webp',
+        alt: 'Tranh minh hoạ mặt trăng',
+        note: 'Tranh gợi nhớ HSK sẵn có (ứng viên, chưa duyệt) — minh hoạ, không phải bằng chứng lịch sử.',
+      },
       stops: [
         {
           label: 'Giáp cốt (歷組)',
@@ -236,7 +257,7 @@ export const CHAPTER_01 = {
         modern('月'),
       ],
     },
-  ] satisfies DiscoveryChar[],
+  ] as DiscoveryChar[],
 };
 
 export const TAG_LABEL: Record<StopTag, string> = {
