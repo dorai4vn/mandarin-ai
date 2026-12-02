@@ -1,0 +1,257 @@
+/**
+ * R1-B VISUAL PREVIEW data — chapter 01 "Thiên địa" (天 地 日 月).
+ * Source of truth for content: docs/R1_A1_CONTENT_PACKAGE_天地日月.md (+ docs/R1_A1_SOURCES_天地日月.md,
+ * register numbers in `reg`). EVERYTHING here is a CANDIDATE awaiting owner visual/content approval:
+ * no Commons SVG has been downloaded, hashed or visually QC'd, and no glyph is drawn or generated
+ * by the app. Stops whose glyph is a Unicode character (dictionary variants, modern) are rendered
+ * as text in the app font; all other stops show an honest "image not loaded" tile with the source link.
+ */
+export type StopTag = 'redraw' | 'dict' | 'uncertain' | 'candidate' | 'font-pending';
+
+export interface DiscoveryStop {
+  label: string;
+  caption: string;
+  /** Source note shown verbatim to the reviewer. */
+  source: string;
+  reg?: string;
+  url?: string;
+  /** Unicode text to render in the app font (dictionary variants, modern). Absent = image not loaded. */
+  text?: string;
+  tags: StopTag[];
+}
+
+export interface DiscoveryChar {
+  glyph: string;
+  pinyin: string;
+  meaning: string;
+  story: string;
+  storySource: string;
+  /** Neutral reading note shown under the timeline when the data warrants it. */
+  caution?: string;
+  stops: [DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop];
+}
+
+const C = 'https://commons.wikimedia.org/wiki/File:';
+const MOE = 'https://dict.variants.moe.edu.tw/dictView.jsp?ID=';
+const MODERN: DiscoveryStop = {
+  label: 'Hiện đại',
+  caption: 'Chữ chuẩn ngày nay.',
+  source: 'Phông app (Noto Sans SC). Giấy phép phông cần ghi trong danh sách kiểm phát hành.',
+  text: '',
+  tags: [],
+};
+const modern = (g: string): DiscoveryStop => ({ ...MODERN, text: g });
+
+export const CHAPTER_01 = {
+  id: 'thien-dia',
+  title: 'Thiên địa',
+  lead: 'Trời, đất, mặt trời, mặt trăng — bốn chữ mở đầu.',
+  chars: [
+    {
+      glyph: '天',
+      pinyin: 'tiān',
+      meaning: 'trời, bầu trời',
+      story:
+        'Theo CUHK, 天 thời cổ vẽ một người đứng thẳng, nhìn chính diện, phần đầu được làm nổi bật. Từ “đầu người” nghĩa mở rộng thành “bên trên”, rồi “bầu trời”. Nét ở phần đầu về sau được giản hoá. Đây là một cách giải thích; học giả vẫn còn tranh luận, nên đừng xem là kết luận cuối cùng.',
+      storySource: 'CUHK, mục 天',
+      caution:
+        'Các dạng dưới đây là mẫu độc lập, không phải chuỗi sinh ra nhau. Dạng 兲 và 䒶 là biến thể có ghi trong từ điển (phương án phụ, chưa dùng).',
+      stops: [
+        {
+          label: 'Giáp cốt',
+          caption: 'Dạng khắc trên xương giáp cốt, thời Thương (theo mô tả tệp).',
+          source:
+            'Sinica 41.E045 乙6390 合22103 午組 · CC0/PD. Chú thích tệp ghi Chu, mô tả ghi Thương — mâu thuẫn, chưa làm rõ.',
+          reg: '#1',
+          url: `${C}天-oracle.svg`,
+          tags: ['candidate', 'uncertain'],
+        },
+        {
+          label: 'Kim văn cuối Thương',
+          caption: 'Dạng đúc trên chiếc rượu đồng 天父辛卣, cuối thời Thương.',
+          source: 'Sinica 31.E038 · CC0/PD · giai đoạn rộng, không có ngày chính xác.',
+          reg: '#2',
+          url: `${C}天-bronze-shang.svg`,
+          tags: ['candidate'],
+        },
+        {
+          label: 'Triện (Thuyết văn)',
+          caption: 'Dạng triện theo kiểu sách Thuyết văn, do người sau vẽ lại.',
+          source:
+            'Sears s00004 · Sinica 27.5929. Mẫu truyền lại, không phải hiện vật có niên đại. Giấy phép Sears và Sinica CC0 là hai việc riêng.',
+          reg: '#3',
+          url: `${C}天-seal.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        {
+          label: 'Lệ thư Đông Hán',
+          caption: 'Dạng lệ thư thời Đông Hán (25–220), vẽ lại từ tư liệu Sinica.',
+          source: 'Ian Remsen, 2024-05-08 · CC0 · vẽ tay lại từ Sinica.',
+          reg: '#15',
+          url: `${C}天-clerical-han.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        modern('天'),
+      ],
+    },
+    {
+      glyph: '地',
+      pinyin: 'dì',
+      meaning: 'đất, mặt đất',
+      story:
+        '地 là chữ hình thanh: bộ 土 (đất) chỉ nghĩa, 也 chỉ âm — theo phân tích của Thuyết văn như CUHK nêu. Nó đứng đối với 天: trời trên, đất dưới. Đừng kể 地 như một bức tranh vẽ mặt đất. Trong lịch sử còn có những dạng riêng như 埊 (gắn với thời Võ Tắc Thiên: núi, nước, đất), được từ điển ghi nhận.',
+      storySource: 'CUHK, mục 地; từ điển biến thể MOE',
+      caution:
+        'Phân biệt thời điểm một dạng được ghi nhận với thời điểm nó được tạo ra. 坔 được 正字通 coi là dạng viết tắt của 埊 — không khẳng định phái sinh theo dòng thời gian.',
+      stops: [
+        {
+          label: 'Kim văn cuối Tây Chu',
+          caption: 'Dạng đúc trên đồ đồng 㝬簋, cuối Tây Chu (theo metadata).',
+          source:
+            'Sinica 34.E059 · PD, nguồn Sinica CC0 · Wargaz 2018-04-18. CUHK không liệt kê ví dụ kim văn cho 地; cần xác nhận độc lập.',
+          reg: '#4',
+          url: `${C}地-bronze.svg`,
+          tags: ['candidate', 'uncertain'],
+        },
+        {
+          label: 'Triện (Thuyết văn)',
+          caption: 'Dạng triện kiểu Thuyết văn, do người sau vẽ lại.',
+          source: 'Sears S10133 · Sinica 27.5730 · không có niên đại hiện vật.',
+          reg: '#5',
+          url: `${C}地-seal.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        {
+          label: '埊 — thời Võ Tắc Thiên',
+          caption: 'Biến thể ghi nhận gắn với thời Võ Tắc Thiên: núi, nước, đất.',
+          source:
+            'Từ điển biến thể MOE (ID 7597 / 7596; chưa gán ID↔chữ). Hiển thị bằng phông app, không chép ảnh MOE.',
+          reg: '#18',
+          url: `${MOE}7597&la=0`,
+          text: '埊',
+          tags: ['dict', 'font-pending'],
+        },
+        {
+          label: '坔 — dạng trong từ điển',
+          caption: 'Biến thể được bàn trong 廣韻, 集韻, 正字通.',
+          source: 'Từ điển biến thể MOE, cùng mục. Cần kiểm phông có glyph.',
+          reg: '#19',
+          url: `${MOE}7596`,
+          text: '坔',
+          tags: ['dict', 'font-pending'],
+        },
+        modern('地'),
+      ],
+    },
+    {
+      glyph: '日',
+      pinyin: 'rì',
+      meaning: 'mặt trời, ngày',
+      story:
+        '日 vẽ lại mặt trời. Khi khắc lên xương hay đồng, hình tròn có thể trở nên tròn hoặc hơi góc cạnh vì dễ khắc. Nét ở giữa giúp phân biệt với một ô khung rỗng. Từ “mặt trời”, nghĩa mở rộng thành “ngày”.',
+      storySource: 'CUHK, mục 日',
+      caution:
+        'Dự phòng (chưa chọn): 日-bigseal, kiểu Liushutong, vẽ lại, niên đại không rõ (#12).',
+      stops: [
+        {
+          label: 'Giáp cốt',
+          caption: 'Dạng khắc trên giáp cốt thời Thương.',
+          source: 'Sinica 42.ED48 鐵180.2 合5216 · CC0.',
+          reg: '#6',
+          url: `${C}日-oracle.svg`,
+          tags: ['candidate'],
+        },
+        {
+          label: 'Kim văn giữa Tây Chu',
+          caption: 'Dạng đúc trên 師虎簋, giữa Tây Chu.',
+          source: 'Sinica 32.EE8F · Sears b09941 · CC0 (trang). Cần kiểm khớp tệp–tham chiếu.',
+          reg: '#7',
+          url: `${C}日-bronze.svg`,
+          tags: ['candidate', 'uncertain'],
+        },
+        {
+          label: 'Triện (Thuyết văn)',
+          caption: 'Dạng triện theo Thuyết văn, mẫu truyền lại.',
+          source: 'Sinica 27.65E5 · Sears s04780 · không phải hiện vật Tần có niên đại.',
+          reg: '#8',
+          url: `${C}日-seal.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        {
+          label: 'Lệ thư kiểu Thanh',
+          caption: 'Dạng lệ thư theo phong cách đời Thanh, vẽ lại.',
+          source:
+            'Lee Sau Dan (theo lịch sử tệp) · PD khai báo · hiện vật không rõ, không suy ra niên đại.',
+          reg: '#13',
+          url: `${C}Character_Ri4_Cler.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        modern('日'),
+      ],
+    },
+    {
+      glyph: '月',
+      pinyin: 'yuè',
+      meaning: 'mặt trăng, tháng',
+      story:
+        '月 lấy hình trăng lưỡi liềm hoặc bán nguyệt. Trăng tròn rồi khuyết theo chu kỳ, nên chữ còn chỉ “tháng”. Ở dạng cổ, 月 và 夕 (buổi tối) có thể trông gần nhau; sự phân biệt rõ ràng đến muộn hơn. Vì vậy, đừng vội đọc các dạng cổ bên dưới như một chuỗi tiến hoá.',
+      storySource: 'CUHK, mục 月',
+      caution:
+        'Hai dạng giáp cốt cùng thời Thương: thứ tự giữa chúng không được ngụ ý. Dạng Sở là điểm yếu nhất — nếu không xác nhận được hiện vật thì thay hoặc bỏ.',
+      stops: [
+        {
+          label: 'Giáp cốt (歷組)',
+          caption: 'Dạng khắc trên giáp cốt thời Thương, nhóm 歷.',
+          source: 'Sinica 42.EEB0 簠天1 合33694 · CC0.',
+          reg: '#9',
+          url: `${C}月-oracle.svg`,
+          tags: ['candidate'],
+        },
+        {
+          label: 'Giáp cốt (賓組)',
+          caption: 'Một dạng giáp cốt thời Thương khác, nhóm 賓.',
+          source:
+            'Wargaz 2018-08-30 · Sinica 42.EEB0 乙6819 合4611 · CC0/PD. Cùng mã Sinica với #9 nhưng tham chiếu khác — đối chiếu khi duyệt.',
+          reg: '#16',
+          url: `${C}月-oracle-2.svg`,
+          tags: ['candidate'],
+        },
+        {
+          label: 'Dạng Sở (lụa/giản)',
+          caption: 'Dạng chữ cổ vùng Sở, từ nhóm lụa/thẻ tre.',
+          source:
+            'Thẻ public-domain ancient-script. Hiện vật và người đóng góp chưa xác nhận; không ghi niên đại chính xác.',
+          reg: '#17',
+          url: `${C}月-silk.svg`,
+          tags: ['candidate', 'uncertain'],
+        },
+        {
+          label: 'Lệ thư kiểu Thanh',
+          caption: 'Dạng lệ thư theo phong cách đời Thanh, vẽ lại.',
+          source: 'Lee Sau Dan (theo lịch sử tệp) · PD khai báo · hiện vật không rõ.',
+          reg: '#14',
+          url: `${C}Character_Yue4_Cler.svg`,
+          tags: ['candidate', 'redraw'],
+        },
+        modern('月'),
+      ],
+    },
+  ] satisfies DiscoveryChar[],
+};
+
+export const TAG_LABEL: Record<StopTag, string> = {
+  candidate: 'Ứng viên · hình chưa duyệt',
+  redraw: 'Vẽ lại',
+  dict: 'Biến thể có ghi trong từ điển',
+  uncertain: 'Giai đoạn/nguồn chưa chắc',
+  'font-pending': 'Cần kiểm phông',
+};
+
+export const RELEASE_CHECKLIST = [
+  'Chủ dự án duyệt hình thực tế (chưa ai xem SVG) trước khi tích hợp.',
+  'Tải byte asset được chọn trong bước được phép; SHA-256 chỉ cho asset ship.',
+  'Giấy phép từng tệp (Sears và Sinica CC0 tách riêng); xác nhận tác giả gốc khi kiểm được.',
+  'Làm rõ: 天 #1 Thương/Chu; 地 #4 Sinica 34.E059; 日 #7 tệp–tham chiếu; 月 #17 hiện vật; 月 #9/#16 tham chiếu.',
+  'Gán ID MOE 7597/7596 ↔ 埊/坔; kiểm phông có glyph 埊 坔 và giấy phép phông.',
+  'Chủ dự án duyệt nội dung tiếng Việt; đọc tài liệu học thuật gốc.',
+];
