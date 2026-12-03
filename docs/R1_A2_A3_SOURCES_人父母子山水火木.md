@@ -38,3 +38,10 @@ Không có mốc niên đại nào được khẳng định ở đây; các dạ
 
 ## 5. Bước tiếp
 Chạy lại sau khi hết giới hạn tốc độ: (a) 1 truy vấn API Commons theo lô tiêu đề để lấy tác giả/giấy phép/SHA1; (b) tải 母 子 山 水 火 木 mỗi tệp 1 lần; (c) mở CUHK 8 mục; (d) rồi mới viết `chapter02/03.ts`. Giữ nguyên các mục phát hành của chương 01 (quyền chưa duyệt, WebKit chưa chạy).
+
+## 6. Cập nhật 2026-12-03 (lô “practical preview”, tiếp nối `df929f2`)
+- **Kiểm tra 9 SVG staging (人 5, 父 4)**: SHA-256 khớp `SHA256SUMS.txt`; mỗi tệp có 1 `<path>` thật; không script/foreignObject/image/style/use/href ngoài. 3 tệp potrace 父 (`bronze`, `seal`, `bigseal`) có DOCTYPE W3C (không tải tài nguyên). Đã render thật bằng Chromium: đều có hình; `父-bigseal` nhìn khác hẳn → ghi rõ là chưa xác nhận.
+- **Chọn 4 ứng viên/chữ + hiện đại**: 人 = oracle, bronze, seal, bigseal (loại `silk`, gần giống bronze/oracle); 父 = oracle, bronze, seal, bigseal. Không ngụ ý niên đại/phái sinh; nhãn chỉ “theo tên tệp”.
+- **Giấy phép chưa xác nhận → tệp KHÔNG vào `public/`**; dữ liệu `chapter02.ts` trỏ tới `/hanzi-discovery-private/…` (không tồn tại khi chạy app → ô “Tệp riêng, không phục vụ công khai”). E2E phục vụ byte staging qua `page.route` để chụp ảnh: `docs/artifacts/r1a2-chapter02-qc/`.
+- **Lô 母/子 (2 tệp, mỗi tệp 1 yêu cầu, HTTP 200 cuối chuỗi redirect, không 429)**: `母-oracle.svg` SHA-256 `15aeb4fb…ed289`, `子-oracle.svg` `1b07c06b…97e38` (đủ trong `SHA256SUMS.txt`). XML an toàn (母 có 2 `<text>` rỗng vô hại). Render thật: có hình khớp mô tả (母 có hai chấm; 子 đầu lớn). Mới 1 tệp/chữ → **chưa đủ 5 stop**, chưa đưa vào `chapter02.ts`. Giấy phép/người đóng góp chưa xác nhận.
+- **Còn thiếu**: giấy phép/tác giả/tham chiếu từng tệp (API Commons theo lô); thêm ≥3 mẫu cho 母 子; 山 水 火 木 chưa tải; CUHK cho 8 chữ chưa mở (truyện vẫn NHÁP); `父-silk` bỏ theo chỉ đạo.
