@@ -117,7 +117,11 @@ export const CHAPTER_03 = {
       caution:
         'Tệp ứng viên riêng, chưa rõ giấy phép và hiện vật gốc; nhãn giai đoạn chỉ là tên tệp Commons, không phải niên đại đã xác nhận.',
       stops: [
-        staged('水-oracle.svg', 'Mẫu giáp cốt', 'Dòng chảy với các nét nhỏ (theo tên tệp “oracle”).'),
+        staged(
+          '水-oracle.svg',
+          'Mẫu giáp cốt',
+          'Dòng chảy với các nét nhỏ (theo tên tệp “oracle”).',
+        ),
         staged('水-bronze.svg', 'Mẫu kim văn', 'Nét đậm (theo tên tệp “bronze”).'),
         staged('水-seal.svg', 'Mẫu triện', 'Nét cong liền (theo tên tệp “seal”).'),
         staged('水-bigseal.svg', 'Mẫu đại triện', 'Dạng triện khác (theo tên tệp “bigseal”).'),
@@ -132,7 +136,7 @@ export const CHAPTER_03 = {
         'Theo cách giải thích thường gặp, dạng cổ của 火 gợi ngọn lửa bốc lên. Bốn mẫu dưới đây là các cách viết riêng, không nhất thiết sinh ra nhau.',
       storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
       caution:
-        'Tệp ứng viên riêng, chưa rõ giấy phép và hiện vật gốc; nhãn giai đoạn chỉ là tên tệp Commons, không phải niên đại đã xác nhận. Chưa kiểm tra thị giác.',
+        '火-bronze.svg có sẵn một phần tô xám (#bababa) trong byte gốc và hình dạng khác thường — cần chủ dự án/ChatGPT đối chiếu nguồn trước khi dùng. Tệp ứng viên riêng, chưa rõ giấy phép và hiện vật gốc; nhãn giai đoạn chỉ là tên tệp Commons, không phải niên đại đã xác nhận. Chưa kiểm tra thị giác.',
       stops: [
         staged('火-oracle.svg', 'Mẫu giáp cốt', 'Ngọn lửa bốc lên (theo tên tệp “oracle”).'),
         staged('火-bronze.svg', 'Mẫu kim văn', 'Dạng kim văn khác (theo tên tệp “bronze”).'),

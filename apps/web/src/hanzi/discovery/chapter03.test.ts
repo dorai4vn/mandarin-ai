@@ -23,9 +23,12 @@ describe('chapter03 (山 水 火 木) private candidates', () => {
 
   it('staged bytes match recorded SHA-256; exact per-stop mapping, no reuse', () => {
     for (const [file, sha] of Object.entries(STAGED3_SHA256)) {
-      expect(createHash('sha256').update(readFileSync(join(STAGING, file))).digest('hex'), file).toBe(
-        sha,
-      );
+      expect(
+        createHash('sha256')
+          .update(readFileSync(join(STAGING, file)))
+          .digest('hex'),
+        file,
+      ).toBe(sha);
     }
     const mapped = CHAPTER_03.chars.flatMap((c) =>
       c.stops.filter((s) => s.asset).map((s) => s.asset!.slice(PRIVATE_BASE.length)),
@@ -60,11 +63,11 @@ describe('chapter03 (山 水 火 木) private candidates', () => {
 describe('sanitizeStagedSvg style allowlist', () => {
   it('accepts a plain fill:black class but rejects other styles', () => {
     expect(() =>
-      sanitizeStagedSvg('<svg><style><![CDATA[ .fil0 {fill:black} ]]></style><path d="M0 0"/></svg>'),
+      sanitizeStagedSvg(
+        '<svg><style><![CDATA[ .fil0 {fill:black} ]]></style><path d="M0 0"/></svg>',
+      ),
     ).not.toThrow();
-    expect(() =>
-      sanitizeStagedSvg('<svg><style>.a{fill:url(http://x/y)}</style></svg>'),
-    ).toThrow();
+    expect(() => sanitizeStagedSvg('<svg><style>.a{fill:url(http://x/y)}</style></svg>')).toThrow();
     expect(() => sanitizeStagedSvg('<svg><style>@import "x";</style></svg>')).toThrow();
   });
 });

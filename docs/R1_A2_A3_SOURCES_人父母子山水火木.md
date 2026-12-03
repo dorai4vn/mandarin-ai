@@ -60,3 +60,11 @@ Chạy lại sau khi hết giới hạn tốc độ: (a) 1 truy vấn API Common
 - `山-bigseal` ghi trong pilot là bản chép Liushutong, không phải chứng cứ nguyên thủy.
 - Dữ liệu: `apps/web/src/hanzi/discovery/chapter03.ts`; lab `?chapter=03`; ảnh QC `docs/artifacts/r1a3-chapter03-qc/`.
 - Chưa làm: 火 木 (lô sau); CUHK cho 山 水 chưa mở (truyện vẫn NHÁP); 母-bronze chưa thay (chưa có nguồn thay thế chính xác trong lô này).
+
+## Cập nhật 2026-12-03 — lô 火/木 (8 tệp, mỗi tệp 1 yêu cầu `Special:FilePath`, tất cả HTTP 200, không 429/403)
+- Tải 8/8: `火-{oracle,bronze,seal,bigseal}.svg`, `木-{oracle,bronze,seal,bigseal}.svg` → `docs/artifacts/r1a3-staging/` (byte nguyên bản; SHA-256 trong `SHA256SUMS.txt`, 16 dòng). KHÔNG vào `public/`; ngân sách tải của lô đã dùng hết.
+- `火-bigseal.svg` (CorelDRAW) có khối `<style>.fil0{fill:black}</style>`; bộ lọc `sanitizeStagedSvg` được siết lại chỉ cho phép đúng mẫu `.cls{fill:black}` (có test từ chối style khác).
+- `火-bronze.svg` chứa phần tô xám `#bababa` ngay trong byte gốc và hình khác thường → đánh dấu NGHI VẤN, như 母-bronze; chưa đối chiếu nguồn.
+- Giấy phép/người đóng góp/tham chiếu gốc của cả 8 tệp: CHƯA xác nhận → riêng tư, loại khỏi phát hành. Truyện 火/木 là NHÁP (chưa mở CUHK).
+- Sửa phiên âm hash 山-seal trong `docs/HANZI_HISTORY_SOURCES.md`: đúng là `6a9bc5e4…dff86` (đã khớp byte thực và hash pilot trong `data.ts`; test đối chiếu).
+- Chương 03 giờ đủ 4 chữ × 5 điểm = 20 điểm; tổng review: 3 chương, 12 chữ, 60 điểm. Ảnh QC: `docs/artifacts/r1a3-chapter03-qc/` (Chromium mobile/desktop, sáng/tối, 山 水 火 木).

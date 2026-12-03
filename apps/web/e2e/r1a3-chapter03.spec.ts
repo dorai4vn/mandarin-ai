@@ -15,7 +15,7 @@ const FILES: Record<string, string> = Object.fromEntries(
 );
 const OUT = join(process.cwd(), '../../docs/artifacts/r1a3-chapter03-qc');
 
-test.describe('R1-A3 chapter 03 preview (山 水), private assets', () => {
+test.describe('R1-A3 chapter 03 preview (山 水 火 木), private assets', () => {
   test('without the harness the private files are not served (honest tile, not blank)', async ({
     page,
   }) => {
