@@ -45,3 +45,11 @@ Chạy lại sau khi hết giới hạn tốc độ: (a) 1 truy vấn API Common
 - **Giấy phép chưa xác nhận → tệp KHÔNG vào `public/`**; dữ liệu `chapter02.ts` trỏ tới `/hanzi-discovery-private/…` (không tồn tại khi chạy app → ô “Tệp riêng, không phục vụ công khai”). E2E phục vụ byte staging qua `page.route` để chụp ảnh: `docs/artifacts/r1a2-chapter02-qc/`.
 - **Lô 母/子 (2 tệp, mỗi tệp 1 yêu cầu, HTTP 200 cuối chuỗi redirect, không 429)**: `母-oracle.svg` SHA-256 `15aeb4fb…ed289`, `子-oracle.svg` `1b07c06b…97e38` (đủ trong `SHA256SUMS.txt`). XML an toàn (母 có 2 `<text>` rỗng vô hại). Render thật: có hình khớp mô tả (母 có hai chấm; 子 đầu lớn). Mới 1 tệp/chữ → **chưa đủ 5 stop**, chưa đưa vào `chapter02.ts`. Giấy phép/người đóng góp chưa xác nhận.
 - **Còn thiếu**: giấy phép/tác giả/tham chiếu từng tệp (API Commons theo lô); thêm ≥3 mẫu cho 母 子; 山 水 火 木 chưa tải; CUHK cho 8 chữ chưa mở (truyện vẫn NHÁP); `父-silk` bỏ theo chỉ đạo.
+
+## Cập nhật 2026-12-03 — lô 母/子 (6 tệp, mỗi tệp 1 yêu cầu `Special:FilePath`, tất cả HTTP 200, không 429/403)
+- Đã tải (byte gốc giữ nguyên trong `docs/artifacts/r1a2-staging/`, SHA-256 đầy đủ trong `SHA256SUMS.txt`): `母-bronze` (3ea41df3…), `母-seal` (a6a2136c…), `母-bigseal` (0cc98ea3…), `子-bronze` (8b3323fd…), `子-seal` (73b3a9aa…), `子-bigseal` (ce195cc0…).
+- **DOCTYPE**: 3 tệp 母-* có `<!DOCTYPE … "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">` (DTD ngoài). Byte gốc không sửa; harness phục vụ bản đã bỏ DOCTYPE (`sanitizeStagedSvg`), và từ chối DOCTYPE có internal subset / ENTITY / script / foreignObject / image / style / use / on*=. Unit test phủ cả hai đường.
+- 子-* (Inkscape) có khối `<metadata>` RDF với URL tham chiếu (không được tải khi hiển thị qua `<img>`); không có nội dung chủ động.
+- **Cờ nhìn bằng mắt**: `母-bronze.svg` hiển thị như một hình lượn cong KHÔNG giống 母 → nghi sai tệp/khác dạng; cần đối chiếu trang Commons (ChatGPT/chủ dự án). Các tệp còn lại trông hợp lý nhưng chưa đối chiếu nguồn.
+- Giấy phép/người đóng góp/tham chiếu gốc của cả 16 tệp: **chưa xác nhận** → chỉ ở kho riêng + harness test, không vào `public/`, không phát hành.
+- Chương 02 hiện: 人 4 + 父 4 + 母 4 + 子 4 mẫu ứng viên riêng (16) + 4 chữ hiện đại = 20 điểm dừng. Còn thiếu: giấy phép/đối chiếu từng tệp; xác nhận hoặc thay `母-bronze`; nguồn CUHK cho truyện 人/父/母/子 (truyện còn là nháp).

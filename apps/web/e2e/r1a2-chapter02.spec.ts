@@ -1,26 +1,20 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { PRIVATE_FILE, sanitizeStagedSvg } from '../src/hanzi/discovery/chapter02';
 
 /**
- * R1-A2 review harness: chapter 02 (人 父) glyph files are PRIVATE (licence unconfirmed) and are
+ * R1-A2 review harness: chapter 02 (人 父 母 子) glyph files are PRIVATE (licence unconfirmed) and are
  * NOT in public/. This test serves the staged bytes at the private URL via route fulfilment so the
  * reviewer can see them; the running app itself never serves them.
  */
 const STAGING = join(process.cwd(), '../../docs/artifacts/r1a2-staging');
-const FILES: Record<string, string> = {
-  'ren-oracle.svg': '人-oracle.svg',
-  'ren-bronze.svg': '人-bronze.svg',
-  'ren-seal.svg': '人-seal.svg',
-  'ren-bigseal.svg': '人-bigseal.svg',
-  'fu-oracle.svg': '父-oracle.svg',
-  'fu-bronze.svg': '父-bronze.svg',
-  'fu-seal.svg': '父-seal.svg',
-  'fu-bigseal.svg': '父-bigseal.svg',
-};
+const FILES: Record<string, string> = Object.fromEntries(
+  Object.entries(PRIVATE_FILE).map(([commons, local]) => [local, commons]),
+);
 const OUT = join(process.cwd(), '../../docs/artifacts/r1a2-chapter02-qc');
 
-test.describe('R1-A2 chapter 02 preview (人 父), private assets', () => {
+test.describe('R1-A2 chapter 02 preview (人 父 母 子), private assets', () => {
   test('without the harness the private files are not served (honest tile, not blank)', async ({
     page,
   }) => {
@@ -33,7 +27,7 @@ test.describe('R1-A2 chapter 02 preview (人 父), private assets', () => {
     await expect(tile).toContainText('không phục vụ công khai');
   });
 
-  test('all 10 stops interact; the 8 mapped glyphs render real pixels; screenshots', async ({
+  test('all 20 stops interact; the 16 mapped glyphs render real pixels; screenshots', async ({
     page,
   }, info) => {
     await page.route('**/hanzi-discovery-private/*.svg', async (route) => {
@@ -43,7 +37,7 @@ test.describe('R1-A2 chapter 02 preview (人 父), private assets', () => {
       return route.fulfill({
         status: 200,
         contentType: 'image/svg+xml',
-        body: readFileSync(join(STAGING, f)),
+        body: sanitizeStagedSvg(readFileSync(join(STAGING, f), 'utf8')),
       });
     });
     mkdirSync(OUT, { recursive: true });
@@ -53,6 +47,8 @@ test.describe('R1-A2 chapter 02 preview (人 父), private assets', () => {
       for (const [g, key] of [
         ['人', 'ren'],
         ['父', 'fu'],
+        ['母', 'mu'],
+        ['子', 'zi'],
       ] as const) {
         await page.getByTestId(`discovery-card-${g}`).click();
         await expect(page.getByTestId('discovery-timeline')).toHaveAttribute('data-count', '5');
