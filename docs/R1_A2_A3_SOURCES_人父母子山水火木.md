@@ -53,3 +53,10 @@ Chạy lại sau khi hết giới hạn tốc độ: (a) 1 truy vấn API Common
 - **Cờ nhìn bằng mắt**: `母-bronze.svg` hiển thị như một hình lượn cong KHÔNG giống 母 → nghi sai tệp/khác dạng; cần đối chiếu trang Commons (ChatGPT/chủ dự án). Các tệp còn lại trông hợp lý nhưng chưa đối chiếu nguồn.
 - Giấy phép/người đóng góp/tham chiếu gốc của cả 16 tệp: **chưa xác nhận** → chỉ ở kho riêng + harness test, không vào `public/`, không phát hành.
 - Chương 02 hiện: 人 4 + 父 4 + 母 4 + 子 4 mẫu ứng viên riêng (16) + 4 chữ hiện đại = 20 điểm dừng. Còn thiếu: giấy phép/đối chiếu từng tệp; xác nhận hoặc thay `母-bronze`; nguồn CUHK cho truyện 人/父/母/子 (truyện còn là nháp).
+
+## R1-A3 lô 1 (2026-12-03) — 山 水
+- Tải 8/8 tệp từ `Special:FilePath` (mỗi tệp 1 lần, HTTP 200, không 429/403): `山-{oracle,bronze,seal,bigseal}.svg`, `水-{oracle,bronze,seal,bigseal}.svg`. Lưu riêng tại `docs/artifacts/r1a3-staging/` (byte nguyên bản, SHA-256 trong `SHA256SUMS.txt`), KHÔNG vào `public/`.
+- Kiểm XML: không DOCTYPE, không script/foreignObject/image/style/use/entity; mỗi tệp 1 `<path>` thật. Tệp không chứa siêu dữ liệu giấy phép → giấy phép/người vẽ/tham chiếu từng tệp **chưa xác nhận** (riêng 山 oracle/bronze/seal trùng byte với pilot M3.5 trong `data.ts`, nhãn Commons public domain, chưa xác minh lại).
+- `山-bigseal` ghi trong pilot là bản chép Liushutong, không phải chứng cứ nguyên thủy.
+- Dữ liệu: `apps/web/src/hanzi/discovery/chapter03.ts`; lab `?chapter=03`; ảnh QC `docs/artifacts/r1a3-chapter03-qc/`.
+- Chưa làm: 火 木 (lô sau); CUHK cho 山 水 chưa mở (truyện vẫn NHÁP); 母-bronze chưa thay (chưa có nguồn thay thế chính xác trong lô này).
