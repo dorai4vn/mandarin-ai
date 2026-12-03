@@ -1,5 +1,5 @@
 /**
- * R1-A3 first batch — chapter 03 "Tự nhiên", currently 山 水 only (火 木 = next batch, NOT present).
+ * R1-A3 first batch — chapter 03 "Tự nhiên", 山 水 火 木 (16 private glyphs).
  * Everything is a CANDIDATE for owner review. The 8 SVGs are PRIVATE review artifacts
  * (docs/artifacts/r1a3-staging/, bytes unmodified, SHA-256 in SHA256SUMS.txt), fetched once each from
  * Commons Special:FilePath on 2026-12-03 (HTTP 200). Per-file licence/contributor/reference are NOT
@@ -23,6 +23,14 @@ export const STAGED3_SHA256: Record<string, string> = {
   '水-bronze.svg': '61f622c8c03b935fa469599ece92d6a03062d668979505061b101c4fb286d197',
   '水-seal.svg': '547e98404a1ff9be9fc20732b631bc0a3e77f6bc00b01d20815924e044a0e76e',
   '水-bigseal.svg': '1a094e3a989c32b041436dd37fd799b57d6a8597f1682349dfeae013fc2a2c5a',
+  '火-oracle.svg': '437b0aa285272da84b8fce602395d63d9a56afd31825ffedf9ce0f5b8049f97f',
+  '火-bronze.svg': 'b0e35ebd72dfa0efb1daab5996cd2f9f2c0d8908de589fdc77f3f972f9462c1e',
+  '火-seal.svg': 'eb8dd9ecb93a93cf9ff37e15058306c536732ebb32168f922633bdf5728c73f5',
+  '火-bigseal.svg': '5deaebbd76606f6156fe15f4f6b701e4f3a3aea494fc0bfee2f819014acfde91',
+  '木-oracle.svg': '0aca5417d0d08868ec1b73b577e1adce36480405dd317f5a194a0f934b7b1c7a',
+  '木-bronze.svg': '6149344c27a50879b183eb63510688fb145d30ae2027db8800e7f7e86d438091',
+  '木-seal.svg': '235d25ea06fcfb2a7ae47bdfae573197f90344a1b65a3e11209c3e27170835e0',
+  '木-bigseal.svg': 'f3f635b878abed7dd11349f943973da38104fb98460e32e37227829ee70df013',
 };
 
 export const PRIVATE3_FILE: Record<string, string> = {
@@ -34,6 +42,14 @@ export const PRIVATE3_FILE: Record<string, string> = {
   '水-bronze.svg': 'shui-bronze.svg',
   '水-seal.svg': 'shui-seal.svg',
   '水-bigseal.svg': 'shui-bigseal.svg',
+  '火-oracle.svg': 'huo-oracle.svg',
+  '火-bronze.svg': 'huo-bronze.svg',
+  '火-seal.svg': 'huo-seal.svg',
+  '火-bigseal.svg': 'huo-bigseal.svg',
+  '木-oracle.svg': 'mu3-oracle.svg',
+  '木-bronze.svg': 'mu3-bronze.svg',
+  '木-seal.svg': 'mu3-seal.svg',
+  '木-bigseal.svg': 'mu3-bigseal.svg',
 };
 
 const UNRESOLVED =
@@ -68,7 +84,7 @@ const modern = (g: string): DiscoveryStop => ({
 export const CHAPTER_03 = {
   id: 'tu-nhien',
   title: 'Tự nhiên',
-  lead: 'Núi, nước — lô đầu của chương (hai chữ còn lại ở lô sau). Mỗi chữ 4 mẫu ứng viên + chữ hiện đại.',
+  lead: 'Núi, nước, lửa, cây — mỗi chữ 4 mẫu ứng viên + chữ hiện đại.',
   chars: [
     {
       glyph: '山',
@@ -106,6 +122,40 @@ export const CHAPTER_03 = {
         staged('水-seal.svg', 'Mẫu triện', 'Nét cong liền (theo tên tệp “seal”).'),
         staged('水-bigseal.svg', 'Mẫu đại triện', 'Dạng triện khác (theo tên tệp “bigseal”).'),
         modern('水'),
+      ],
+    },
+    {
+      glyph: '火',
+      pinyin: 'huǒ',
+      meaning: 'lửa',
+      story:
+        'Theo cách giải thích thường gặp, dạng cổ của 火 gợi ngọn lửa bốc lên. Bốn mẫu dưới đây là các cách viết riêng, không nhất thiết sinh ra nhau.',
+      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+      caution:
+        'Tệp ứng viên riêng, chưa rõ giấy phép và hiện vật gốc; nhãn giai đoạn chỉ là tên tệp Commons, không phải niên đại đã xác nhận. Chưa kiểm tra thị giác.',
+      stops: [
+        staged('火-oracle.svg', 'Mẫu giáp cốt', 'Ngọn lửa bốc lên (theo tên tệp “oracle”).'),
+        staged('火-bronze.svg', 'Mẫu kim văn', 'Dạng kim văn khác (theo tên tệp “bronze”).'),
+        staged('火-seal.svg', 'Mẫu triện', 'Nét tròn đều (theo tên tệp “seal”).'),
+        staged('火-bigseal.svg', 'Mẫu đại triện', 'Dạng triện khác (theo tên tệp “bigseal”).'),
+        modern('火'),
+      ],
+    },
+    {
+      glyph: '木',
+      pinyin: 'mù',
+      meaning: 'cây, gỗ',
+      story:
+        'Theo cách giải thích thường gặp, dạng cổ của 木 gợi một thân cây có cành và rễ. Bốn mẫu dưới đây là các cách viết riêng, không phải một chuỗi tiến hoá.',
+      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+      caution:
+        'Tệp ứng viên riêng, chưa rõ giấy phép và hiện vật gốc; nhãn giai đoạn chỉ là tên tệp Commons, không phải niên đại đã xác nhận. Chưa kiểm tra thị giác.',
+      stops: [
+        staged('木-oracle.svg', 'Mẫu giáp cốt', 'Thân, cành và rễ (theo tên tệp “oracle”).'),
+        staged('木-bronze.svg', 'Mẫu kim văn', 'Nét đậm (theo tên tệp “bronze”).'),
+        staged('木-seal.svg', 'Mẫu triện', 'Nét cong liền (theo tên tệp “seal”).'),
+        staged('木-bigseal.svg', 'Mẫu đại triện', 'Dạng triện khác (theo tên tệp “bigseal”).'),
+        modern('木'),
       ],
     },
   ] as DiscoveryChar[],

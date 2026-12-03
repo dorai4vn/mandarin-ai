@@ -9,9 +9,9 @@ import { PILOT_SHAN_SHA256 } from './chapter03.pilot';
 const STAGING = join(process.cwd(), '../../docs/artifacts/r1a3-staging');
 const PUBLIC = join(process.cwd(), 'public');
 
-describe('chapter03 (山 水) private candidates', () => {
-  it('5 stops per character: 4 private candidates + modern text; 火 木 not yet present', () => {
-    expect(CHAPTER_03.chars.map((c) => c.glyph)).toEqual(['山', '水']);
+describe('chapter03 (山 水 火 木) private candidates', () => {
+  it('5 stops per character: 4 private candidates + modern text; 山 水 火 木', () => {
+    expect(CHAPTER_03.chars.map((c) => c.glyph)).toEqual(['山', '水', '火', '木']);
     for (const c of CHAPTER_03.chars) {
       expect(c.stops).toHaveLength(5);
       expect(c.stops.slice(0, 4).every((s) => s.private && s.asset?.startsWith(PRIVATE_BASE))).toBe(
@@ -31,7 +31,7 @@ describe('chapter03 (山 水) private candidates', () => {
       c.stops.filter((s) => s.asset).map((s) => s.asset!.slice(PRIVATE_BASE.length)),
     );
     expect(mapped.sort()).toEqual(Object.values(PRIVATE3_FILE).sort());
-    expect(new Set(mapped).size).toBe(8);
+    expect(new Set(mapped).size).toBe(16);
   });
 
   it('山 oracle/bronze/seal are byte-identical to the M3.5 pilot hashes', () => {
@@ -54,5 +54,17 @@ describe('chapter03 (山 水) private candidates', () => {
     const names = new Set(pub(PUBLIC));
     for (const f of Object.values(PRIVATE3_FILE)) expect(names.has(f), f).toBe(false);
     expect(existsSync(join(PUBLIC, PRIVATE_BASE))).toBe(false);
+  });
+});
+
+describe('sanitizeStagedSvg style allowlist', () => {
+  it('accepts a plain fill:black class but rejects other styles', () => {
+    expect(() =>
+      sanitizeStagedSvg('<svg><style><![CDATA[ .fil0 {fill:black} ]]></style><path d="M0 0"/></svg>'),
+    ).not.toThrow();
+    expect(() =>
+      sanitizeStagedSvg('<svg><style>.a{fill:url(http://x/y)}</style></svg>'),
+    ).toThrow();
+    expect(() => sanitizeStagedSvg('<svg><style>@import "x";</style></svg>')).toThrow();
   });
 });

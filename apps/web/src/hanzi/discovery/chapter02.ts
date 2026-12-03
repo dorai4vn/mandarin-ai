@@ -39,10 +39,14 @@ export const STAGED_SHA256: Record<string, string> = {
  */
 export function sanitizeStagedSvg(raw: string): string {
   if (/<!DOCTYPE[^>]*\[/i.test(raw)) throw new Error('unsafe staged SVG: DOCTYPE internal subset');
+  // Only a plain `.cls{fill:black}` style block (CorelDRAW export) is tolerated; any other <style> is rejected.
+  const SAFE_STYLE =
+    /<style[^>]*>\s*(?:<!\[CDATA\[)?\s*(?:\.[\w-]+\s*\{\s*fill\s*:\s*(?:black|#000000?)\s*;?\s*\}\s*)+(?:\]\]>)?\s*<\/style>/gi;
   const out = raw.replace(/<!DOCTYPE[^>]*>/i, '');
+  const probe = out.replace(SAFE_STYLE, '');
   if (
     /<!DOCTYPE|<!ENTITY|<script|foreignObject|<image|<style|<use|@import|javascript:|\son\w+=/i.test(
-      out,
+      probe,
     )
   )
     throw new Error('unsafe staged SVG');

@@ -28,7 +28,7 @@ test.describe('R1-A3 chapter 03 preview (山 水), private assets', () => {
     await expect(tile).toContainText('không phục vụ công khai');
   });
 
-  test('all 10 stops interact; the 8 mapped glyphs render real pixels; screenshots', async ({
+  test('all 20 stops interact; the 16 mapped glyphs render real pixels; screenshots', async ({
     page,
   }, info) => {
     await page.route('**/hanzi-discovery-private/*.svg', async (route) => {
@@ -48,6 +48,8 @@ test.describe('R1-A3 chapter 03 preview (山 水), private assets', () => {
       for (const [g, key] of [
         ['山', 'shan'],
         ['水', 'shui'],
+        ['火', 'huo'],
+        ['木', 'mu3'],
       ] as const) {
         await page.getByTestId(`discovery-card-${g}`).click();
         await expect(page.getByTestId('discovery-timeline')).toHaveAttribute('data-count', '5');
