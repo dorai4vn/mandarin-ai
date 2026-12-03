@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { servePrivateGlyphs } from './helpers/privateHarness';
 
 test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
   test('4 cards, 5 selectable stops, source collapsed, real variant glyphs', async ({ page }) => {
@@ -78,9 +79,10 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
     await expect(page.getByTestId('discovery-art')).toHaveCount(1); // 天
     await page.getByTestId('discovery-card-地').click();
     await expect(page.getByTestId('discovery-art')).toHaveCount(0);
+    await expect(page.getByTestId('discovery-art-none')).toBeVisible(); // 地: no relevant art, honest note
   });
 
-  test('all 20 stops interact; each mapped SVG loads with real, non-blank pixels', async ({
+  test('all 20 stops interact; each mapped private SVG loads with real, non-blank pixels', async ({
     page,
   }) => {
     // Exact expected mapping: "<glyph>:<stop>" -> local file. Stops not listed must render text, not an image.
@@ -100,6 +102,7 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       '月:3': 'yue-silk.svg',
       '月:4': 'yue-clerical-qing.svg',
     };
+    await servePrivateGlyphs(page);
     await page.goto('/lab/hanzi-discovery');
     const seen: Record<string, string> = {};
     for (const g of ['天', '地', '日', '月']) {

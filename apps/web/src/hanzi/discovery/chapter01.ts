@@ -2,10 +2,12 @@
  * R1-B VISUAL PREVIEW data — chapter 01 "Thiên địa" (天 地 日 月).
  * Source of truth for content: docs/R1_A1_CONTENT_PACKAGE_天地日月.md (+ docs/R1_A1_SOURCES_天地日月.md,
  * register numbers in `reg`). EVERYTHING here is a CANDIDATE awaiting owner visual/content approval:
- * 14 Commons SVGs are shipped locally (SHA-256 in public/hanzi-discovery/MANIFEST.txt; licences in LICENSES.md, none approved), none visually QC'd, and no glyph is drawn or generated
+ * 14 Commons SVGs are PRIVATE review artifacts (docs/artifacts/r1a1-staging/, NOT in public/; SHA-256 in MANIFEST.txt; licences in LICENSES.md, none approved), none visually QC'd, and no glyph is drawn or generated
  * by the app. Stops whose glyph is a Unicode character (dictionary variants, modern) are rendered
  * as text in the app font; all other stops show an honest "image not loaded" tile with the source link.
  */
+import { PRIVATE_BASE } from './privateAssets';
+
 export type StopTag = 'redraw' | 'dict' | 'uncertain' | 'candidate' | 'font-pending' | 'private';
 
 export interface DiscoveryStop {
@@ -265,27 +267,36 @@ export const CHAPTER_01 = {
   ] as DiscoveryChar[],
 };
 
-/** Local same-origin copies (public/hanzi-discovery/, bytes unmodified, SHA-256 in MANIFEST.txt), keyed by Commons file name. */
+/**
+ * R1-A4: chapter-01 SVGs are PRIVATE review artifacts (docs/artifacts/r1a1-staging/, bytes unmodified, SHA-256 in
+ * MANIFEST.txt). Per-file licences are unresolved (LICENSES.md), so they were REMOVED from public/ and are only
+ * fulfilled by the reviewer harness at PRIVATE_BASE. Keyed by Commons file name.
+ */
+const PB = PRIVATE_BASE;
 const LOCAL_ASSETS: Record<string, string> = {
-  '天-oracle.svg': '/hanzi-discovery/tian-oracle.svg',
-  '天-bronze-shang.svg': '/hanzi-discovery/tian-bronze-shang.svg',
-  '天-seal.svg': '/hanzi-discovery/tian-seal.svg',
-  '天-clerical-han.svg': '/hanzi-discovery/tian-clerical-han.svg',
-  '地-bronze.svg': '/hanzi-discovery/di-bronze.svg',
-  '地-seal.svg': '/hanzi-discovery/di-seal.svg',
-  '日-oracle.svg': '/hanzi-discovery/ri-oracle.svg',
-  '日-bronze.svg': '/hanzi-discovery/ri-bronze.svg',
-  '日-seal.svg': '/hanzi-discovery/ri-seal.svg',
-  'Character_Ri4_Cler.svg': '/hanzi-discovery/ri-clerical-qing.svg',
-  '月-oracle.svg': '/hanzi-discovery/yue-oracle.svg',
-  '月-oracle-2.svg': '/hanzi-discovery/yue-oracle-2.svg',
-  '月-silk.svg': '/hanzi-discovery/yue-silk.svg',
-  'Character_Yue4_Cler.svg': '/hanzi-discovery/yue-clerical-qing.svg',
+  '天-oracle.svg': PB + 'tian-oracle.svg',
+  '天-bronze-shang.svg': PB + 'tian-bronze-shang.svg',
+  '天-seal.svg': PB + 'tian-seal.svg',
+  '天-clerical-han.svg': PB + 'tian-clerical-han.svg',
+  '地-bronze.svg': PB + 'di-bronze.svg',
+  '地-seal.svg': PB + 'di-seal.svg',
+  '日-oracle.svg': PB + 'ri-oracle.svg',
+  '日-bronze.svg': PB + 'ri-bronze.svg',
+  '日-seal.svg': PB + 'ri-seal.svg',
+  'Character_Ri4_Cler.svg': PB + 'ri-clerical-qing.svg',
+  '月-oracle.svg': PB + 'yue-oracle.svg',
+  '月-oracle-2.svg': PB + 'yue-oracle-2.svg',
+  '月-silk.svg': PB + 'yue-silk.svg',
+  'Character_Yue4_Cler.svg': PB + 'yue-clerical-qing.svg',
 };
 for (const ch of CHAPTER_01.chars) {
   for (const st of ch.stops) {
     const f = st.url?.startsWith(C) ? decodeURIComponent(st.url.slice(C.length)) : undefined;
-    if (f && LOCAL_ASSETS[f]) st.asset = LOCAL_ASSETS[f];
+    if (f && LOCAL_ASSETS[f]) {
+      st.asset = LOCAL_ASSETS[f];
+      st.private = true;
+      if (!st.tags.includes('private')) st.tags.push('private');
+    }
   }
 }
 

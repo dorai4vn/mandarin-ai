@@ -10,7 +10,42 @@ import {
   type DiscoveryStop,
   type StopTag,
 } from './chapter01';
+import { ARTWORK, ART_BASE, type DiscoveryArt } from './artwork';
 import v from './variants.module.css';
+
+/** Unified review navigation across the three approved chapters (12 characters). */
+export const CHAPTER_NAV = [
+  { num: '01', title: 'Thiên địa', glyphs: '天 地 日 月' },
+  { num: '02', title: 'Nhân sinh', glyphs: '人 父 母 子' },
+  { num: '03', title: 'Tự nhiên', glyphs: '山 水 火 木' },
+] as const;
+
+function ChapterNav({ num }: { num: string }) {
+  return (
+    <nav
+      aria-label="Chương"
+      data-testid="discovery-chapter-nav"
+      className="mb-5 flex gap-2 overflow-x-auto pb-1"
+    >
+      {CHAPTER_NAV.map((c) => (
+        <a
+          key={c.num}
+          href={`/lab/hanzi-discovery?chapter=${c.num}`}
+          data-testid={`discovery-chapter-${c.num}`}
+          aria-current={c.num === num ? 'page' : undefined}
+          className={`flex min-h-[44px] shrink-0 flex-col justify-center rounded-2xl border-2 px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+            c.num === num ? 'border-primary bg-primary-subtle' : 'border-line bg-surface'
+          }`}
+        >
+          <span className="text-xs text-fg-subtle">Chương {c.num}</span>
+          <span className="text-sm font-semibold text-fg">
+            {c.title} · <HanziText>{c.glyphs}</HanziText>
+          </span>
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 /** Dictionary variants outside the app font; drawn with the bundled, unicode-range-scoped variant font. */
 const VARIANT_RE = /([\u57CA\u5754\u5172\u44B6])/u;
@@ -240,24 +275,36 @@ function Timeline({ c }: { c: DiscoveryChar }) {
   );
 }
 
-function ArtFigure({ art }: { art: NonNullable<DiscoveryChar['art']> }) {
+/** Illustration layer (separate from the historical-glyph layer). Missing art is a compact honest note, never a placeholder block. */
+function ArtFigure({ art }: { art: DiscoveryArt }) {
+  if (art.kind === 'none')
+    return (
+      <p
+        className="rounded-xl border border-dashed border-line-strong px-3 py-2 text-xs text-fg-muted"
+        data-testid="discovery-art-none"
+      >
+        <strong className="text-fg">Chưa có tranh minh hoạ.</strong> {art.note}
+      </p>
+    );
   return (
-    <figure
-      className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-3"
-      data-testid="discovery-art"
-    >
+    <figure data-testid="discovery-art" data-kind={art.kind} className="min-w-0">
       {/* eslint-disable-next-line @next/next/no-img-element -- existing local candidate art */}
       <img
-        src={art.src}
+        src={`${ART_BASE}${art.file}`}
         alt={art.alt}
-        width={96}
-        height={96}
-        className="h-24 w-24 rounded-xl object-cover"
+        width={512}
+        height={512}
+        className="aspect-square w-full max-w-[16rem] rounded-2xl border border-line object-cover"
         loading="lazy"
       />
-      <figcaption className="text-xs text-fg-muted">
-        <strong className="block text-fg">Lớp tranh minh hoạ</strong>
-        {art.note}
+      <figcaption className="mt-1 max-w-[16rem] text-xs text-fg-muted">
+        <strong className="text-fg">
+          Lớp tranh minh hoạ{art.kind === 'related' ? ' · liên quan nghĩa' : ''}
+        </strong>
+        <details className="mt-0.5">
+          <summary className="cursor-pointer py-1 text-fg-subtle">Ghi chú tranh</summary>
+          {art.note}
+        </details>
       </figcaption>
     </figure>
   );
@@ -271,20 +318,23 @@ function CharDetail({ c }: { c: DiscoveryChar }) {
       data-glyph={c.glyph}
       className="min-w-0"
     >
-      <div className="flex items-center gap-4">
-        <HanziText
-          className="text-[88px] leading-none text-fg md:text-[112px]"
-          data-testid="discovery-big-glyph"
-          aria-hidden="true"
-        >
-          {c.glyph}
-        </HanziText>
-        <div className="min-w-0">
-          <h2 id={`discovery-h-${c.glyph}`} className="text-2xl font-bold text-fg">
-            <HanziText>{c.glyph}</HanziText> · <Pinyin>{c.pinyin}</Pinyin>
-          </h2>
-          <p className="text-fg-muted">{c.meaning}</p>
+      <div className="grid gap-4 md:grid-cols-[1fr_16rem] md:items-start">
+        <div className="flex items-center gap-4 rounded-3xl bg-sunken p-4 md:p-6">
+          <HanziText
+            className="text-[96px] leading-none text-fg md:text-[140px]"
+            data-testid="discovery-big-glyph"
+            aria-hidden="true"
+          >
+            {c.glyph}
+          </HanziText>
+          <div className="min-w-0">
+            <h2 id={`discovery-h-${c.glyph}`} className="text-2xl font-bold text-fg md:text-3xl">
+              <HanziText>{c.glyph}</HanziText> · <Pinyin>{c.pinyin}</Pinyin>
+            </h2>
+            <p className="text-fg-muted">{c.meaning}</p>
+          </div>
         </div>
+        <ArtFigure art={ARTWORK[c.glyph] ?? { kind: 'none', note: 'Chưa đăng ký tranh.' }} />
       </div>
 
       <div className="mt-4 rounded-2xl bg-primary-subtle p-4" data-testid="discovery-story">
@@ -296,7 +346,6 @@ function CharDetail({ c }: { c: DiscoveryChar }) {
           Nguồn: <Zh>{c.storySource}</Zh> · bản nháp, chờ chủ dự án duyệt.
         </p>
       </div>
-      {c.art && <ArtFigure art={c.art} />}
 
       <h3 className="mt-6 text-lg font-semibold text-fg">5 điểm dừng lịch sử</h3>
       <p className="text-sm text-fg-muted">
@@ -330,6 +379,7 @@ export function DiscoveryPreview({
   const c = chars[sel]!;
   return (
     <div data-testid="discovery-preview" className="min-w-0 max-w-full">
+      <ChapterNav num={num} />
       <PageHeader
         eyebrow={`Khám phá lịch sử Hán tự · Chương ${num}`}
         title={chapter.title}

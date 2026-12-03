@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_01 } from './chapter01';
 
-const DIR = join(process.cwd(), 'public/hanzi-discovery');
+const DIR = join(process.cwd(), '../../docs/artifacts/r1a1-staging');
 const svgs = readdirSync(DIR).filter((f) => f.endsWith('.svg'));
 
 /** Exact expected stop → local asset mapping (glyph, 1-based stop index). */
@@ -30,7 +30,8 @@ describe('hanzi-discovery assets', () => {
     const actual: Record<string, string> = {};
     for (const ch of CHAPTER_01.chars) {
       ch.stops.forEach((st, i) => {
-        if (st.asset) actual[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery/', '');
+        if (st.asset)
+          actual[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery-private/', '');
       });
     }
     expect(actual).toEqual(EXPECTED);

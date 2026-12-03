@@ -1,0 +1,87 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { deriveReviewSvg } from './privateAssets';
+import { CHAPTER_01 } from './chapter01';
+import { CHAPTER_02 } from './chapter02';
+import { CHAPTER_03 } from './chapter03';
+
+const ROOT = join(process.cwd(), '../..');
+const PUBLIC = join(process.cwd(), 'public');
+const DIRS = ['r1a1-staging', 'r1a2-staging', 'r1a3-staging'].map((d) =>
+  join(ROOT, 'docs/artifacts', d),
+);
+
+describe('derived review SVG (strict allow-list)', () => {
+  it('every staged SVG derives to a safe copy with real path data; original bytes untouched', () => {
+    let n = 0;
+    for (const dir of DIRS)
+      for (const f of readdirSync(dir).filter((x) => x.endsWith('.svg'))) {
+        const raw = readFileSync(join(dir, f), 'utf8');
+        const before = createHash('sha256').update(raw).digest('hex');
+        const out = deriveReviewSvg(raw);
+        expect(createHash('sha256').update(raw).digest('hex')).toBe(before);
+        expect(
+          /<(script|style|image|use|foreignObject|metadata)\b|\son\w+=|href|url\(/i.test(out),
+          f,
+        ).toBe(false);
+        expect(/<(path|polygon|rect|circle|polyline|ellipse|line)\b/.test(out), f).toBe(true);
+        n++;
+      }
+    expect(n).toBeGreaterThanOrEqual(46);
+  });
+
+  it('normalises an exact-safe style rule and style attribute to presentation attributes', () => {
+    const out = deriveReviewSvg(
+      '<svg><style>.a{fill:black}</style><path class="a" d="M0 0"/><path style="fill:#000;stroke:none" d="M1 1"/></svg>',
+    );
+    expect(out).not.toContain('<style');
+    expect(out).toContain('fill="black"');
+    expect(out).toContain('stroke="none"');
+  });
+
+  it.each([
+    ['script element', '<svg><script>alert(1)</script></svg>'],
+    ['foreignObject', '<svg><foreignObject><p/></foreignObject></svg>'],
+    ['image element', '<svg><image href="http://x/y.png"/></svg>'],
+    ['use element', '<svg><use href="#a"/></svg>'],
+    ['event handler', '<svg onload="alert(1)"><path d="M0 0"/></svg>'],
+    ['href attribute', '<svg><a href="javascript:alert(1)"><path d="M0 0"/></a></svg>'],
+    ['style url()', '<svg><path style="fill:url(http://evil/x)" d="M0 0"/></svg>'],
+    ['style @import', '<svg><style>@import url(http://evil/a.css);</style></svg>'],
+    ['style non-class selector', '<svg><style>svg{fill:red}</style></svg>'],
+    ['style property', '<svg><style>.a{background:url(x)}</style></svg>'],
+    ['DTD internal subset', '<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg/>'],
+    ['ENTITY', '<!ENTITY a "b"><svg/>'],
+    ['custom entity ref', '<svg><title>&xxe;</title></svg>'],
+    ['external fill url', '<svg><path fill="url(http://evil/x#a)" d="M0 0"/></svg>'],
+    ['unknown attribute', '<svg><path d="M0 0" onclick="x"/></svg>'],
+    ['CSS expression', '<svg><path style="fill:expression(alert(1))" d="M0 0"/></svg>'],
+    ['not svg', '<html/>'],
+  ])('rejects %s', (_n, svg) => {
+    expect(() => deriveReviewSvg(svg)).toThrow();
+  });
+
+  it('drops a simple external-DTD DOCTYPE without following it', () => {
+    const out = deriveReviewSvg(
+      '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg><path d="M0 0"/></svg>',
+    );
+    expect(out).not.toMatch(/DOCTYPE|dtd/i);
+  });
+});
+
+describe('release exposure audit', () => {
+  it('no historic glyph SVG is under public/ (only private staging)', () => {
+    expect(existsSync(join(PUBLIC, 'hanzi-discovery'))).toBe(false);
+    expect(existsSync(join(PUBLIC, 'hanzi-discovery-private'))).toBe(false);
+  });
+  it('every stop with an image asset is private and points at the private base', () => {
+    for (const ch of [CHAPTER_01, CHAPTER_02, CHAPTER_03].flatMap((c) => c.chars))
+      for (const s of ch.stops)
+        if (s.asset) {
+          expect(s.private, `${ch.glyph} ${s.label}`).toBe(true);
+          expect(s.asset.startsWith('/hanzi-discovery-private/')).toBe(true);
+        }
+  });
+});
