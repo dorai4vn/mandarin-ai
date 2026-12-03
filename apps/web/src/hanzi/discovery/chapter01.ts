@@ -6,7 +6,7 @@
  * by the app. Stops whose glyph is a Unicode character (dictionary variants, modern) are rendered
  * as text in the app font; all other stops show an honest "image not loaded" tile with the source link.
  */
-export type StopTag = 'redraw' | 'dict' | 'uncertain' | 'candidate' | 'font-pending';
+export type StopTag = 'redraw' | 'dict' | 'uncertain' | 'candidate' | 'font-pending' | 'private';
 
 export interface DiscoveryStop {
   label: string;
@@ -19,6 +19,8 @@ export interface DiscoveryStop {
   text?: string;
   /** Same-origin path of a reviewed/shipped SVG (public/hanzi-discovery/). See public/hanzi-discovery/MANIFEST.txt. */
   asset?: string;
+  /** Asset is a PRIVATE review artifact (licence unconfirmed): never in public/, shown only when a reviewer harness serves it. */
+  private?: boolean;
   /** Code point, metadata only (never the visible glyph). Marks a dictionary variant drawn with the bundled variant font. */
   codepoint?: string;
   tags: StopTag[];
@@ -293,6 +295,7 @@ export const TAG_LABEL: Record<StopTag, string> = {
   dict: 'Biến thể có ghi trong từ điển',
   uncertain: 'Giai đoạn/nguồn chưa chắc',
   'font-pending': 'Cần kiểm phông',
+  private: 'Tệp riêng · chưa phục vụ công khai',
 };
 
 export const RELEASE_CHECKLIST = [

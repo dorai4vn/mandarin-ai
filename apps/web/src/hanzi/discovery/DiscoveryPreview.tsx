@@ -39,11 +39,12 @@ function Zh({ children }: { children: string }) {
   );
 }
 
-const MISSING = CHAPTER_01.chars.flatMap((ch) =>
-  ch.stops
-    .filter((s) => s.url?.includes('commons.wikimedia.org') && !s.asset)
-    .map((s) => ({ glyph: ch.glyph, label: s.label, url: s.url! })),
-);
+export interface DiscoveryChapter {
+  id: string;
+  title: string;
+  lead: string;
+  chars: DiscoveryChar[];
+}
 
 const TONES = ['bg-study-blue', 'bg-study-lavender', 'bg-study-mint', 'bg-study-blue'] as const;
 
@@ -84,6 +85,10 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
           alt=""
           className="h-full w-full object-contain p-3 dark:invert"
           onError={() => setFailedSrc(stop.asset)}
+          // A 404 can fire before hydration attaches onError (SSR <img>); catch an already-failed load.
+          ref={(el) => {
+            if (el && el.complete && el.naturalWidth === 0) setFailedSrc(stop.asset);
+          }}
         />
       )}
       {kind === 'font' && (
@@ -98,10 +103,12 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
       )}
       {kind === 'pending' && (
         <p className="px-3 text-center text-xs text-fg-subtle">
-          Chưa có tệp SVG
+          {stop.private ? 'Tệp riêng, không phục vụ công khai' : 'Chưa có tệp SVG'}
           {size === 'lg' && (
             <span className="mt-1 block">
-              Hình sẽ hiện sau khi tệp được cấp và duyệt (xem danh sách tệp cần ở đầu trang).
+              {stop.private
+                ? 'Giấy phép chưa xác nhận nên tệp chỉ có trong kho duyệt riêng; ảnh chụp đối chiếu nằm trong docs/artifacts.'
+                : 'Hình sẽ hiện sau khi tệp được cấp và duyệt (xem danh sách tệp cần ở đầu trang).'}
             </span>
           )}
         </p>
@@ -305,24 +312,38 @@ function CharDetail({ c }: { c: DiscoveryChar }) {
   );
 }
 
-export function DiscoveryPreview() {
+export function DiscoveryPreview({
+  chapter = CHAPTER_01,
+  num = '01',
+}: {
+  chapter?: DiscoveryChapter;
+  num?: string;
+}) {
   const [sel, setSel] = useState(0);
   const detail = useRef<HTMLDivElement>(null);
-  const chars = CHAPTER_01.chars;
+  const chars = chapter.chars;
+  const missing = chars.flatMap((ch) =>
+    ch.stops
+      .filter((s) => s.url?.includes('commons.wikimedia.org') && !s.asset)
+      .map((s) => ({ glyph: ch.glyph, label: s.label, url: s.url! })),
+  );
   const c = chars[sel]!;
   return (
     <div data-testid="discovery-preview" className="min-w-0 max-w-full">
       <PageHeader
-        eyebrow="Khám phá lịch sử Hán tự · Chương 01"
-        title={CHAPTER_01.title}
-        lead={CHAPTER_01.lead}
+        eyebrow={`Khám phá lịch sử Hán tự · Chương ${num}`}
+        title={chapter.title}
+        lead={chapter.lead}
       />
       <p className="mb-4 text-xs text-fg-subtle" data-testid="discovery-preview-banner">
         Bản xem trước để duyệt (R1-B) · mọi điểm dừng là ứng viên · chi tiết ở mục “Dành cho người
         duyệt” cuối trang.
       </p>
 
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Bốn chữ của chương">
+      <ul
+        className="grid grid-cols-2 gap-3 md:grid-cols-4"
+        aria-label={`${chars.length} chữ của chương`}
+      >
         {chars.map((ch, i) => (
           <li key={ch.glyph}>
             <button
@@ -339,7 +360,7 @@ export function DiscoveryPreview() {
                     : 'smooth',
                 });
               }}
-              className={`${TONES[i]} flex min-h-[44px] w-full flex-col items-center rounded-2xl border-2 px-3 py-4 text-center motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              className={`${TONES[i % TONES.length]} flex min-h-[44px] w-full flex-col items-center rounded-2xl border-2 px-3 py-4 text-center motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                 i === sel ? 'border-primary' : 'border-transparent'
               }`}
             >
@@ -366,9 +387,9 @@ export function DiscoveryPreview() {
         <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold text-fg focus-visible:outline-2 focus-visible:outline-focus">
           Dành cho người duyệt (không chặn bản xem trước)
         </summary>
-        <h4 className="mt-2 text-sm font-semibold text-fg">Tệp SVG còn thiếu ({MISSING.length})</h4>
+        <h4 className="mt-2 text-sm font-semibold text-fg">Tệp SVG còn thiếu ({missing.length})</h4>
         <ul className="mt-1 space-y-1 text-xs text-fg-muted" data-testid="discovery-missing">
-          {MISSING.map((m) => (
+          {missing.map((m) => (
             <li key={m.url}>
               {m.glyph} · {m.label} ·{' '}
               <a
