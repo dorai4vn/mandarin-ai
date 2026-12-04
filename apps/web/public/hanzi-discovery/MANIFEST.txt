@@ -15,18 +15,6 @@ c0233b954a0faf4b5efaee79dd9443815509180feb9a8de6a1a77cce871ac289  ren-oracle-jgw
 dc8eb31bff5c646d5ec005182353858e98e99988e8d9aeb86b14a406cda6782c  fu-oracle-jgw.svg  (original sha256 4c7eb1cd2c9a6d630d4cb3d2dbdc4daad3408d288d6f613c5f5f6e307a7883cd)
 05ec7987ba47f8d7c128c36ea4952ccded40b7186ae4679c3614d4c7fa74ac42  mu-oracle-jgw.svg  (original sha256 944b4402a2aed0827f4ba4a18c2989d4bc6de16cd2937c3bb1c86d0de3b0745e)
 e7e1108a12a5ed5288f8d0add58bbeabe72def6fc90f3a038dcdb0ad2dbd9c28  zi-oracle-jgw.svg  (original sha256 fd9b85f9847838b08c5c87ad507156d00e27fd9bc92c179d97065d2f309e072a)
-c0a76600d800e7c5a987f2e35a71c6dcec0881a52c7620a19c3b518db2be97e6  ren-bronze-zdic.svg  (original sha256 eef45703e73d79f494b14eee00b482e22ba39d26023abc72f306a90443489038)
-6d649831e3afc3ee3185863fff1da721b919543095b81ab63c87ebdf0961a969  fu-bronze-zdic.svg  (original sha256 41cd5fe47c3376d9b8d1ee2b12dc2b431777c97bc3c1d0f51affa707c791bd7b)
-97a7fcf2b7a652d0ca4a8cda164fa37c1fc9fe42bb5cf28265c24d0230be4ee6  mu-bronze-zdic.svg  (original sha256 0d4704a6f06de4bcce9bbef52912967cf7fde475b6a8d56dd11f614c76ff223f)
-666d7137232c214aacc5f25b2938e39e124a750c6ac1ed920b2815ac6fa55e77  zi-bronze-zdic.svg  (original sha256 e5d2d9ccdb99d02aa35629efd6e609e62fd8b341f7cfe0a8561b00998998a3af)
-d9eacc68edb78d9c6d0bc61e615e9959ad40ddcef27533d01a94c16c54f9b6ad  ren-seal-zdic.svg  (original sha256 362456612b83f2a320b6d8db2efa979b19b639e8e25dcdbd9cdf51374631321d)
-27dbec70551fbdb33702407aa920249cce91f501cfae250c5b3a13fcd30c8c68  fu-seal-zdic.svg  (original sha256 665badd8120526c3446dc43787a09b0c212cd9eddc750265318303dc1ff944d8)
-e3ce4a9918ef150746fc489bf8d9009ecd9615b446b349bb82e6fb80c5bfa5f9  mu-seal-zdic.svg  (original sha256 215edf94f920233e10cf5d71cc14aa688b1730809636e8da40e68708349d1450)
-8b732f91231a71e55dcb5dc60abcbe42cee34973fe198358344bdf70abddf79a  zi-seal-zdic.svg  (original sha256 ad14c24cb6af722fdf98c4883f8a0bb274be1cddc2c6b33d084e552aae3b08ce)
-2ececb1662f778a4bdef3b4c0c8fc89b0b148e26babe579b6ca3c899ae59fc78  ren-clerical-zdic.svg  (original sha256 1bdb8d0e3491c1c63d5a709ecdc1e333f1350843d5af189e970d326fa558113c)
-0d3e25d7ce769d3e80c77005ae1dc0c110d2cc6fff13a81e707a15438257ebab  fu-clerical-zdic.svg  (original sha256 2803c3533ae1f5f471c5a53f839294c3716b8a62067091943e15e4a60e7c1df6)
-d86f7bd5a9fd14a308436fbcf89e69d40eef01133284441b26d0f1ff2edd9de0  mu-clerical-zdic.svg  (original sha256 5acd854e635d0bc6d6ff988f14e7411f063e75d8e45389d38d79331e04933e0e)
-6e6a6ef59281ac37cb51b854893c895d51be5ef581d57aa60d7c6aad1e9c4ce2  zi-clerical-zdic.svg  (original sha256 89855842d671eb7d9cc7d994aff2e0472c2181b3d25b2b3279856f67f008428d)
 
 R1-A9 (2026-12-04): chapter 03 derived copies. Originals byte-identical in docs/artifacts/r1a9-upstream/ (sha256 = upstream index sha256 @ changweihua/hanzi-glyphs-svg 0760adbb5ec94dca127dcffbdafcc94321e026dd). *-jgw = CC BY 4.0 (attribution, see LICENSES.md); *-zdic = CC0 per zdic terms, third-party claim UNRESOLVED (release-blocking).
 bbde3ad16f45115414e2d486e65e6ae0b107312bc2851b35bc204c79b504b6e4  shan-oracle-jgw.svg  (original sha256 62149698dac22652cc1e4a0a5302e4e3f7fca8e370c35c830696cb20932bc837)
@@ -53,3 +41,17 @@ f872b41e1e8a6fd1033c5fca2133b25a7d62923f82f1e7a6c56c3827ada90037  mu3-seal-zdic.
 e19e7c61a3eba972bd79fa184148f8cd4a3bd5453ea31b6f01a2fd0064a61b8b  yue-lishu-2.svg  (original sha256 e19e7c61a3eba972bd79fa184148f8cd4a3bd5453ea31b6f01a2fd0064a61b8b)
 db090efadab53a6af4268e1b31d4d33c18d3a1eac6f38cba4b5d117309bafef8  yue-lishu-5.svg  (original sha256 db090efadab53a6af4268e1b31d4d33c18d3a1eac6f38cba4b5d117309bafef8)
 R1-A10 (2026-12-04): the 7 chapter-01 zdic files above were REMOVED from public/ (rights exception, no primary licence evidence; zdic.net unreachable from CI, upstream CC0 claim not accepted as proof). Replaced by Commons PD files; originals byte-identical in docs/artifacts/r1a10-commons/ (yue-oracle-2 original in r1a1-staging).
+
+R1-A11 (2026-12-04): chapter 02 replacements. The 12 chapter-02 zdic copies above were removed from public/. New derived copies come from Commons files staged byte-identical in docs/artifacts/r1a2-staging/ (local SHA-1 == Commons API SHA-1, checked 2026-12-04).
+78683d9cdf1b6a9cf3e7906970112533e3083d293f8e50f16b37bb58dfbaad42  ren-bronze-commons.svg  (original sha256 807d270e4a887691a5634919dada3c95f901486f0ab8f68e2cd76b1ec5e9dc15)
+f89b42a33b297770a9f10fc52c86201af926bbd38b6abc17c4679375a6c26444  ren-seal-commons.svg  (original sha256 afa8e2c2a5bd70a60b2f9bc4383f0c34768352194e95d66e367ad32349816b42)
+f8c0ccf0b7d6e65fde8dd2e2ce10371184bcdccde4d120a33e11441b324d02c0  ren-silk-commons.svg  (original sha256 8769ffe3613634e9a6c278d27710f7e9260294610cf2772e366c7a17622c3a90)
+7aaa5579c224552b39a3e469786f027cd6e6938d972fae5babd77fe2028edeff  fu-oracle-commons.svg  (original sha256 5b40d541f8005f5aeb7e3ddbcdda7b2f0a6508453f4641d94e443e68911e2b9a)
+d567de7b470785df304e85f8c32eef32b5214e0268e9c307b2f35dc1d0a804a4  fu-bronze-commons.svg  (original sha256 a0c5b33f2e2b5d0b7e15197c9b016c77875a5e66a1496610ab82c59102161821)
+ab002cc2238405695a714de0bc8e05fc74dfeae3c4f2c05db3a1e0e46ad5ddba  fu-seal-commons.svg  (original sha256 89f850d90ad3394cc1d04109386a2b167b185922eb605f0af0c6fb20b1853c12)
+cf825ab0a0b35c854c16e4c868d1d08f14790f71391c76f051728df40f251796  mu-oracle-commons.svg  (original sha256 15aeb4fbefec2d7c381a2d8310272d7dc7a315babb89ff10b0185d517a3ed289)
+c379b16ba61f85277d99d5210e9621ba778a0a482fd476cae3634beebb5da45d  mu-seal-commons.svg  (original sha256 a6a2136cbe51dd8fbc84925e6b3eec8b93a42e8ed0bc42e6f595797de3b26ce2)
+bde95252342596d49e220cf6b421bbe2ab6732b2d32237022fe589c93bc4471a  mu-bigseal-commons.svg  (original sha256 0cc98ea33c270cd2bd3bb9fcd4e9744c7396bbb587b04e82a40d20bbe53b8ade)
+fcab3187a7af463dec5358981bf17b59f27bb4e2fdc5c5bcc167a86868f9e800  zi-oracle-commons.svg  (original sha256 1b07c06b9024e3012efd6c56485e61888aebb6067d7f2c95b35feeddb5997e38)
+a2aeebf2d18a71523c23678d8927e2d40e478bad1d4203dc9b2f8676e45aec48  zi-bronze-commons.svg  (original sha256 8b3323fdfebe3149e1f9cc14f8b0986df5498fbcbc78196c33f031d575db81ed)
+95677600f77c22b69a7256b4cd25940f12c9141987d0a3bfd74cf37b687986f4  zi-seal-commons.svg  (original sha256 73b3a9aaa1386e191afbd9ac5e5c82e0dfb34743ae4e60b67d5c9d6d93029364)
