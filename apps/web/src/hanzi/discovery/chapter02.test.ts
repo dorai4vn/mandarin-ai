@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ACTIVATED_ASSETS_02, CHAPTER_02 } from './chapter02';
+import { ACTIVATED_ASSETS_02, CHAPTER_02, PRIVATE_FILE } from './chapter02';
 import { deriveReviewSvg } from './privateAssets';
 
 const PUB = join(process.cwd(), 'public/hanzi-discovery');
@@ -62,16 +62,26 @@ for (const [g, k] of [
   ['子', 'zi'],
 ] as const) {
   EXPECTED[`${g}:1`] = `/hanzi-discovery/${k}-oracle-jgw.svg`;
-  for (let n = 2; n <= 4; n++)
-    EXPECTED[`${g}:${n}`] = `/hanzi-discovery/${COMMONS[`${g}:${n}`]![0]}-commons.svg`;
+  for (let n = 2; n <= 4; n++) {
+    const [slug, rights] = COMMONS[`${g}:${n}`]!;
+    EXPECTED[`${g}:${n}`] =
+      rights === 'sears'
+        ? `/hanzi-discovery-private/${PRIVATE_FILE[ORIG[`${slug}-commons.svg`]!]!}`
+        : `/hanzi-discovery/${slug}-commons.svg`;
+  }
 }
 
 describe('chapter02 (人 父 母 子) runtime glyphs', () => {
-  it('has 5 stops per character: 4 local public glyphs + modern text; no private stops', () => {
+  it('has 5 stops per character; sears-permission stops are PRIVATE (quarantined), the rest public; modern is text', () => {
     expect(CHAPTER_02.chars.map((c) => c.glyph)).toEqual(['人', '父', '母', '子']);
     for (const c of CHAPTER_02.chars) {
       expect(c.stops).toHaveLength(5);
-      expect(c.stops.slice(0, 4).every((s) => s.asset && !s.private)).toBe(true);
+      for (const [i, s] of c.stops.slice(0, 4).entries()) {
+        expect(s.asset).toBeTruthy();
+        const sears = i > 0 && COMMONS[`${c.glyph}:${i + 1}`]![1] === 'sears';
+        expect(!!s.private, `${c.glyph}:${i + 1}`).toBe(sears);
+        expect(s.asset!.startsWith(sears ? '/hanzi-discovery-private/' : '/hanzi-discovery/')).toBe(true);
+      }
       expect(c.stops[4]!.text).toBe(c.glyph);
       expect(c.stops[4]!.asset).toBeUndefined();
     }
@@ -81,6 +91,9 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
   it('every stop maps to a distinct existing file and the labels/sources are distinct', () => {
     expect(new Set(Object.values(ACTIVATED_ASSETS_02)).size).toBe(16);
     expect(readdirSync(PUB).filter((f) => /^(ren|fu|mu|zi)-.*zdic/.test(f))).toHaveLength(0);
+    // quarantine: no sears-permission file may exist under public/
+    for (const [slug, r] of Object.values(COMMONS).filter(([, r]) => r === 'sears').map((x) => x))
+      expect(existsSync(join(PUB, `${slug}-commons.svg`)), `${slug} ${r}`).toBe(false);
     for (const c of CHAPTER_02.chars) {
       expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);
       for (const s of c.stops.slice(0, 4)) {
@@ -107,7 +120,7 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
 
   it('public copies: MANIFEST hash matches, derived from byte-identical originals (JGW upstream / staged Commons), real path data', () => {
     const manifest = readFileSync(join(PUB, 'MANIFEST.txt'), 'utf8');
-    for (const pub of Object.values(ACTIVATED_ASSETS_02)) {
+    for (const pub of Object.values(ACTIVATED_ASSETS_02).filter((p) => !p.includes('-private/'))) {
       const f = pub.replace('/hanzi-discovery/', '');
       const raw = f.endsWith('-jgw.svg')
         ? readFileSync(join(UP, f.replace(/-jgw\.svg$/, '.svg')))

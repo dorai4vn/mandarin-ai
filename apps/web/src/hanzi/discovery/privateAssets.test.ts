@@ -72,14 +72,14 @@ describe('derived review SVG (strict allow-list)', () => {
 });
 
 describe('release exposure audit', () => {
-  it('public/hanzi-discovery holds ONLY the activated chapter-01 (13) + chapter-02 (16) + chapter-03 (16) files; nothing else is public', () => {
+  it('public/hanzi-discovery holds ONLY the activated chapter-01 (13) + public (non-quarantined) chapter-02/03 files files; nothing else is public', () => {
     expect(existsSync(join(PUBLIC, 'hanzi-discovery-private'))).toBe(false);
     const pubFiles = readdirSync(join(PUBLIC, 'hanzi-discovery')).filter((f) => f.endsWith('.svg'));
     expect(pubFiles.sort()).toEqual(
       [
         ...Object.values(ACTIVATED_ASSETS),
-        ...Object.values(ACTIVATED_ASSETS_02),
-        ...Object.values(ACTIVATED_ASSETS_03),
+        ...Object.values(ACTIVATED_ASSETS_02).filter((p) => !p.includes('-private/')),
+        ...Object.values(ACTIVATED_ASSETS_03).filter((p) => !p.includes('-private/')),
       ]
         .map((p) => p.replace('/hanzi-discovery/', ''))
         .sort(),
@@ -100,5 +100,15 @@ describe('release exposure audit', () => {
       for (const s of ch.stops)
         if (s.asset)
           expect(Object.values(ACTIVATED_ASSETS_03), `${ch.glyph} ${s.label}`).toContain(s.asset);
+  });
+  it('R1-A12 quarantine: every chapter 02/03 stop flagged "chặn phát hành" is private, and no private stop is under public/', () => {
+    for (const ch of [...CHAPTER_02.chars, ...CHAPTER_03.chars])
+      for (const s of ch.stops) {
+        if (/chặn phát hành/.test(s.source)) expect(s.private, `${ch.glyph} ${s.label}`).toBe(true);
+        if (s.private) {
+          expect(s.asset!.startsWith('/hanzi-discovery-private/')).toBe(true);
+          expect(existsSync(join(PUBLIC, 'hanzi-discovery', s.asset!.split('/').pop()!))).toBe(false);
+        }
+      }
   });
 });

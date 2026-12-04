@@ -80,8 +80,8 @@ describe('hanzi-discovery assets', () => {
       [
         ...Object.values(PUBLIC),
         ...Object.values(A10),
-        ...Object.values(ACTIVATED_ASSETS_02).map((p) => p.replace('/hanzi-discovery/', '')),
-        ...Object.values(ACTIVATED_ASSETS_03).map((p) => p.replace('/hanzi-discovery/', '')),
+        ...Object.values(ACTIVATED_ASSETS_02).filter((p) => !p.includes('-private/')).map((p) => p.replace('/hanzi-discovery/', '')),
+        ...Object.values(ACTIVATED_ASSETS_03).filter((p) => !p.includes('-private/')).map((p) => p.replace('/hanzi-discovery/', '')),
       ].sort(),
     );
     for (const f of files.filter((x) => !/^(ren|fu|mu|zi|shan|shui|huo|mu3)-/.test(x))) {
