@@ -14,6 +14,8 @@ export type ArtKind = 'exact' | 'related' | 'none';
 export interface DiscoveryArt {
   kind: ArtKind;
   file?: string;
+  /** Absolute public path override (project-original art outside the mnemonic-candidates folder). */
+  src?: string;
   alt?: string;
   note: string;
 }
@@ -26,8 +28,10 @@ const OWN =
 export const ARTWORK: Record<string, DiscoveryArt> = {
   天: { kind: 'exact', file: 'tian-sky.webp', alt: 'Tranh minh hoạ bầu trời rạng đông', note: OWN },
   地: {
-    kind: 'none',
-    note: 'Chưa có tranh phù hợp trong kho (tệp di-earth.webp được lập kế hoạch nhưng chưa có). Không dùng tranh thay thế.',
+    kind: 'exact',
+    src: '/hanzi-discovery-art/di-earth.svg',
+    alt: 'Tranh minh hoạ đồng ruộng, đồi xa và mầm cây non',
+    note: 'Tranh vector gốc do dự án vẽ cho bản duyệt (ứng viên, chờ chủ dự án duyệt). Minh hoạ nghĩa "đất", không phải chữ cổ và không phải bằng chứng lịch sử.',
   },
   日: {
     kind: 'exact',

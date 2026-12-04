@@ -9,7 +9,7 @@ const CHAPTERS = [
   ['02', ['人', '父', '母', '子']],
   ['03', ['山', '水', '火', '木']],
 ] as const;
-const ART_NONE = new Set(['地']);
+const ART_NONE = new Set<string>();
 const ART_RELATED = new Set(['父', '母']);
 
 test.describe('R1-A4 unified review: 3 chapters × 12 characters, artwork layer', () => {

@@ -86,8 +86,8 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
     expect(over).toBeLessThanOrEqual(0);
     await expect(page.getByTestId('discovery-art')).toHaveCount(1); // 天
     await page.getByTestId('discovery-card-地').click();
-    await expect(page.getByTestId('discovery-art')).toHaveCount(0);
-    await expect(page.getByTestId('discovery-art-none')).toBeVisible(); // 地: no relevant art, honest note
+    await expect(page.getByTestId('discovery-art')).toHaveCount(1); // 地: project-original vector art
+    await expect(page.getByTestId('discovery-art-none')).toHaveCount(0);
   });
 
   test('all 20 stops interact; each mapped private SVG loads with real, non-blank pixels', async ({

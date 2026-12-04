@@ -290,7 +290,7 @@ function ArtFigure({ art }: { art: DiscoveryArt }) {
     <figure data-testid="discovery-art" data-kind={art.kind} className="min-w-0">
       {/* eslint-disable-next-line @next/next/no-img-element -- existing local candidate art */}
       <img
-        src={`${ART_BASE}${art.file}`}
+        src={art.src ?? `${ART_BASE}${art.file}`}
         alt={art.alt}
         width={512}
         height={512}
