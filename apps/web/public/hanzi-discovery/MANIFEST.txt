@@ -9,13 +9,6 @@ d015aca756a76ab91517c6a1f57bc793db7fa3d4e5c95b55973cefd40833aa31  tian-bronze-sh
 99e1b270e43b93c1248593892a6d8deb51c1e5a4c91d21ffa33f1ddd6ca8b7ff  ri-oracle.svg  (original sha256 d74a19e24f4d7e077e9816a2101485ee3b29508940a54b256a45910fb1ff4ddb)
 aa08b753af650986f3b41106b8e09096b7947500d4f40dd4a12dac592fcab912  yue-oracle.svg  (original sha256 2c13c84573b0b078bb13883c01aa74c877214bfb46f42698286047fdca4b599b)
 R1-A7 (2026-12-04): derived copies of upstream zdic glyphs, originals byte-identical in docs/artifacts/r1a7-upstream/ (sha256 = upstream index.csv sha256 @ changweihua/hanzi-glyphs-svg 0760adbb5ec94dca127dcffbdafcc94321e026dd). yue-oracle-2.svg removed from public (no longer a stop; original kept in staging).
-a6a0fc348de632465d8d8f9a441f02a17620c23c7ea95a2daff1d7393f99fd26  di-seal-zdic.svg  (original sha256 d567545ce9cc6dbcf42eead39a6a9e8196a5f62c12c55a62f35678cc2795c69d)
-e2ff5d1822727d31deebd287ae885d93efbd9bbc9ea75d1d9780a28f8f984b90  ri-bronze-zdic.svg  (original sha256 919891be99f3b922cfa63d4b63557004b4f07d19e2d51374d60988b19eaac313)
-88b9ea498f8453c39079c45a2c424c2718d7bc0ff0035ac7d118002d827843f1  ri-seal-zdic.svg  (original sha256 f0f925cd63e86edc9dc37a9e504db500e7af1053dd9e03fb388a150f0cb3c386)
-17060413db6e4a5f4fcc00f090b87cd4a042c869493e8c6b0d7d1bf7818fe4d1  ri-clerical-zdic.svg  (original sha256 0b72e81fbf63431110996f3f788783c66b3562c6c10275e95a11ed9cc45e6507)
-f84961b9a57a5384ecf038aa3a3ad6328c26fde848d6e056df5961ba39c07947  yue-bronze-zdic.svg  (original sha256 47c7a75958d3adbc13f90eb357ed47ad0e203fd028c05716ba968a9a84834390)
-16f9ca6a3040931242bd630bc256e0bc4e5ee6a4318f21f420e0da04e2812d2f  yue-seal-zdic.svg  (original sha256 730f1f9c3b7d8f753b6c5088a6ef8cde44799366b9d7dba8c4610a1eeb76fb5e)
-d31c7ab4c77245374b57c68d86b322da91f83a9a3577a5d6ee569acda024ad65  yue-clerical-zdic.svg  (original sha256 c8c7cacaceb94be89949373a69edc3241932b52cf2f3f3dbc838486f1c595c8c)
 
 R1-A8 (2026-12-04): chapter 02 derived copies. Originals byte-identical in docs/artifacts/r1a8-upstream/ (sha256 = upstream index/provenance sha256 @ changweihua/hanzi-glyphs-svg 0760adbb5ec94dca127dcffbdafcc94321e026dd). *-jgw = CC BY 4.0 (needs attribution, see LICENSES.md); *-zdic = CC0 per zdic terms, third-party claim UNRESOLVED (release-blocking).
 c0233b954a0faf4b5efaee79dd9443815509180feb9a8de6a1a77cce871ac289  ren-oracle-jgw.svg  (original sha256 8ea45d70347a2e8298eac5fabcf9d66f166daffe8534ee2d617ba8461d3c4fe5)
@@ -52,3 +45,11 @@ ace7c829336c53c815f0e3fdc4aa1ce0956b30b77dc599c2c7d61bad20d7b45b  huo-seal-zdic.
 54b0f34dde0672a201c4a7759662dbe2dba40fae6e3aa6c8777776079c92d0d1  mu3-bronze-zdic.svg  (original sha256 dd560e00e414db0347b107338f41ba6be4635ade58fcc0460c688f84b5627464)
 f872b41e1e8a6fd1033c5fca2133b25a7d62923f82f1e7a6c56c3827ada90037  mu3-seal-zdic.svg  (original sha256 ced37974def3ee3ac8c9ed185ff7d2dc00f260dadd7f30024329d99a181ff3af)
 0a731558f64ee797402cccb6fcbeb2d05a35ee3da030ce3ab1df95524de8d6d0  mu3-clerical-zdic.svg  (original sha256 cfc633050e7734344c2065b181005b3f604b96877681180a405306921a667050)
+5f5f7c8021c5432ffd95784eb0d3f0a548c2c4556e7a4dc61a2cce413bd25334  di-silk.svg  (original sha256 f0a6cfd69a1e00a97ec31b6f0695a6618285a5bdd1090532d6c11fca0e6802c5)
+97bf64fc96a629ac759641cc6f3d9e30b68b6f2b7b513c9d5b6606c1d907aa8d  ri-lishu-1.svg  (original sha256 97bf64fc96a629ac759641cc6f3d9e30b68b6f2b7b513c9d5b6606c1d907aa8d)
+200b4d67ace8cc1d13097ff1af4497a6bfa2abb70b31c94c490346833c1bcc16  ri-lishu-3.svg  (original sha256 200b4d67ace8cc1d13097ff1af4497a6bfa2abb70b31c94c490346833c1bcc16)
+58ea0659f2305f811b04ed3c5649db21ca5b072280aa582e271b15f1449009fb  ri-lishu-4.svg  (original sha256 58ea0659f2305f811b04ed3c5649db21ca5b072280aa582e271b15f1449009fb)
+7d36b8d413711654fca68a3cf3b537d0975af59e2a6a475a908828e7163d6e18  yue-oracle-2.svg  (original sha256 4807f49491cc6f6b57dac9330de5312778ac5ed78f5859aa01e8c1adcc5c5995)
+e19e7c61a3eba972bd79fa184148f8cd4a3bd5453ea31b6f01a2fd0064a61b8b  yue-lishu-2.svg  (original sha256 e19e7c61a3eba972bd79fa184148f8cd4a3bd5453ea31b6f01a2fd0064a61b8b)
+db090efadab53a6af4268e1b31d4d33c18d3a1eac6f38cba4b5d117309bafef8  yue-lishu-5.svg  (original sha256 db090efadab53a6af4268e1b31d4d33c18d3a1eac6f38cba4b5d117309bafef8)
+R1-A10 (2026-12-04): the 7 chapter-01 zdic files above were REMOVED from public/ (rights exception, no primary licence evidence; zdic.net unreachable from CI, upstream CC0 claim not accepted as proof). Replaced by Commons PD files; originals byte-identical in docs/artifacts/r1a10-commons/ (yue-oracle-2 original in r1a1-staging).

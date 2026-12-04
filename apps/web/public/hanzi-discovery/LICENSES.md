@@ -31,3 +31,11 @@ Pinned upstream: https://github.com/changweihua/hanzi-glyphs-svg @ 0760adbb5ec94
 - `*-oracle-jgw.svg` (4: 山 678, 水 772, 火 732, 木 428): JGW outline layer, **CC BY 4.0** — same attribution as chapter 02 (Li & Bian 2026, doi:10.5281/zenodo.22467946), shown in each stop's source note.
 - `*-zdic.svg` (12): zdic CC0 claim, third-party, NOT independently verified → **release-blocking rights exception** (same as A7/A8). Specimens: 山 山簋 集成3032 / 說文 / 睡.雜21 秦; 水 沈子它簋蓋 集成4330 / 說文 / 老子甲105 西漢; 火 說文 / 睡.法159 秦 / 武威醫簡87乙 東漢; 木 散氏盤 集成10176 / 說文 / 李孟初神祠碑 東漢.
 - 火 bronze flag resolved by removal: the pinned upstream has no standalone 火 bronze record (only 火 as a component), so no bronze stop is shown for 火 rather than guessing. The old Commons candidates (r1a3-staging) are superseded and stay private/unmapped.
+
+## R1-A10 chapter 01 rights remediation (2026-12-04)
+The 7 chapter-01 zdic-derived glyphs (R1-A7) were **removed from public/**. Reason: the only licence basis was a third-party restatement (upstream repo) of zdic.net terms; a direct fetch of https://www.zdic.net/terms/ timed out from CI (no primary evidence obtained). The JGW CC BY 4.0 layer covers only ONE oracle form per character (parametric skeleton/outline), so it cannot supply distinct bronze/seal/clerical stops.
+Replacements (Commons API `extmetadata`, 2026-12-04, licence short name "Public domain"; SHA-1 of local bytes == Commons SHA-1):
+- `di-silk.svg` ← 地-silk.svg, Wargaz 2018-04-16, Sinica 53.F0C7 帛乙2.6 (Chu silk). Redraw; PD by uploader release (same class as other Wargaz files). No date claimed.
+- `yue-oracle-2.svg` ← 月-oracle-2.svg (Wargaz 2018-08-30, Sinica 42.EEB0 乙6819 合4611 賓組); previously staged.
+- `ri-lishu-1/3/4.svg`, `yue-lishu-2/5.svg` ← Commons 「四庫全書漢隸字源隸書 {日|月} 葉3857b/3872b n.svg」, vectorised by PacmanD 2026-10-18 from the Wenyuange 四庫全書 copy of 婁機《漢隸字源》 (Song), credit URL sikuquanshu.daizhige.org (字圖 0225-3857_*/0225-3872_*). Each file cites the source stele (日: 孟郁脩堯廟碑, 何君閣道碑, 綏民校尉熊君碑; 月: 韓勑造孔廟禮器碑, 沛相楊統碑). They are the book's transcription, NOT a rubbing of the stele.
+Residual rights caveats (not cleared by this change): PD status of the vectorisation relies on the Commons "Public domain" tag; Wargaz files rest on uploader release over Sinica-derived shapes. 日 and 月 now have no bronze/seal stop with clear licence (still 5 stops; same-script-family variety).

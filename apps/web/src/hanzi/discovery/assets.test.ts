@@ -19,26 +19,26 @@ const PUBLIC: Record<string, string> = {
   '日:1': 'ri-oracle.svg',
   '月:1': 'yue-oracle.svg',
 };
-/** R1-A7 public stops derived from upstream bytes stored in docs/artifacts/r1a7-upstream (pinned changweihua/hanzi-glyphs-svg@0760adb). */
-const ZDIC: Record<string, string> = {
-  '地:2': 'di-seal-zdic.svg',
-  '日:2': 'ri-bronze-zdic.svg',
-  '日:3': 'ri-seal-zdic.svg',
-  '日:4': 'ri-clerical-zdic.svg',
-  '月:2': 'yue-bronze-zdic.svg',
-  '月:3': 'yue-seal-zdic.svg',
-  '月:4': 'yue-clerical-zdic.svg',
+/** R1-A10 public stops (Commons PD files; originals byte-identical in docs/artifacts/r1a10-commons). Replace the 7 R1-A7 zdic exceptions. */
+const A10: Record<string, string> = {
+  '地:2': 'di-silk.svg',
+  '日:2': 'ri-lishu-1.svg',
+  '日:3': 'ri-lishu-3.svg',
+  '日:4': 'ri-lishu-4.svg',
+  '月:2': 'yue-oracle-2.svg',
+  '月:3': 'yue-lishu-2.svg',
+  '月:4': 'yue-lishu-5.svg',
 };
-const DIR7 = join(process.cwd(), '../../docs/artifacts/r1a7-upstream');
-/** Upstream sha256 from glyphs/{seal,bronze,clerical}/index.csv at the pinned commit (read 2026-12-04). */
-const UPSTREAM_SHA256: Record<string, string> = {
-  'di-seal': 'd567545ce9cc6dbcf42eead39a6a9e8196a5f62c12c55a62f35678cc2795c69d',
-  'ri-bronze': '919891be99f3b922cfa63d4b63557004b4f07d19e2d51374d60988b19eaac313',
-  'ri-seal': 'f0f925cd63e86edc9dc37a9e504db500e7af1053dd9e03fb388a150f0cb3c386',
-  'ri-clerical': '0b72e81fbf63431110996f3f788783c66b3562c6c10275e95a11ed9cc45e6507',
-  'yue-bronze': '47c7a75958d3adbc13f90eb357ed47ad0e203fd028c05716ba968a9a84834390',
-  'yue-seal': '730f1f9c3b7d8f753b6c5088a6ef8cde44799366b9d7dba8c4610a1eeb76fb5e',
-  'yue-clerical': 'c8c7cacaceb94be89949373a69edc3241932b52cf2f3f3dbc838486f1c595c8c',
+const DIR10 = join(process.cwd(), '../../docs/artifacts/r1a10-commons');
+/** Commons-reported SHA-1 (API iiprop=sha1, 2026-12-04) — local original bytes must equal it. */
+const SHA1_10: Record<string, string> = {
+  'di-silk.svg': 'cd1a0361c3475044411287c870d614b89d2b0dcb',
+  'yue-oracle-2.svg': 'f8f1fa4bea31d7f3a2111798d709ade7cc6d008a',
+  'ri-lishu-1.svg': '652678f7084b4935c7ae2429ff6f426026404df5',
+  'ri-lishu-3.svg': '12b9c6b55cdc5d3ce0d9aac7212d81ef0f0758b9',
+  'ri-lishu-4.svg': '9060e9e0bbae5cb20cad7a0c0351c9b2c69e6473',
+  'yue-lishu-2.svg': '1abadf6d58222598cfb5dbb7e83a8427cbf4822d',
+  'yue-lishu-5.svg': 'c7147b6eb4e1ce4367f291596ce7ac368ab766ec',
 };
 /** Exact expected PRIVATE (licence unresolved) stop → staged asset mapping. */
 const PRIVATE: Record<string, string> = {}; // R1-A7: every chapter-01 stop is public or text; superseded candidates are staged only, not mapped
@@ -68,7 +68,7 @@ describe('hanzi-discovery assets', () => {
         else pub[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery/', '');
       });
     }
-    expect(pub).toEqual({ ...PUBLIC, ...ZDIC });
+    expect(pub).toEqual({ ...PUBLIC, ...A10 });
     expect(priv).toEqual(PRIVATE);
     expect([...svgs].sort()).toEqual([...EXPECTED_STAGING].sort());
   });
@@ -79,23 +79,21 @@ describe('hanzi-discovery assets', () => {
     expect(files.sort()).toEqual(
       [
         ...Object.values(PUBLIC),
-        ...Object.values(ZDIC),
+        ...Object.values(A10),
         ...Object.values(ACTIVATED_ASSETS_02).map((p) => p.replace('/hanzi-discovery/', '')),
         ...Object.values(ACTIVATED_ASSETS_03).map((p) => p.replace('/hanzi-discovery/', '')),
       ].sort(),
     );
     for (const f of files.filter((x) => !/^(ren|fu|mu|zi|shan|shui|huo|mu3)-/.test(x))) {
       // chapter 02/03 files are verified in chapter02.test.ts / chapter03.test.ts
-      const zdic = f.endsWith('-zdic.svg');
-      const srcDir = zdic ? DIR7 : DIR;
-      const srcName = zdic ? f.replace('-zdic', '') : f;
+      const a10 = Object.values(A10).includes(f);
+      const srcDir = a10 ? DIR10 : DIR;
+      const srcName = f;
       const bytes = readFileSync(join(PUB_DIR, f));
       const h = createHash('sha256').update(bytes).digest('hex');
       const orig = createHash('sha256')
         .update(readFileSync(join(srcDir, srcName)))
         .digest('hex');
-      if (zdic)
-        expect(orig, `${f} upstream sha256`).toBe(UPSTREAM_SHA256[srcName.replace('.svg', '')]);
       expect(manifest, f).toContain(`${h}  ${f}  (original sha256 ${orig})`);
       expect(deriveReviewSvg(readFileSync(join(srcDir, srcName), 'utf8')), f).toBe(
         bytes.toString('utf8'),
@@ -129,6 +127,11 @@ describe('hanzi-discovery assets', () => {
         .digest('hex');
     expect(sha1('yue-silk.svg')).toBe('fed19ed70bb68c5a43cf9e349f33441f34975e7b');
     expect(sha1('yue-clerical-qing.svg')).toBe('af1fdcf7588c52d72dc81741796ac4d10a670520');
+  });
+
+  it('R1-A10 originals: SHA-1 equals Commons-reported value', () => {
+    for (const [f, sha] of Object.entries(SHA1_10))
+      expect(createHash('sha1').update(readFileSync(join(DIR10, f))).digest('hex'), f).toBe(sha);
   });
 
   it('SVGs contain no active content or external references', () => {
