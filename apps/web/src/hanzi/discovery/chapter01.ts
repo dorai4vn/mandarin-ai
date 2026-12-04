@@ -65,7 +65,7 @@ export const CHAPTER_01 = {
         'Theo CUHK, 天 thời cổ vẽ một người đứng thẳng, nhìn chính diện, phần đầu được làm nổi bật. Từ “đầu người” nghĩa mở rộng thành “bên trên”, rồi “bầu trời”. Nét ở phần đầu về sau được giản hoá. Đây là một cách giải thích; học giả vẫn còn tranh luận, nên đừng xem là kết luận cuối cùng.',
       storySource: 'CUHK, mục 天',
       caution:
-        'Các dạng dưới đây là mẫu độc lập, không phải chuỗi sinh ra nhau. Dạng 兲 và 䒶 là biến thể có ghi trong từ điển (phương án phụ, chưa dùng).',
+        'Các dạng dưới đây là mẫu độc lập, không phải chuỗi sinh ra nhau. Dạng 兲 là biến thể có ghi trong từ điển (không phải hiện vật có niên đại); 䒶 là phương án phụ, chưa dùng.',
       art: {
         src: '/mnemonic-candidates/tian-sky.webp',
         alt: 'Tranh minh hoạ bầu trời',

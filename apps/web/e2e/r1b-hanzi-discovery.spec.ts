@@ -159,6 +159,8 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
         const tile = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph');
         if ((await tile.getAttribute('data-kind')) !== 'image') continue;
         const img = tile.locator('img');
+        // Private (unresolved-licence) stops are not served without the harness: skip them here.
+        if (((await img.getAttribute('src')) ?? '').includes('hanzi-discovery-private')) continue;
         await expect
           .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
           .toBeGreaterThan(0);
