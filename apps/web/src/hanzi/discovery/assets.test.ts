@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_01 } from './chapter01';
+import { ACTIVATED_ASSETS_02 } from './chapter02';
 import { deriveReviewSvg } from './privateAssets';
 
 const DIR = join(process.cwd(), '../../docs/artifacts/r1a1-staging');
@@ -45,7 +46,12 @@ const EXPECTED_STAGING = [
   ...Object.values(PUBLIC),
   'yue-oracle-2.svg', // CC0/PD, no longer a stop (spare)
   'tian-seal.svg', // staged only (replaced by 兲)
-  'di-seal.svg', 'ri-bronze.svg', 'ri-seal.svg', 'ri-clerical-qing.svg', 'yue-silk.svg', 'yue-clerical-qing.svg', // quarantined, unmapped
+  'di-seal.svg',
+  'ri-bronze.svg',
+  'ri-seal.svg',
+  'ri-clerical-qing.svg',
+  'yue-silk.svg',
+  'yue-clerical-qing.svg', // quarantined, unmapped
 ];
 const PUB_DIR = join(process.cwd(), 'public/hanzi-discovery');
 
@@ -56,7 +62,8 @@ describe('hanzi-discovery assets', () => {
     for (const ch of CHAPTER_01.chars) {
       ch.stops.forEach((st, i) => {
         if (!st.asset) return;
-        if (st.private) priv[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery-private/', '');
+        if (st.private)
+          priv[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery-private/', '');
         else pub[`${ch.glyph}:${i + 1}`] = st.asset.replace('/hanzi-discovery/', '');
       });
     }
@@ -68,8 +75,15 @@ describe('hanzi-discovery assets', () => {
   it('public derived copies: hash matches MANIFEST, safe, and original SHA-256 matches staged bytes', () => {
     const manifest = readFileSync(join(PUB_DIR, 'MANIFEST.txt'), 'utf8');
     const files = readdirSync(PUB_DIR).filter((f) => f.endsWith('.svg'));
-    expect(files.sort()).toEqual([...Object.values(PUBLIC), ...Object.values(ZDIC)].sort());
-    for (const f of files) {
+    expect(files.sort()).toEqual(
+      [
+        ...Object.values(PUBLIC),
+        ...Object.values(ZDIC),
+        ...Object.values(ACTIVATED_ASSETS_02).map((p) => p.replace('/hanzi-discovery/', '')),
+      ].sort(),
+    );
+    for (const f of files.filter((x) => !/^(ren|fu|mu|zi)-/.test(x))) {
+      // chapter 02 files are verified in chapter02.test.ts
       const zdic = f.endsWith('-zdic.svg');
       const srcDir = zdic ? DIR7 : DIR;
       const srcName = zdic ? f.replace('-zdic', '') : f;
@@ -78,11 +92,21 @@ describe('hanzi-discovery assets', () => {
       const orig = createHash('sha256')
         .update(readFileSync(join(srcDir, srcName)))
         .digest('hex');
-      if (zdic) expect(orig, `${f} upstream sha256`).toBe(UPSTREAM_SHA256[srcName.replace('.svg', '')]);
+      if (zdic)
+        expect(orig, `${f} upstream sha256`).toBe(UPSTREAM_SHA256[srcName.replace('.svg', '')]);
       expect(manifest, f).toContain(`${h}  ${f}  (original sha256 ${orig})`);
-      expect(deriveReviewSvg(readFileSync(join(srcDir, srcName), 'utf8')), f).toBe(bytes.toString('utf8'));
-      expect(/<(script|style|image|use|foreignObject)|on\w+=|href|<!DOCTYPE|<!ENTITY/i.test(bytes.toString('utf8')), f).toBe(false);
-      expect(/<path\b[^>]*\sd="[^"]{20,}"/.test(bytes.toString('utf8')), `${f}: glyph path`).toBe(true);
+      expect(deriveReviewSvg(readFileSync(join(srcDir, srcName), 'utf8')), f).toBe(
+        bytes.toString('utf8'),
+      );
+      expect(
+        /<(script|style|image|use|foreignObject)|on\w+=|href|<!DOCTYPE|<!ENTITY/i.test(
+          bytes.toString('utf8'),
+        ),
+        f,
+      ).toBe(false);
+      expect(/<path\b[^>]*\sd="[^"]{20,}"/.test(bytes.toString('utf8')), `${f}: glyph path`).toBe(
+        true,
+      );
     }
   });
 

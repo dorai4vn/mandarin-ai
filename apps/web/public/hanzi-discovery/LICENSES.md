@@ -20,3 +20,8 @@ Glyph shapes are unmodified; derived copies only drop metadata and normalise sty
 - 月-silk: no exact artifact; period/provenance unestablished.
 
 Known caveat: the "public domain" statement is the uploader's release on a modern redraw; it does not prove the owner of the underlying Sinica/Sears data agrees. Owner decision remains the final gate.
+
+## R1-A8 chapter 02 (人 父 母 子) — 16 public derived glyphs (2026-12-04)
+Pinned upstream: https://github.com/changweihua/hanzi-glyphs-svg @ 0760adbb5ec94dca127dcffbdafcc94321e026dd. Per-record provenance (glyph id, source id, artifact/period, license) in `docs/artifacts/r1a8-upstream/SOURCES.tsv`; original bytes there; SHA-256 of originals checked against upstream index/provenance, SHA-256 of shipped derived bytes in MANIFEST.txt.
+- `*-oracle-jgw.svg` (4): JGW "outline" layer, **CC BY 4.0** — attribution REQUIRED and shown in each stop's source note: Li, Qing-sheng & Bian, Yu-lin (2026), *Oracle Bone Glyphs: Parametric Vector Dataset (v0.3)*, doi:10.5281/zenodo.22467946, https://creativecommons.org/licenses/by/4.0/. Changes: outline derived from skeleton by the upstream repo; our copy only strips metadata via the strict sanitizer. Normalised dataset form, not a rubbing.
+- `*-bronze-zdic.svg`, `*-seal-zdic.svg`, `*-clerical-zdic.svg` (12): zdic.net glyphs; upstream states CC0 1.0 via zdic ToS art. 4 and removed watermark elements. This is a THIRD-PARTY claim not independently verified → **release-blocking rights exception** (same status as the A7 chapter-01 zdic files). Owner decision required before any release.

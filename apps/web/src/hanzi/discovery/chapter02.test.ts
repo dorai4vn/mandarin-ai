@@ -1,76 +1,92 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  CHAPTER_02,
-  PRIVATE_BASE,
-  PRIVATE_FILE,
-  STAGED_SHA256,
-  sanitizeStagedSvg,
-} from './chapter02';
+import { ACTIVATED_ASSETS_02, CHAPTER_02 } from './chapter02';
+import { deriveReviewSvg } from './privateAssets';
 
-const STAGING = join(process.cwd(), '../../docs/artifacts/r1a2-staging');
-const PUBLIC = join(process.cwd(), 'public');
+const PUB = join(process.cwd(), 'public/hanzi-discovery');
+const UP = join(process.cwd(), '../../docs/artifacts/r1a8-upstream');
 
-describe('chapter02 (人 父) private candidates', () => {
-  it('has 5 stops per character: 4 private historical candidates + modern text', () => {
+/** Exact expected stop → public derived asset mapping (glyph:1-based stop). */
+const EXPECTED: Record<string, string> = {};
+for (const [g, k] of [
+  ['人', 'ren'],
+  ['父', 'fu'],
+  ['母', 'mu'],
+  ['子', 'zi'],
+] as const) {
+  EXPECTED[`${g}:1`] = `/hanzi-discovery/${k}-oracle-jgw.svg`;
+  EXPECTED[`${g}:2`] = `/hanzi-discovery/${k}-bronze-zdic.svg`;
+  EXPECTED[`${g}:3`] = `/hanzi-discovery/${k}-seal-zdic.svg`;
+  EXPECTED[`${g}:4`] = `/hanzi-discovery/${k}-clerical-zdic.svg`;
+}
+
+describe('chapter02 (人 父 母 子) runtime glyphs', () => {
+  it('has 5 stops per character: 4 local public glyphs + modern text; no private stops', () => {
     expect(CHAPTER_02.chars.map((c) => c.glyph)).toEqual(['人', '父', '母', '子']);
     for (const c of CHAPTER_02.chars) {
       expect(c.stops).toHaveLength(5);
-      expect(c.stops.slice(0, 4).every((s) => s.private && s.asset?.startsWith(PRIVATE_BASE))).toBe(
-        true,
-      );
+      expect(c.stops.slice(0, 4).every((s) => s.asset && !s.private)).toBe(true);
       expect(c.stops[4]!.text).toBe(c.glyph);
       expect(c.stops[4]!.asset).toBeUndefined();
     }
+    expect(ACTIVATED_ASSETS_02).toEqual(EXPECTED);
   });
 
-  it('staged bytes match the recorded SHA-256', () => {
-    for (const [file, sha] of Object.entries(STAGED_SHA256)) {
-      const got = createHash('sha256')
-        .update(readFileSync(join(STAGING, file)))
-        .digest('hex');
-      expect(got, file).toBe(sha);
+  it('every stop maps to a distinct existing file and the labels/sources are distinct', () => {
+    expect(new Set(Object.values(ACTIVATED_ASSETS_02)).size).toBe(16);
+    for (const c of CHAPTER_02.chars) {
+      expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);
+      for (const s of c.stops.slice(0, 4)) {
+        expect(s.source.length, c.glyph).toBeGreaterThan(40);
+        expect(s.caption.length).toBeGreaterThan(10);
+      }
     }
   });
 
-  it('every stop maps to exactly one staged file and no file is reused', () => {
-    const mapped = CHAPTER_02.chars.flatMap((c) =>
-      c.stops.filter((s) => s.asset).map((s) => s.asset!.slice(PRIVATE_BASE.length)),
-    );
-    expect(mapped).toHaveLength(16);
-    expect(new Set(mapped).size).toBe(16);
-    expect(mapped.sort()).toEqual(Object.values(PRIVATE_FILE).sort());
-    const per = (g: string) =>
-      CHAPTER_02.chars.find((c) => c.glyph === g)!.stops.filter((s) => s.asset).length;
-    expect(['人', '父', '母', '子'].map(per)).toEqual([4, 4, 4, 4]);
-  });
-
-  it('staged SVGs are safe after sanitising (DOCTYPE stripped, nothing active/external); real path data', () => {
-    let doctype = 0;
-    for (const file of Object.keys(STAGED_SHA256)) {
-      const raw = readFileSync(join(STAGING, file), 'utf8');
-      if (/<!DOCTYPE/i.test(raw)) doctype++;
-      const t = sanitizeStagedSvg(raw);
-      expect(t, file).not.toMatch(/<!DOCTYPE|<!ENTITY/i);
-      expect(t, file).toMatch(/<path[^>]* d="[^"]{20,}/);
+  it('JGW stops carry CC BY 4.0 attribution; zdic stops flag the unresolved third-party rights', () => {
+    for (const c of CHAPTER_02.chars) {
+      expect(c.stops[0]!.source).toMatch(/CC BY 4\.0/);
+      expect(c.stops[0]!.source).toMatch(/Li, Qing-sheng & Bian, Yu-lin/);
+      for (const s of c.stops.slice(1, 4)) expect(s.source).toMatch(/chặn phát hành/);
     }
-    expect(doctype).toBeGreaterThan(0); // the sanitiser is actually exercised (母-* files)
-    expect(() => sanitizeStagedSvg('<svg><script>1</script></svg>')).toThrow();
-    expect(() => sanitizeStagedSvg('<!DOCTYPE svg [<!ENTITY x "y">]><svg/>')).toThrow();
   });
 
-  it('unresolved-licence assets are NOT in public/ (never served)', () => {
-    const pub = (d: string): string[] =>
-      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-        e.isDirectory() ? pub(join(d, e.name)) : [e.name],
+  it('public copies: MANIFEST hash matches, derived from byte-identical upstream originals, real path data', () => {
+    const manifest = readFileSync(join(PUB, 'MANIFEST.txt'), 'utf8');
+    for (const pub of Object.values(ACTIVATED_ASSETS_02)) {
+      const f = pub.replace('/hanzi-discovery/', '');
+      const orig = f.replace(/-(jgw|zdic)\.svg$/, '.svg');
+      const raw = readFileSync(join(UP, orig));
+      const bytes = readFileSync(join(PUB, f));
+      const h = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+      expect(manifest, f).toContain(`${h(bytes)}  ${f}  (original sha256 ${h(raw)})`);
+      expect(deriveReviewSvg(raw.toString('utf8')), f).toBe(bytes.toString('utf8'));
+      expect(
+        /<(script|style|image|use|foreignObject)|on\w+=|href|<!DOCTYPE|<!ENTITY/i.test(
+          bytes.toString('utf8'),
+        ),
+        f,
+      ).toBe(false);
+      expect(/<path\b[^>]*\sd="[^"]{20,}"/.test(bytes.toString('utf8')), `${f}: glyph path`).toBe(
+        true,
       );
-    const names = new Set(pub(PUBLIC));
-    for (const f of Object.values(PRIVATE_FILE)) expect(names.has(f), f).toBe(false);
-    expect(existsSync(join(PUBLIC, PRIVATE_BASE))).toBe(false);
-    // And no stop references a staged file outside the private base.
-    for (const c of CHAPTER_02.chars)
-      for (const s of c.stops) if (s.asset) expect(s.asset.startsWith(PRIVATE_BASE)).toBe(true);
+    }
+  });
+
+  it('upstream original hashes equal the recorded per-record SOURCES.tsv and upstream index values', () => {
+    const rows = readFileSync(join(UP, 'SOURCES.tsv'), 'utf8').trim().split('\n');
+    expect(rows).toHaveLength(16);
+    for (const r of rows) {
+      const [name, , , sha] = r.split('\t');
+      expect(
+        createHash('sha256')
+          .update(readFileSync(join(UP, `${name}.svg`)))
+          .digest('hex'),
+        name,
+      ).toBe(sha);
+    }
+    expect(readdirSync(UP).filter((f) => f.endsWith('.svg'))).toHaveLength(16);
   });
 });
