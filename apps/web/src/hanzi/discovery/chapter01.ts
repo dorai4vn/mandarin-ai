@@ -74,9 +74,9 @@ export const CHAPTER_01 = {
       stops: [
         {
           label: 'Giáp cốt',
-          caption: 'Dạng khắc trên xương giáp cốt, thời Thương (theo mô tả tệp).',
+          caption: 'Dạng giáp cốt (Sinica 乙6390). Niên đại Thương hay Chu chưa chắc: tệp tự mâu thuẫn, nên không ghi thời kỳ.',
           source:
-            'Sinica 41.E045 乙6390 合22103 午組 · CC0/PD. Chú thích tệp ghi Chu, mô tả ghi Thương — mâu thuẫn, chưa làm rõ.',
+            'Sinica 41.E045 乙6390 合22103 午組 · PD (người tải). Chú thích tệp ghi Chu, mô tả ghi Thương — mâu thuẫn; ngay cả nhãn “午組” cũng chưa kiểm độc lập. Không dùng niên đại trong nhãn.',
           reg: '#1',
           url: `${C}天-oracle.svg`,
           tags: ['candidate', 'uncertain'],
@@ -93,7 +93,7 @@ export const CHAPTER_01 = {
           label: '兲 — dạng trong từ điển',
           caption: 'Biến thể được 四聲篇海 ghi nhận; không phải hiện vật có niên đại.',
           source:
-            'Từ điển biến thể MOE (ID -9213, do chủ dự án cung cấp). Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE. Thay cho dạng triện 天-seal (giấy phép Sears chưa rõ, giữ riêng tư).',
+            'Từ điển biến thể MOE (ID -9213 / 9213, mục 天 A00849). R1-A6: đã mở trang, nhưng danh sách biến thể nạp động nên CHƯA xác nhận được 兲 hay 䒶 từ HTML; 四聲篇海 là lời của chủ dự án. Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE. Thay cho dạng triện 天-seal (giấy phép Sears chưa rõ, giữ riêng tư).',
           reg: '#20',
           url: `${MOE}-9213&la=1`,
           text: '兲',
@@ -142,7 +142,7 @@ export const CHAPTER_01 = {
           label: '埊 — thời Võ Tắc Thiên',
           caption: 'Biến thể ghi nhận gắn với thời Võ Tắc Thiên: núi, nước, đất.',
           source:
-            'Từ điển biến thể MOE (ID 7597 / 7596; chưa gán ID↔chữ). Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE.',
+            'MOE A00742-002 (ID 7597, tiêu đề trang: 埊 (地)): 集韻 và 類篇 ghi “唐武后作”; 玉篇 và 四聲篇海 gọi là “古地字” — hai ghi nhận không khớp, không suy ra niên đại tạo chữ. Mở lại R1-A6. Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE.',
           reg: '#18',
           url: `${MOE}7597&la=0`,
           text: '埊',
@@ -153,7 +153,7 @@ export const CHAPTER_01 = {
           label: '坔 — dạng trong từ điển',
           caption: 'Biến thể được bàn trong 廣韻, 集韻, 正字通.',
           source:
-            'Từ điển biến thể MOE, cùng mục. Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL).',
+            'MOE A00742-001 (ID 7596, tiêu đề trang: 坔 (地)): 正字通 “同地 … 按即埊之省”; 廣韻 và 集韻 cũng bàn tới. Mở lại R1-A6. Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL).',
           reg: '#19',
           url: `${MOE}7596`,
           text: '坔',
@@ -171,7 +171,7 @@ export const CHAPTER_01 = {
         '日 vẽ lại mặt trời. Khi khắc lên xương hay đồng, hình tròn có thể trở nên tròn hoặc hơi góc cạnh vì dễ khắc. Nét ở giữa giúp phân biệt với một ô khung rỗng. Từ “mặt trời”, nghĩa mở rộng thành “ngày”.',
       storySource: 'CUHK, mục 日',
       caution:
-        'Dự phòng (chưa chọn): 日-bigseal, kiểu Liushutong, vẽ lại, niên đại không rõ (#12).',
+        'Dự phòng (chưa chọn): 日-bigseal (Liushutong, niên đại không rõ, #12). 日-silk đã xem lại (R1-A6): không có tham chiếu hiện vật, không dùng. Dạng biến thể từ điển cho 日 chưa kiểm được nên chưa bổ sung.',
       art: {
         src: '/mnemonic-candidates/ri-sun.webp',
         alt: 'Tranh minh hoạ mặt trời',
@@ -331,9 +331,10 @@ export const TAG_LABEL: Record<StopTag, string> = {
 
 export const RELEASE_CHECKLIST = [
   'Chủ dự án duyệt hình thực tế (chưa ai xem SVG) trước khi tích hợp.',
+  'Quyền: 7 SVG công khai chỉ dựa trên tuyên bố PD/CC0 của người tải bản vẽ lại; chưa xác nhận quyền của dữ liệu gốc (Sinica/Sears) — chưa coi là đã thông qua.',
   'Tải byte asset được chọn trong bước được phép; SHA-256 chỉ cho asset ship.',
   'Giấy phép từng tệp (Sears và Sinica CC0 tách riêng); xác nhận tác giả gốc khi kiểm được.',
   'Làm rõ: 天 #1 Thương/Chu; 地 #4 Sinica 34.E059; 日 #7 tệp–tham chiếu; 月 #17 hiện vật; 月 #9/#16 tham chiếu.',
-  'Gán ID MOE 7597/7596 ↔ 埊/坔; phông bản con Noto Sans CJK TC (OFL) đã kiểm cmap 埊 坔 兲 䒶.',
+  'MOE 7597=埊, 7596=坔 đã xác nhận qua tiêu đề trang (R1-A6); 兲/䒶 trên ID -9213 chưa xác nhận được; phông bản con Noto Sans CJK TC (OFL) đã kiểm cmap 埊 坔 兲 䒶.',
   'Chủ dự án duyệt nội dung tiếng Việt; đọc tài liệu học thuật gốc.',
 ];
