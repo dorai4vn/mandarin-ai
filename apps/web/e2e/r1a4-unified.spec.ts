@@ -18,10 +18,11 @@ test.describe('R1-A4 unified review: 3 chapters × 12 characters, artwork layer'
   }) => {
     // Activated (verified PD/CC0) file is public; unresolved / private ones are not served.
     expect((await page.request.get('/hanzi-discovery/tian-oracle.svg')).status()).toBe(200);
+    // 月-oracle-2: since A10 the public copy derives from the Commons file (not the removed Zdic one).
+    expect((await page.request.get('/hanzi-discovery/yue-oracle-2.svg')).status()).toBe(200);
     for (const p of [
       '/hanzi-discovery/tian-seal.svg',
       '/hanzi-discovery/yue-silk.svg',
-      '/hanzi-discovery/yue-oracle-2.svg',
       '/hanzi-discovery/ri-seal.svg',
       '/hanzi-discovery-private/tian-oracle.svg',
     ]) {
