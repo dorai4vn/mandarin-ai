@@ -89,7 +89,6 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
     const EXPECTED: Record<string, string> = {
       '天:1': 'tian-oracle.svg',
       '天:2': 'tian-bronze-shang.svg',
-      '天:3': 'tian-seal.svg',
       '天:4': 'tian-clerical-han.svg',
       '地:1': 'di-bronze.svg',
       '地:2': 'di-seal.svg',
@@ -137,5 +136,56 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       }
     }
     expect(seen).toEqual(EXPECTED);
+  });
+
+  test('R1-A5: activated glyphs load WITHOUT the private harness; 兲/埊/坔 render with the local variant font', async ({
+    page,
+  }) => {
+    const PUBLIC: Record<string, string> = {
+      '天:1': 'tian-oracle.svg',
+      '天:2': 'tian-bronze-shang.svg',
+      '天:4': 'tian-clerical-han.svg',
+      '地:1': 'di-bronze.svg',
+      '日:1': 'ri-oracle.svg',
+      '月:1': 'yue-oracle.svg',
+      '月:2': 'yue-oracle-2.svg',
+    };
+    await page.goto('/lab/hanzi-discovery');
+    const seen: Record<string, string> = {};
+    for (const g of ['天', '地', '日', '月']) {
+      await page.getByTestId(`discovery-card-${g}`).click();
+      for (let n = 1; n <= 5; n++) {
+        await page.getByTestId(`discovery-stop-${n}`).click();
+        const tile = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph');
+        if ((await tile.getAttribute('data-kind')) !== 'image') continue;
+        const img = tile.locator('img');
+        await expect
+          .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
+          .toBeGreaterThan(0);
+        seen[`${g}:${n}`] = ((await img.getAttribute('src')) ?? '').split('/').pop() ?? '';
+        const px = await img.evaluate((el: HTMLImageElement) => {
+          const c = document.createElement('canvas');
+          c.width = c.height = 128;
+          const x = c.getContext('2d')!;
+          x.drawImage(el, 0, 0, 128, 128);
+          const d = x.getImageData(0, 0, 128, 128).data;
+          let k = 0;
+          for (let i = 3; i < d.length; i += 4) if ((d[i] ?? 0) > 0) k++;
+          return k;
+        });
+        expect(px, `${g}:${n} pixels`).toBeGreaterThan(100);
+      }
+    }
+    expect(seen).toEqual(PUBLIC);
+    // 天 stop 3 = 兲 (U+5172) in the local variant font.
+    await page.getByTestId('discovery-card-天').click();
+    await page.getByTestId('discovery-stop-3').click();
+    const t = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph-text');
+    await expect(t).toHaveText('兲');
+    await expect(t).toHaveAttribute('data-codepoint', 'U+5172');
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() => document.fonts.check('40px "Discovery Variants TC"', '兲')),
+    ).toBe(true);
   });
 });

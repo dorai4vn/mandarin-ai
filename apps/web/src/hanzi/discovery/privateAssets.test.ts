@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { deriveReviewSvg } from './privateAssets';
-import { CHAPTER_01 } from './chapter01';
+import { ACTIVATED_ASSETS, CHAPTER_01 } from './chapter01';
 import { CHAPTER_02 } from './chapter02';
 import { CHAPTER_03 } from './chapter03';
 
@@ -72,12 +72,23 @@ describe('derived review SVG (strict allow-list)', () => {
 });
 
 describe('release exposure audit', () => {
-  it('no historic glyph SVG is under public/ (only private staging)', () => {
-    expect(existsSync(join(PUBLIC, 'hanzi-discovery'))).toBe(false);
+  it('public/hanzi-discovery holds ONLY the 7 activated chapter-01 files; nothing else is public', () => {
     expect(existsSync(join(PUBLIC, 'hanzi-discovery-private'))).toBe(false);
+    const pubFiles = readdirSync(join(PUBLIC, 'hanzi-discovery')).filter((f) => f.endsWith('.svg'));
+    expect(pubFiles.sort()).toEqual(
+      Object.values(ACTIVATED_ASSETS)
+        .map((p) => p.replace('/hanzi-discovery/', ''))
+        .sort(),
+    );
   });
-  it('every stop with an image asset is private and points at the private base', () => {
-    for (const ch of [CHAPTER_01, CHAPTER_02, CHAPTER_03].flatMap((c) => c.chars))
+  it('every stop image is either an activated public asset or private; chapters 02/03 are all private', () => {
+    for (const ch of CHAPTER_01.chars)
+      for (const s of ch.stops)
+        if (s.asset) {
+          if (s.private) expect(s.asset.startsWith('/hanzi-discovery-private/')).toBe(true);
+          else expect(Object.values(ACTIVATED_ASSETS), `${ch.glyph} ${s.label}`).toContain(s.asset);
+        }
+    for (const ch of [CHAPTER_02, CHAPTER_03].flatMap((c) => c.chars))
       for (const s of ch.stops)
         if (s.asset) {
           expect(s.private, `${ch.glyph} ${s.label}`).toBe(true);

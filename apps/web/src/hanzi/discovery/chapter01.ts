@@ -90,13 +90,15 @@ export const CHAPTER_01 = {
           tags: ['candidate'],
         },
         {
-          label: 'Triện (Thuyết văn)',
-          caption: 'Dạng triện theo kiểu sách Thuyết văn, do người sau vẽ lại.',
+          label: '兲 — dạng trong từ điển',
+          caption: 'Biến thể được 四聲篇海 ghi nhận; không phải hiện vật có niên đại.',
           source:
-            'Sears s00004 · Sinica 27.5929. Mẫu truyền lại, không phải hiện vật có niên đại. Giấy phép Sears và Sinica CC0 là hai việc riêng.',
-          reg: '#3',
-          url: `${C}天-seal.svg`,
-          tags: ['candidate', 'redraw'],
+            'Từ điển biến thể MOE (ID -9213, do chủ dự án cung cấp). Hiển thị bằng phông Noto Sans CJK TC (bản con, OFL), không chép ảnh MOE. Thay cho dạng triện 天-seal (giấy phép Sears chưa rõ, giữ riêng tư).',
+          reg: '#20',
+          url: `${MOE}-9213&la=1`,
+          text: '兲',
+          codepoint: 'U+5172',
+          tags: ['dict'],
         },
         {
           label: 'Lệ thư Đông Hán',
@@ -289,10 +291,28 @@ const LOCAL_ASSETS: Record<string, string> = {
   '月-silk.svg': PB + 'yue-silk.svg',
   'Character_Yue4_Cler.svg': PB + 'yue-clerical-qing.svg',
 };
+/**
+ * R1-A5 ACTIVATED (public, normal runtime): only files whose Commons page (opened via the Commons API on 2026-12-04)
+ * carries an explicit PD/CC0 release by the uploader, whose local bytes' SHA-1 equals the Commons-reported SHA-1, and
+ * which do not depend on a Sears permission. Served as strict-allow-list DERIVED copies (public/hanzi-discovery/,
+ * hashes in MANIFEST.txt); original bytes stay in docs/artifacts/r1a1-staging/. Still candidates pending owner visual approval.
+ */
+const PUBLIC_BASE = '/hanzi-discovery/';
+export const ACTIVATED_ASSETS: Record<string, string> = {
+  '天-oracle.svg': PUBLIC_BASE + 'tian-oracle.svg',
+  '天-bronze-shang.svg': PUBLIC_BASE + 'tian-bronze-shang.svg',
+  '天-clerical-han.svg': PUBLIC_BASE + 'tian-clerical-han.svg',
+  '地-bronze.svg': PUBLIC_BASE + 'di-bronze.svg',
+  '日-oracle.svg': PUBLIC_BASE + 'ri-oracle.svg',
+  '月-oracle.svg': PUBLIC_BASE + 'yue-oracle.svg',
+  '月-oracle-2.svg': PUBLIC_BASE + 'yue-oracle-2.svg',
+};
 for (const ch of CHAPTER_01.chars) {
   for (const st of ch.stops) {
     const f = st.url?.startsWith(C) ? decodeURIComponent(st.url.slice(C.length)) : undefined;
-    if (f && LOCAL_ASSETS[f]) {
+    if (f && ACTIVATED_ASSETS[f]) {
+      st.asset = ACTIVATED_ASSETS[f];
+    } else if (f && LOCAL_ASSETS[f]) {
       st.asset = LOCAL_ASSETS[f];
       st.private = true;
       if (!st.tags.includes('private')) st.tags.push('private');

@@ -16,8 +16,11 @@ test.describe('R1-A4 unified review: 3 chapters × 12 characters, artwork layer'
   test('chapter navigation reaches all three chapters; unresolved assets are not public', async ({
     page,
   }) => {
+    // Activated (verified PD/CC0) file is public; unresolved / private ones are not served.
+    expect((await page.request.get('/hanzi-discovery/tian-oracle.svg')).status()).toBe(200);
     for (const p of [
-      '/hanzi-discovery/tian-oracle.svg',
+      '/hanzi-discovery/tian-seal.svg',
+      '/hanzi-discovery/yue-silk.svg',
       '/hanzi-discovery-private/tian-oracle.svg',
     ]) {
       expect((await page.request.get(p)).status(), p).toBe(404);

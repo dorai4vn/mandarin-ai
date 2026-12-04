@@ -1,0 +1,11 @@
+R1-A5 activated public Hanzi Discovery glyphs (chapter 01). Candidates pending owner visual approval.
+Files are DERIVED copies produced by deriveReviewSvg (strict allow-list; drops metadata/RDF/DOCTYPE; no glyph path modified).
+Original bytes: docs/artifacts/r1a1-staging/<same name> (unmodified; SHA-1 equals the Commons-reported SHA-1, checked 2026-12-04).
+Regenerate with the derive function; apps/web/src/hanzi/discovery/assets.test.ts enforces these hashes.
+65b097c2da652eeeefd16e2023929671c002f53c73d9f3b05ccd2aba408903b6  tian-oracle.svg  (original sha256 25e375a43601df3fb8e303913a1eba0f7aafa3d4e8362c5c9a451d9fbde08746)
+d015aca756a76ab91517c6a1f57bc793db7fa3d4e5c95b55973cefd40833aa31  tian-bronze-shang.svg  (original sha256 be35b067ae41f18463a8a7fdab1b7f721f71a06c6d82bd196c360ab3fe4d0c1c)
+69296a9751691c658e908b44e0b1fa89f593b1a812ab143349fb7055cd5f19cd  tian-clerical-han.svg  (original sha256 6fcbb17b4c541351beb0351a2ad9695bcf26f83098b645efc73b697b62a40ab8)
+8324bede4e34a085e9c14a36435792a0d1d58a5558167584226a5200a87b09e3  di-bronze.svg  (original sha256 d9d565cd976aac59b0267ae4b1de3403b7475ddb4677158194e1f3c4ae5f1046)
+99e1b270e43b93c1248593892a6d8deb51c1e5a4c91d21ffa33f1ddd6ca8b7ff  ri-oracle.svg  (original sha256 d74a19e24f4d7e077e9816a2101485ee3b29508940a54b256a45910fb1ff4ddb)
+aa08b753af650986f3b41106b8e09096b7947500d4f40dd4a12dac592fcab912  yue-oracle.svg  (original sha256 2c13c84573b0b078bb13883c01aa74c877214bfb46f42698286047fdca4b599b)
+7d36b8d413711654fca68a3cf3b537d0975af59e2a6a475a908828e7163d6e18  yue-oracle-2.svg  (original sha256 4807f49491cc6f6b57dac9330de5312778ac5ed78f5859aa01e8c1adcc5c5995)
