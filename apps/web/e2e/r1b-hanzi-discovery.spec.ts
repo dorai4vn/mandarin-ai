@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { servePrivateGlyphs } from './helpers/privateHarness';
 
+test('R1-A13 home entry links to the discovery lab', async ({ page }) => {
+  await page.goto('/');
+  const entry = page.getByTestId('home-hanzi-discovery').getByRole('link');
+  await expect(entry).toHaveAttribute('href', '/lab/hanzi-discovery');
+  await entry.click();
+  await expect(page.getByTestId('discovery-chapter-nav')).toBeVisible();
+});
+
 test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
   test('4 cards, 5 selectable stops, source collapsed, real variant glyphs', async ({ page }) => {
     await page.goto('/lab/hanzi-discovery');

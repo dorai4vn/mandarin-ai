@@ -76,6 +76,13 @@ export default function Home() {
             description="Thư viện hình gợi nhớ chữ Hán bằng hình ảnh."
           />
         </div>
+        <div className="mt-3" data-testid="home-hanzi-discovery">
+          <CardLink
+            href="/lab/hanzi-discovery"
+            title="Khám phá lịch sử Hán tự"
+            description="12 chữ nền tảng qua 3 chương: Thiên địa, Nhân sinh, Tự nhiên (bản xem trước)."
+          />
+        </div>
       </section>
 
       <section aria-labelledby="lab" className="mt-10">
