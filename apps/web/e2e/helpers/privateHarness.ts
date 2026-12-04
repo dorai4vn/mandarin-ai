@@ -25,7 +25,7 @@ export async function servePrivateGlyphs(page: Page): Promise<void> {
     const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!);
     const file = name.endsWith('-zdic.svg')
       ? join(A, 'r1a9-upstream', name.replace(/-zdic\.svg$/, '.svg'))
-      : idx[name] ?? join(A, 'r1a1-staging', name);
+      : (idx[name] ?? join(A, 'r1a1-staging', name));
     try {
       return await route.fulfill({
         status: 200,

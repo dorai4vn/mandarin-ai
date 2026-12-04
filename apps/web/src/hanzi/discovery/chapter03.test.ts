@@ -18,7 +18,8 @@ for (const [g, files] of [
   ['木', ['mu3-oracle-jgw', 'mu3-bronze-zdic', 'mu3-seal-zdic', 'mu3-clerical-zdic']],
 ] as const)
   files.forEach((f, i) => {
-    EXPECTED[`${g}:${i + 1}`] = `${f.endsWith('-zdic') ? '/hanzi-discovery-private/' : '/hanzi-discovery/'}${f}.svg`;
+    EXPECTED[`${g}:${i + 1}`] =
+      `${f.endsWith('-zdic') ? '/hanzi-discovery-private/' : '/hanzi-discovery/'}${f}.svg`;
   });
 
 describe('chapter03 (山 水 火 木) runtime glyphs', () => {
@@ -38,7 +39,9 @@ describe('chapter03 (山 水 火 木) runtime glyphs', () => {
 
   it('every stop maps to a distinct existing file and the labels/sources are distinct', () => {
     expect(new Set(Object.values(ACTIVATED_ASSETS_03)).size).toBe(16);
-    expect(Object.values(ACTIVATED_ASSETS_03).filter((p) => p.includes('-private/'))).toHaveLength(10);
+    expect(Object.values(ACTIVATED_ASSETS_03).filter((p) => p.includes('-private/'))).toHaveLength(
+      10,
+    );
     for (const c of CHAPTER_03.chars) {
       expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);
       for (const s of c.stops.slice(0, 4)) {
@@ -118,8 +121,14 @@ describe('superseded R1-A3 private staging stays hash-checked and unmapped', () 
     const { STAGED3_SHA256, PRIVATE3_FILE } = await import('./chapter03.staged');
     const dir = join(process.cwd(), '../../docs/artifacts/r1a3-staging');
     for (const [file, sha] of Object.entries(STAGED3_SHA256))
-      expect(createHash('sha256').update(readFileSync(join(dir, file))).digest('hex'), file).toBe(sha);
+      expect(
+        createHash('sha256')
+          .update(readFileSync(join(dir, file)))
+          .digest('hex'),
+        file,
+      ).toBe(sha);
     const used = new Set(CHAPTER_03.chars.flatMap((c) => c.stops.map((s) => s.asset ?? '')));
-    for (const f of Object.values(PRIVATE3_FILE)) expect(used.has(`/hanzi-discovery-private/${f}`)).toBe(false);
+    for (const f of Object.values(PRIVATE3_FILE))
+      expect(used.has(`/hanzi-discovery-private/${f}`)).toBe(false);
   });
 });

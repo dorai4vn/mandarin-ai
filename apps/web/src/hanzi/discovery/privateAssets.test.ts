@@ -107,7 +107,9 @@ describe('release exposure audit', () => {
         if (/chặn phát hành/.test(s.source)) expect(s.private, `${ch.glyph} ${s.label}`).toBe(true);
         if (s.private) {
           expect(s.asset!.startsWith('/hanzi-discovery-private/')).toBe(true);
-          expect(existsSync(join(PUBLIC, 'hanzi-discovery', s.asset!.split('/').pop()!))).toBe(false);
+          expect(existsSync(join(PUBLIC, 'hanzi-discovery', s.asset!.split('/').pop()!))).toBe(
+            false,
+          );
         }
       }
   });

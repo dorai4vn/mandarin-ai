@@ -80,8 +80,12 @@ describe('hanzi-discovery assets', () => {
       [
         ...Object.values(PUBLIC),
         ...Object.values(A10),
-        ...Object.values(ACTIVATED_ASSETS_02).filter((p) => !p.includes('-private/')).map((p) => p.replace('/hanzi-discovery/', '')),
-        ...Object.values(ACTIVATED_ASSETS_03).filter((p) => !p.includes('-private/')).map((p) => p.replace('/hanzi-discovery/', '')),
+        ...Object.values(ACTIVATED_ASSETS_02)
+          .filter((p) => !p.includes('-private/'))
+          .map((p) => p.replace('/hanzi-discovery/', '')),
+        ...Object.values(ACTIVATED_ASSETS_03)
+          .filter((p) => !p.includes('-private/'))
+          .map((p) => p.replace('/hanzi-discovery/', '')),
       ].sort(),
     );
     for (const f of files.filter((x) => !/^(ren|fu|mu|zi|shan|shui|huo|mu3)-/.test(x))) {
@@ -131,7 +135,12 @@ describe('hanzi-discovery assets', () => {
 
   it('R1-A10 originals: SHA-1 equals Commons-reported value', () => {
     for (const [f, sha] of Object.entries(SHA1_10))
-      expect(createHash('sha1').update(readFileSync(join(DIR10, f))).digest('hex'), f).toBe(sha);
+      expect(
+        createHash('sha1')
+          .update(readFileSync(join(DIR10, f)))
+          .digest('hex'),
+        f,
+      ).toBe(sha);
   });
 
   it('SVGs contain no active content or external references', () => {

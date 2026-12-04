@@ -80,7 +80,9 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
         expect(s.asset).toBeTruthy();
         const sears = i > 0 && COMMONS[`${c.glyph}:${i + 1}`]![1] === 'sears';
         expect(!!s.private, `${c.glyph}:${i + 1}`).toBe(sears);
-        expect(s.asset!.startsWith(sears ? '/hanzi-discovery-private/' : '/hanzi-discovery/')).toBe(true);
+        expect(s.asset!.startsWith(sears ? '/hanzi-discovery-private/' : '/hanzi-discovery/')).toBe(
+          true,
+        );
       }
       expect(c.stops[4]!.text).toBe(c.glyph);
       expect(c.stops[4]!.asset).toBeUndefined();
@@ -92,7 +94,9 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
     expect(new Set(Object.values(ACTIVATED_ASSETS_02)).size).toBe(16);
     expect(readdirSync(PUB).filter((f) => /^(ren|fu|mu|zi)-.*zdic/.test(f))).toHaveLength(0);
     // quarantine: no sears-permission file may exist under public/
-    for (const [slug, r] of Object.values(COMMONS).filter(([, r]) => r === 'sears').map((x) => x))
+    for (const [slug, r] of Object.values(COMMONS)
+      .filter(([, r]) => r === 'sears')
+      .map((x) => x))
       expect(existsSync(join(PUB, `${slug}-commons.svg`)), `${slug} ${r}`).toBe(false);
     for (const c of CHAPTER_02.chars) {
       expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);

@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { servePrivateGlyphs } from './helpers/privateHarness';
 import { ACTIVATED_ASSETS_02 } from '../src/hanzi/discovery/chapter02';
 
 /**
@@ -10,17 +11,41 @@ import { ACTIVATED_ASSETS_02 } from '../src/hanzi/discovery/chapter02';
 const OUT = join(process.cwd(), '../../docs/artifacts/r1a8-chapter02-qc');
 
 test.describe('R1-A8 chapter 02 runtime (人 父 母 子)', () => {
-  test('the 16 public SVGs are served with image/svg+xml', async ({ page }) => {
+  test('only the non-quarantined public SVGs are served with image/svg+xml; private paths are NOT served by the app', async ({
+    page,
+  }) => {
     for (const p of Object.values(ACTIVATED_ASSETS_02)) {
+      if (p.includes('-private/')) {
+        expect((await page.request.get(p)).status(), p).toBe(404);
+        continue;
+      }
       const r = await page.request.get(p);
       expect(r.status(), p).toBe(200);
       expect(r.headers()['content-type'], p).toContain('image/svg+xml');
     }
   });
 
-  test('all 20 stops interact; each glyph loads and draws non-blank pixels; light/dark; no overflow', async ({
+  test('without the review harness quarantined stops show the honest pending state (no glyph, no placeholder PASS)', async ({
+    page,
+  }) => {
+    await page.goto('/lab/hanzi-discovery?chapter=02');
+    for (const [key, p] of Object.entries(ACTIVATED_ASSETS_02).filter(([, v]) =>
+      v.includes('-private/'),
+    )) {
+      const g = key.split(':')[0]!;
+      await page.getByTestId(`discovery-card-${g}`).click();
+      await page.getByTestId(`discovery-stop-${key.split(':')[1]}`).click();
+      await expect(
+        page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph'),
+        p,
+      ).toHaveAttribute('data-kind', 'pending');
+    }
+  });
+
+  test('REVIEW HARNESS: all 20 stops interact; each glyph loads and draws non-blank pixels; light/dark; no overflow', async ({
     page,
   }, info) => {
+    await servePrivateGlyphs(page);
     mkdirSync(OUT, { recursive: true });
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
@@ -43,7 +68,9 @@ test.describe('R1-A8 chapter 02 runtime (人 父 母 子)', () => {
               .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
               .toBeGreaterThan(0);
             expect((await img.getAttribute('src')) ?? '').toBe(ACTIVATED_ASSETS_02[`${g}:${n}`]);
-            expect((await img.getAttribute('src')) ?? '').toContain(`/hanzi-discovery/${key}-`);
+            expect((await img.getAttribute('src')) ?? '').toMatch(
+              new RegExp(`/hanzi-discovery(-private)?/${key}-`),
+            );
             const px = await img.evaluate((el: HTMLImageElement) => {
               const c = document.createElement('canvas');
               c.width = c.height = 128;
