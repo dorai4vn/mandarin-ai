@@ -48,9 +48,9 @@ function ChapterNav({ num }: { num: string }) {
 }
 
 /** Dictionary variants outside the app font; drawn with the bundled, unicode-range-scoped variant font. */
-const VARIANT_RE = /([\u57CA\u5754\u5172\u44B6])/u;
+const VARIANT_RE = /([\u3B6C\u57CA\u5754\u5172\u44B6])/u;
 
-/** Wraps CJK runs in HanziText (zh-Hans font); the four dictionary variants use the local variant font. */
+/** Wraps CJK runs in HanziText (zh-Hans font); the five dictionary variants use the local variant font. */
 function Zh({ children }: { children: string }) {
   return (
     <>

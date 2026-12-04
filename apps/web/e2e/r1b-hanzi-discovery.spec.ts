@@ -38,7 +38,7 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
     // Proof the glyphs have real outlines (not .notdef): pixels with the local font differ from the
     // fallback-font render (tofu) for every variant character.
     const distinct = await page.evaluate(async () => {
-      await document.fonts.load('48px "Discovery Variants TC"', '\u57CA\u5754\u5172\u44B6');
+      await document.fonts.load('48px "Discovery Variants TC"', '\u3B6C\u57CA\u5754\u5172\u44B6');
       const draw = (ch: string, fam: string) => {
         const c = document.createElement('canvas');
         c.width = c.height = 64;
@@ -47,11 +47,11 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
         x.fillText(ch, 4, 50);
         return c.toDataURL();
       };
-      return ['\u57CA', '\u5754', '\u5172', '\u44B6'].map(
+      return ['\u3B6C', '\u57CA', '\u5754', '\u5172', '\u44B6'].map(
         (ch) => draw(ch, '"Discovery Variants TC"') !== draw(ch, 'sans-serif'),
       );
     });
-    expect(distinct).toEqual([true, true, true, true]);
+    expect(distinct).toEqual([true, true, true, true, true]);
     const fontReq = await page.evaluate(() =>
       performance
         .getEntriesByType('resource')
