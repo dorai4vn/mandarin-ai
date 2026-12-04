@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { PRIVATE_FILE as P2 } from '../../src/hanzi/discovery/chapter02';
-import { PRIVATE3_FILE as P3 } from '../../src/hanzi/discovery/chapter03';
+import { PRIVATE3_FILE as P3 } from '../../src/hanzi/discovery/chapter03.staged';
 import { deriveReviewSvg } from '../../src/hanzi/discovery/privateAssets';
 
 const A = join(process.cwd(), '../../docs/artifacts');

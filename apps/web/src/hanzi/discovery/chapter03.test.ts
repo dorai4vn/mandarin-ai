@@ -1,73 +1,115 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PRIVATE_BASE, sanitizeStagedSvg } from './chapter02';
-import { CHAPTER_03, PRIVATE3_FILE, STAGED3_SHA256 } from './chapter03';
-import { PILOT_SHAN_SHA256 } from './chapter03.pilot';
+import { ACTIVATED_ASSETS_03, CHAPTER_03 } from './chapter03';
+import { deriveReviewSvg } from './privateAssets';
 
-const STAGING = join(process.cwd(), '../../docs/artifacts/r1a3-staging');
-const PUBLIC = join(process.cwd(), 'public');
+const PUB = join(process.cwd(), 'public/hanzi-discovery');
+const UP = join(process.cwd(), '../../docs/artifacts/r1a9-upstream');
 
-describe('chapter03 (山 水 火 木) private candidates', () => {
-  it('5 stops per character: 4 private candidates + modern text; 山 水 火 木', () => {
+/** Exact expected stop → public derived asset mapping (glyph:1-based stop). */
+const EXPECTED: Record<string, string> = {};
+for (const [g, files] of [
+  ['山', ['shan-oracle-jgw', 'shan-bronze-zdic', 'shan-seal-zdic', 'shan-clerical-zdic']],
+  ['水', ['shui-oracle-jgw', 'shui-bronze-zdic', 'shui-seal-zdic', 'shui-clerical-zdic']],
+  ['火', ['huo-oracle-jgw', 'huo-seal-zdic', 'huo-clerical-qin-zdic', 'huo-clerical-han-zdic']],
+  ['木', ['mu3-oracle-jgw', 'mu3-bronze-zdic', 'mu3-seal-zdic', 'mu3-clerical-zdic']],
+] as const)
+  files.forEach((f, i) => {
+    EXPECTED[`${g}:${i + 1}`] = `/hanzi-discovery/${f}.svg`;
+  });
+
+describe('chapter03 (山 水 火 木) runtime glyphs', () => {
+  it('has 5 stops per character: 4 local public glyphs + modern text; no private stops', () => {
     expect(CHAPTER_03.chars.map((c) => c.glyph)).toEqual(['山', '水', '火', '木']);
     for (const c of CHAPTER_03.chars) {
       expect(c.stops).toHaveLength(5);
-      expect(c.stops.slice(0, 4).every((s) => s.private && s.asset?.startsWith(PRIVATE_BASE))).toBe(
+      expect(c.stops.slice(0, 4).every((s) => s.asset && !s.private)).toBe(true);
+      expect(c.stops[4]!.text).toBe(c.glyph);
+      expect(c.stops[4]!.asset).toBeUndefined();
+    }
+    expect(ACTIVATED_ASSETS_03).toEqual(EXPECTED);
+  });
+
+  it('every stop maps to a distinct existing file and the labels/sources are distinct', () => {
+    expect(new Set(Object.values(ACTIVATED_ASSETS_03)).size).toBe(16);
+    for (const c of CHAPTER_03.chars) {
+      expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);
+      for (const s of c.stops.slice(0, 4)) {
+        expect(s.source.length, c.glyph).toBeGreaterThan(40);
+        expect(s.caption.length).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it('JGW stops carry CC BY 4.0 attribution; zdic stops flag the unresolved third-party rights', () => {
+    for (const c of CHAPTER_03.chars) {
+      expect(c.stops[0]!.source).toMatch(/CC BY 4\.0/);
+      expect(c.stops[0]!.source).toMatch(/Li, Qing-sheng & Bian, Yu-lin/);
+      for (const s of c.stops.slice(1, 4)) expect(s.source).toMatch(/chặn phát hành/);
+    }
+  });
+
+  it('public copies: MANIFEST hash matches, derived from byte-identical upstream originals, real path data', () => {
+    const manifest = readFileSync(join(PUB, 'MANIFEST.txt'), 'utf8');
+    for (const pub of Object.values(ACTIVATED_ASSETS_03)) {
+      const f = pub.replace('/hanzi-discovery/', '');
+      const orig = f.replace(/-(jgw|zdic)\.svg$/, '.svg');
+      const raw = readFileSync(join(UP, orig));
+      const bytes = readFileSync(join(PUB, f));
+      const h = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+      expect(manifest, f).toContain(`${h(bytes)}  ${f}  (original sha256 ${h(raw)})`);
+      expect(deriveReviewSvg(raw.toString('utf8')), f).toBe(bytes.toString('utf8'));
+      expect(
+        /<(script|style|image|use|foreignObject)|on\w+=|href|<!DOCTYPE|<!ENTITY/i.test(
+          bytes.toString('utf8'),
+        ),
+        f,
+      ).toBe(false);
+      expect(/<path\b[^>]*\sd="[^"]{20,}"/.test(bytes.toString('utf8')), `${f}: glyph path`).toBe(
         true,
       );
-      expect(c.stops[4]!.text).toBe(c.glyph);
     }
   });
 
-  it('staged bytes match recorded SHA-256; exact per-stop mapping, no reuse', () => {
-    for (const [file, sha] of Object.entries(STAGED3_SHA256)) {
+  it('upstream original hashes equal the recorded per-record SOURCES.tsv and upstream index values', () => {
+    const rows = readFileSync(join(UP, 'SOURCES.tsv'), 'utf8').trim().split('\n');
+    expect(rows).toHaveLength(16);
+    for (const r of rows) {
+      const [name, , , sha] = r.split('\t');
       expect(
         createHash('sha256')
-          .update(readFileSync(join(STAGING, file)))
+          .update(readFileSync(join(UP, `${name}.svg`)))
           .digest('hex'),
-        file,
+        name,
       ).toBe(sha);
     }
-    const mapped = CHAPTER_03.chars.flatMap((c) =>
-      c.stops.filter((s) => s.asset).map((s) => s.asset!.slice(PRIVATE_BASE.length)),
-    );
-    expect(mapped.sort()).toEqual(Object.values(PRIVATE3_FILE).sort());
-    expect(new Set(mapped).size).toBe(16);
-  });
-
-  it('山 oracle/bronze/seal are byte-identical to the M3.5 pilot hashes', () => {
-    for (const k of ['oracle', 'bronze', 'seal'] as const)
-      expect(STAGED3_SHA256[`山-${k}.svg`]).toBe(PILOT_SHAN_SHA256[k]);
-  });
-
-  it('SVGs are safe after sanitising and have real path data', () => {
-    for (const file of Object.keys(STAGED3_SHA256)) {
-      const t = sanitizeStagedSvg(readFileSync(join(STAGING, file), 'utf8'));
-      expect(t, file).toMatch(/<path[^>]* d="[^"]{20,}/);
-    }
-  });
-
-  it('are NOT in public/', () => {
-    const pub = (d: string): string[] =>
-      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-        e.isDirectory() ? pub(join(d, e.name)) : [e.name],
-      );
-    const names = new Set(pub(PUBLIC));
-    for (const f of Object.values(PRIVATE3_FILE)) expect(names.has(f), f).toBe(false);
-    expect(existsSync(join(PUBLIC, PRIVATE_BASE))).toBe(false);
+    expect(readdirSync(UP).filter((f) => f.endsWith('.svg'))).toHaveLength(16);
   });
 });
 
-describe('sanitizeStagedSvg style allowlist', () => {
-  it('accepts a plain fill:black class but rejects other styles', () => {
-    expect(() =>
-      sanitizeStagedSvg(
-        '<svg><style><![CDATA[ .fil0 {fill:black} ]]></style><path d="M0 0"/></svg>',
-      ),
-    ).not.toThrow();
-    expect(() => sanitizeStagedSvg('<svg><style>.a{fill:url(http://x/y)}</style></svg>')).toThrow();
-    expect(() => sanitizeStagedSvg('<svg><style>@import "x";</style></svg>')).toThrow();
+describe('chapter03 火 bronze flag', () => {
+  it('no 火-bronze stop remains; 火 uses oracle + seal + two dated clerical specimens', () => {
+    const huo = CHAPTER_03.chars.find((c) => c.glyph === '火')!;
+    expect(huo.stops.some((s) => /kim văn/i.test(s.label))).toBe(false);
+    expect(huo.stops.map((s) => s.label)).toEqual([
+      'Giáp cốt (bộ JGW)',
+      'Triện (Thuyết văn)',
+      'Lệ thư thời Tần',
+      'Lệ thư Đông Hán',
+      'Hiện đại',
+    ]);
+  });
+});
+
+describe('superseded R1-A3 private staging stays hash-checked and unmapped', () => {
+  it('staged bytes match recorded SHA-256 and none is a stop asset', async () => {
+    const { STAGED3_SHA256, PRIVATE3_FILE } = await import('./chapter03.staged');
+    const dir = join(process.cwd(), '../../docs/artifacts/r1a3-staging');
+    for (const [file, sha] of Object.entries(STAGED3_SHA256))
+      expect(createHash('sha256').update(readFileSync(join(dir, file))).digest('hex'), file).toBe(sha);
+    const used = new Set(CHAPTER_03.chars.flatMap((c) => c.stops.map((s) => s.asset ?? '')));
+    for (const f of Object.values(PRIVATE3_FILE)) expect(used.has(`/hanzi-discovery-private/${f}`)).toBe(false);
   });
 });

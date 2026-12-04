@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CHAPTER_01 } from './chapter01';
 import { ACTIVATED_ASSETS_02 } from './chapter02';
+import { ACTIVATED_ASSETS_03 } from './chapter03';
 import { deriveReviewSvg } from './privateAssets';
 
 const DIR = join(process.cwd(), '../../docs/artifacts/r1a1-staging');
@@ -80,10 +81,11 @@ describe('hanzi-discovery assets', () => {
         ...Object.values(PUBLIC),
         ...Object.values(ZDIC),
         ...Object.values(ACTIVATED_ASSETS_02).map((p) => p.replace('/hanzi-discovery/', '')),
+        ...Object.values(ACTIVATED_ASSETS_03).map((p) => p.replace('/hanzi-discovery/', '')),
       ].sort(),
     );
-    for (const f of files.filter((x) => !/^(ren|fu|mu|zi)-/.test(x))) {
-      // chapter 02 files are verified in chapter02.test.ts
+    for (const f of files.filter((x) => !/^(ren|fu|mu|zi|shan|shui|huo|mu3)-/.test(x))) {
+      // chapter 02/03 files are verified in chapter02.test.ts / chapter03.test.ts
       const zdic = f.endsWith('-zdic.svg');
       const srcDir = zdic ? DIR7 : DIR;
       const srcName = zdic ? f.replace('-zdic', '') : f;
