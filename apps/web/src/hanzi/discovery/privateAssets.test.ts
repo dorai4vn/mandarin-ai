@@ -72,7 +72,7 @@ describe('derived review SVG (strict allow-list)', () => {
 });
 
 describe('release exposure audit', () => {
-  it('public/hanzi-discovery holds ONLY the 7 activated chapter-01 files; nothing else is public', () => {
+  it('public/hanzi-discovery holds ONLY the 13 activated chapter-01 files; nothing else is public', () => {
     expect(existsSync(join(PUBLIC, 'hanzi-discovery-private'))).toBe(false);
     const pubFiles = readdirSync(join(PUBLIC, 'hanzi-discovery')).filter((f) => f.endsWith('.svg'));
     expect(pubFiles.sort()).toEqual(

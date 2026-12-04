@@ -21,6 +21,8 @@ test.describe('R1-A4 unified review: 3 chapters × 12 characters, artwork layer'
     for (const p of [
       '/hanzi-discovery/tian-seal.svg',
       '/hanzi-discovery/yue-silk.svg',
+      '/hanzi-discovery/yue-oracle-2.svg',
+      '/hanzi-discovery/ri-seal.svg',
       '/hanzi-discovery-private/tian-oracle.svg',
     ]) {
       expect((await page.request.get(p)).status(), p).toBe(404);

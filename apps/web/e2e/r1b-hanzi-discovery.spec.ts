@@ -91,15 +91,15 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       '天:2': 'tian-bronze-shang.svg',
       '天:4': 'tian-clerical-han.svg',
       '地:1': 'di-bronze.svg',
-      '地:2': 'di-seal.svg',
+      '地:2': 'di-seal-zdic.svg',
       '日:1': 'ri-oracle.svg',
-      '日:2': 'ri-bronze.svg',
-      '日:3': 'ri-seal.svg',
-      '日:4': 'ri-clerical-qing.svg',
+      '日:2': 'ri-bronze-zdic.svg',
+      '日:3': 'ri-seal-zdic.svg',
+      '日:4': 'ri-clerical-zdic.svg',
       '月:1': 'yue-oracle.svg',
-      '月:2': 'yue-oracle-2.svg',
-      '月:3': 'yue-silk.svg',
-      '月:4': 'yue-clerical-qing.svg',
+      '月:2': 'yue-bronze-zdic.svg',
+      '月:3': 'yue-seal-zdic.svg',
+      '月:4': 'yue-clerical-zdic.svg',
     };
     await servePrivateGlyphs(page);
     await page.goto('/lab/hanzi-discovery');
@@ -146,9 +146,15 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       '天:2': 'tian-bronze-shang.svg',
       '天:4': 'tian-clerical-han.svg',
       '地:1': 'di-bronze.svg',
+      '地:2': 'di-seal-zdic.svg',
       '日:1': 'ri-oracle.svg',
+      '日:2': 'ri-bronze-zdic.svg',
+      '日:3': 'ri-seal-zdic.svg',
+      '日:4': 'ri-clerical-zdic.svg',
       '月:1': 'yue-oracle.svg',
-      '月:2': 'yue-oracle-2.svg',
+      '月:2': 'yue-bronze-zdic.svg',
+      '月:3': 'yue-seal-zdic.svg',
+      '月:4': 'yue-clerical-zdic.svg',
     };
     await page.goto('/lab/hanzi-discovery');
     const seen: Record<string, string> = {};

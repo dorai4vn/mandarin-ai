@@ -41,6 +41,7 @@ export interface DiscoveryChar {
   stops: [DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop, DiscoveryStop];
 }
 
+const PUBLIC_BASE = '/hanzi-discovery/';
 const C = 'https://commons.wikimedia.org/wiki/File:';
 const MOE = 'https://dict.variants.moe.edu.tw/dictView.jsp?ID=';
 const MODERN: DiscoveryStop = {
@@ -132,10 +133,12 @@ export const CHAPTER_01 = {
         },
         {
           label: 'Triện (Thuyết văn)',
-          caption: 'Dạng triện kiểu Thuyết văn, do người sau vẽ lại.',
-          source: 'Sears S10133 · Sinica 27.5730 · không có niên đại hiện vật.',
-          reg: '#5',
-          url: `${C}地-seal.svg`,
+          caption: 'Dạng triện theo mục 土部 của Thuyết văn, bản truyền lại (không phải hiện vật có niên đại).',
+          source:
+            '汉典 (zdic) 27_5730 · 說文‧土部 · CC0 theo điều khoản zdic · ghi trong changweihua/hanzi-glyphs-svg@0760adb (seal/3F85A). Thay bản Commons Sears (S10133) đã cách ly.',
+          reg: '#20',
+          url: 'https://img.zdic.net/zy/xiaozhuan/27_5730.svg',
+          asset: PUBLIC_BASE + 'di-seal-zdic.svg',
           tags: ['candidate', 'redraw'],
         },
         {
@@ -171,7 +174,7 @@ export const CHAPTER_01 = {
         '日 vẽ lại mặt trời. Khi khắc lên xương hay đồng, hình tròn có thể trở nên tròn hoặc hơi góc cạnh vì dễ khắc. Nét ở giữa giúp phân biệt với một ô khung rỗng. Từ “mặt trời”, nghĩa mở rộng thành “ngày”.',
       storySource: 'CUHK, mục 日',
       caution:
-        'Dự phòng (chưa chọn): 日-bigseal (Liushutong, niên đại không rõ, #12). 日-silk đã xem lại (R1-A6): không có tham chiếu hiện vật, không dùng. Dạng biến thể từ điển cho 日 chưa kiểm được nên chưa bổ sung.',
+        'Dự phòng (chưa chọn): 日-bigseal (Liushutong, niên đại không rõ, #12). 日-silk: không có tham chiếu hiện vật, không dùng. Các dạng #7, #8, #13 từ Commons không còn là điểm dừng (đã thay bằng nguồn zdic có mục lục hiện vật).',
       art: {
         src: '/mnemonic-candidates/ri-sun.webp',
         alt: 'Tranh minh hoạ mặt trời',
@@ -187,29 +190,34 @@ export const CHAPTER_01 = {
           tags: ['candidate'],
         },
         {
-          label: 'Kim văn giữa Tây Chu',
-          caption: 'Dạng đúc trên 師虎簋, giữa Tây Chu.',
-          source: 'Sinica 32.EE8F · Sears b09941 · CC0 (trang). Cần kiểm khớp tệp–tham chiếu.',
-          reg: '#7',
-          url: `${C}日-bronze.svg`,
-          tags: ['candidate', 'uncertain'],
+          label: 'Kim văn cuối Tây Chu',
+          caption: 'Dạng đúc trên 小克鼎 (集成2798), cuối Tây Chu (theo mục lục nguồn).',
+          source:
+            '汉典 32_EE93 · 集成2798 西周晚期 · CC0 theo điều khoản zdic · @0760adb (bronze/3129). Thay 日-bronze Commons (Sears b09941) đã cách ly.',
+          reg: '#21',
+          url: 'https://img.zdic.net/zy/jinwen/32_EE93.svg',
+          asset: PUBLIC_BASE + 'ri-bronze-zdic.svg',
+          tags: ['candidate'],
         },
         {
           label: 'Triện (Thuyết văn)',
-          caption: 'Dạng triện theo Thuyết văn, mẫu truyền lại.',
-          source: 'Sinica 27.65E5 · Sears s04780 · không phải hiện vật Tần có niên đại.',
-          reg: '#8',
-          url: `${C}日-seal.svg`,
+          caption: 'Dạng triện theo mục 日部 của Thuyết văn, bản truyền lại.',
+          source:
+            '汉典 27_65E5 · 說文‧日部 · CC0 theo điều khoản zdic · @0760adb (seal/3E2F3). Không có niên đại hiện vật. Thay 日-seal Commons (Sears s04780) đã cách ly.',
+          reg: '#22',
+          url: 'https://img.zdic.net/zy/xiaozhuan/27_65E5.svg',
+          asset: PUBLIC_BASE + 'ri-seal-zdic.svg',
           tags: ['candidate', 'redraw'],
         },
         {
-          label: 'Lệ thư kiểu Thanh',
-          caption: 'Dạng lệ thư theo phong cách đời Thanh, vẽ lại.',
+          label: 'Lệ thư thời Tân Mãng',
+          caption: 'Dạng lệ thư trên 新鈞權 (quyền cân thời Tân Mãng).',
           source:
-            'Lee Sau Dan (theo lịch sử tệp) · PD khai báo · hiện vật không rõ, không suy ra niên đại.',
-          reg: '#13',
-          url: `${C}Character_Ri4_Cler.svg`,
-          tags: ['candidate', 'redraw'],
+            '汉典 92_ED21 · 新鈞權 新莽 · CC0 theo điều khoản zdic · @0760adb (clerical/3669). Thay bản “kiểu Thanh” không rõ hiện vật.',
+          reg: '#23',
+          url: 'https://img.zdic.net/zy/lishu/92_ED21.svg',
+          asset: PUBLIC_BASE + 'ri-clerical-zdic.svg',
+          tags: ['candidate'],
         },
         modern('日'),
       ],
@@ -222,7 +230,7 @@ export const CHAPTER_01 = {
         '月 lấy hình trăng lưỡi liềm hoặc bán nguyệt. Trăng tròn rồi khuyết theo chu kỳ, nên chữ còn chỉ “tháng”. Ở dạng cổ, 月 và 夕 (buổi tối) có thể trông gần nhau; sự phân biệt rõ ràng đến muộn hơn. Vì vậy, đừng vội đọc các dạng cổ bên dưới như một chuỗi tiến hoá.',
       storySource: 'CUHK, mục 月',
       caution:
-        'Hai dạng giáp cốt cùng thời Thương: thứ tự giữa chúng không được ngụ ý. Dạng Sở là điểm yếu nhất — nếu không xác nhận được hiện vật thì thay hoặc bỏ.',
+        'Giáp cốt 月-oracle-2 (賓組, #16) đã rời khỏi 5 điểm dừng nhưng vẫn là dự phòng trong kho tư liệu. 月-silk (#17) và bản “kiểu Thanh” (#14) không còn là điểm dừng. Thứ tự các dạng không ngụ ý phái sinh.',
       art: {
         src: '/mnemonic-candidates/yue-moon.webp',
         alt: 'Tranh minh hoạ mặt trăng',
@@ -238,30 +246,34 @@ export const CHAPTER_01 = {
           tags: ['candidate'],
         },
         {
-          label: 'Giáp cốt (賓組)',
-          caption: 'Một dạng giáp cốt thời Thương khác, nhóm 賓.',
+          label: 'Kim văn cuối Tây Chu',
+          caption: 'Dạng đúc trên 克鎛 (集成209), cuối Tây Chu (theo mục lục nguồn).',
           source:
-            'Wargaz 2018-08-30 · Sinica 42.EEB0 乙6819 合4611 · CC0/PD. Cùng mã Sinica với #9 nhưng tham chiếu khác — đối chiếu khi duyệt.',
-          reg: '#16',
-          url: `${C}月-oracle-2.svg`,
+            '汉典 32_F035 · 集成209 西周晚期 · CC0 theo điều khoản zdic · @0760adb (bronze/3250).',
+          reg: '#24',
+          url: 'https://img.zdic.net/zy/jinwen/32_F035.svg',
+          asset: PUBLIC_BASE + 'yue-bronze-zdic.svg',
           tags: ['candidate'],
         },
         {
-          label: 'Dạng Sở (lụa/giản)',
-          caption: 'Dạng chữ cổ vùng Sở, từ nhóm lụa/thẻ tre.',
+          label: 'Triện (Thuyết văn)',
+          caption: 'Dạng triện theo mục 月部 của Thuyết văn, bản truyền lại.',
           source:
-            'Thẻ public-domain ancient-script. Hiện vật và người đóng góp chưa xác nhận; không ghi niên đại chính xác.',
-          reg: '#17',
-          url: `${C}月-silk.svg`,
-          tags: ['candidate', 'uncertain'],
+            '汉典 27_6708 · 說文‧月部 · CC0 theo điều khoản zdic · @0760adb (seal/3E37E). Không có niên đại hiện vật.',
+          reg: '#25',
+          url: 'https://img.zdic.net/zy/xiaozhuan/27_6708.svg',
+          asset: PUBLIC_BASE + 'yue-seal-zdic.svg',
+          tags: ['candidate', 'redraw'],
         },
         {
-          label: 'Lệ thư kiểu Thanh',
-          caption: 'Dạng lệ thư theo phong cách đời Thanh, vẽ lại.',
-          source: 'Lee Sau Dan (theo lịch sử tệp) · PD khai báo · hiện vật không rõ.',
-          reg: '#14',
-          url: `${C}Character_Yue4_Cler.svg`,
-          tags: ['candidate', 'redraw'],
+          label: 'Lệ thư Đông Hán',
+          caption: 'Dạng lệ thư trên bia 袁安碑, Đông Hán (theo mục lục nguồn).',
+          source:
+            '汉典 92_EE9F · 袁安碑 東漢 · CC0 theo điều khoản zdic · @0760adb (clerical/3847). Thay 月-silk và bản “kiểu Thanh” đã cách ly.',
+          reg: '#26',
+          url: 'https://img.zdic.net/zy/lishu/92_EE9F.svg',
+          asset: PUBLIC_BASE + 'yue-clerical-zdic.svg',
+          tags: ['candidate'],
         },
         modern('月'),
       ],
@@ -276,20 +288,7 @@ export const CHAPTER_01 = {
  */
 const PB = PRIVATE_BASE;
 const LOCAL_ASSETS: Record<string, string> = {
-  '天-oracle.svg': PB + 'tian-oracle.svg',
-  '天-bronze-shang.svg': PB + 'tian-bronze-shang.svg',
-  '天-seal.svg': PB + 'tian-seal.svg',
-  '天-clerical-han.svg': PB + 'tian-clerical-han.svg',
-  '地-bronze.svg': PB + 'di-bronze.svg',
-  '地-seal.svg': PB + 'di-seal.svg',
-  '日-oracle.svg': PB + 'ri-oracle.svg',
-  '日-bronze.svg': PB + 'ri-bronze.svg',
-  '日-seal.svg': PB + 'ri-seal.svg',
-  'Character_Ri4_Cler.svg': PB + 'ri-clerical-qing.svg',
-  '月-oracle.svg': PB + 'yue-oracle.svg',
-  '月-oracle-2.svg': PB + 'yue-oracle-2.svg',
-  '月-silk.svg': PB + 'yue-silk.svg',
-  'Character_Yue4_Cler.svg': PB + 'yue-clerical-qing.svg',
+  // R1-A7: no chapter-01 stop needs a private artifact any more (天-seal etc. stay staged, unused).
 };
 /**
  * R1-A5 ACTIVATED (public, normal runtime): only files whose Commons page (opened via the Commons API on 2026-12-04)
@@ -297,7 +296,6 @@ const LOCAL_ASSETS: Record<string, string> = {
  * which do not depend on a Sears permission. Served as strict-allow-list DERIVED copies (public/hanzi-discovery/,
  * hashes in MANIFEST.txt); original bytes stay in docs/artifacts/r1a1-staging/. Still candidates pending owner visual approval.
  */
-const PUBLIC_BASE = '/hanzi-discovery/';
 export const ACTIVATED_ASSETS: Record<string, string> = {
   '天-oracle.svg': PUBLIC_BASE + 'tian-oracle.svg',
   '天-bronze-shang.svg': PUBLIC_BASE + 'tian-bronze-shang.svg',
@@ -305,7 +303,14 @@ export const ACTIVATED_ASSETS: Record<string, string> = {
   '地-bronze.svg': PUBLIC_BASE + 'di-bronze.svg',
   '日-oracle.svg': PUBLIC_BASE + 'ri-oracle.svg',
   '月-oracle.svg': PUBLIC_BASE + 'yue-oracle.svg',
-  '月-oracle-2.svg': PUBLIC_BASE + 'yue-oracle-2.svg',
+  // R1-A7: zdic-sourced (changweihua/hanzi-glyphs-svg@0760adb), keyed by zdic source id
+  'zdic:27_5730': PUBLIC_BASE + 'di-seal-zdic.svg',
+  'zdic:32_EE93': PUBLIC_BASE + 'ri-bronze-zdic.svg',
+  'zdic:27_65E5': PUBLIC_BASE + 'ri-seal-zdic.svg',
+  'zdic:92_ED21': PUBLIC_BASE + 'ri-clerical-zdic.svg',
+  'zdic:32_F035': PUBLIC_BASE + 'yue-bronze-zdic.svg',
+  'zdic:27_6708': PUBLIC_BASE + 'yue-seal-zdic.svg',
+  'zdic:92_EE9F': PUBLIC_BASE + 'yue-clerical-zdic.svg',
 };
 for (const ch of CHAPTER_01.chars) {
   for (const st of ch.stops) {
