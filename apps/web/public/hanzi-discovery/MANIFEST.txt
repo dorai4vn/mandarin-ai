@@ -41,3 +41,7 @@ fcab3187a7af463dec5358981bf17b59f27bb4e2fdc5c5bcc167a86868f9e800  zi-oracle-comm
 R1-A12 (2026-12-04): QUARANTINE. 6 chapter-02 Sears-permission copies and 12 chapter-03 zdic copies were REMOVED from public/ (rights unresolved; they are served only by the private review harness from docs/artifacts/, never by the app). Chapter-03 水 stop 2 and 火 stop 2 now use Commons files whose page states Sinica CC0 (originals byte-identical in docs/artifacts/r1a3-staging/, SHA-1 == Commons API SHA-1 checked 2026-12-04; derived with the strict sanitizer):
 a1c748eaa34333173fff777c1e6cc454b89e7c43bc028c7e36e8543f6ccf5711  shui-oracle-commons.svg  (original sha256 99eeea8d28a2407d8ac9ec484eb58857259c697caf891364f6ef9d995c8e5e18)
 d930022efba23f68865715ad5f2a48dcdeaae61e097acf2e01ecdd8909bb5260  huo-oracle-commons.svg  (original sha256 437b0aa285272da84b8fce602395d63d9a56afd31825ffedf9ce0f5b8049f97f)
+
+R1-A14 (2026-12-05): chapter 02 子 — 2 Hán lệ tự nguyên PD files (Commons, PacmanD 2026-10-18) replace 2 quarantined Sears stops. Originals byte-identical in docs/artifacts/r1a14-commons/ (SHA-1 == Commons API SHA-1, checked 2026-12-05). Commons rate-limited (HTTP 429) after 2 downloads; remaining candidate files NOT fetched.
+077e4d34b3fe4d821f9641875bda507beec64fd6e0e4aae4fe084c4b696ae086  zi-lishu-1.svg  (original sha256 077e4d34b3fe4d821f9641875bda507beec64fd6e0e4aae4fe084c4b696ae086)
+a0f18cef6201b9d42d0bf35089f754a9ac857d11997f065d8868188cd68075d4  zi-lishu-2.svg  (original sha256 a0f18cef6201b9d42d0bf35089f754a9ac857d11997f065d8868188cd68075d4)

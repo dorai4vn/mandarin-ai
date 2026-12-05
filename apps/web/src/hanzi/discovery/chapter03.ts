@@ -90,8 +90,9 @@ export const CHAPTER_03 = {
       pinyin: 'shān',
       meaning: 'núi',
       story:
-        'Theo cách giải thích thường gặp, dạng cổ của 山 vẽ các đỉnh núi nhô lên. Các mẫu dưới đây đến từ nguồn khác nhau và không nhất thiết sinh ra nhau.',
-      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+        'Theo CUHK, 山 vẽ nhiều đỉnh núi đứng cạnh nhau; một số dạng giáp cốt trông gần giống chữ 火, nên cần nhìn kỹ từng mẫu. Các mẫu dưới đây không phải một chuỗi tiến hoá.',
+      storySource:
+        'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B1%B1 (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
       caution: `${NOTE} Mẫu kim văn là chữ 山 trong tên khí 山簋.`,
       stops: [
         jgw('shan', '678', 'Ba đỉnh nhô lên, dạng chuẩn hoá của bộ JGW.'),
@@ -127,8 +128,9 @@ export const CHAPTER_03 = {
       pinyin: 'shuǐ',
       meaning: 'nước',
       story:
-        'Theo cách giải thích thường gặp, dạng cổ của 水 gợi dòng nước chảy với những giọt nhỏ hai bên. Các mẫu dưới đây là cách viết riêng, không phải một chuỗi tiến hoá.',
-      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+        'Theo CUHK, 水 là dòng chảy ở giữa với các chấm nước hai bên; số chấm thay đổi tuỳ mẫu. Các mẫu dưới đây là cách viết riêng, không phải một chuỗi tiến hoá.',
+      storySource:
+        'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%B0%B4 (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
       caution: NOTE,
       stops: [
         jgw('shui', '772', 'Dòng chảy ở giữa, các nét nhỏ hai bên.'),
@@ -162,8 +164,9 @@ export const CHAPTER_03 = {
       pinyin: 'huǒ',
       meaning: 'lửa',
       story:
-        'Theo cách giải thích thường gặp, dạng cổ của 火 gợi ngọn lửa bốc lên. Các mẫu dưới đây là cách viết riêng, không nhất thiết sinh ra nhau.',
-      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+        'Theo CUHK, 火 vẽ ngọn lửa bốc lên, thường có các chấm tia lửa, và có dạng dễ lẫn với 山. CUHK ghi chưa thấy 火 đứng riêng trong kim văn; đây là nhận xét của nguồn đó, không khẳng định là tuyệt đối.',
+      storySource:
+        'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
       caution: `${NOTE} Nguồn đã pin không có mẫu kim văn đứng riêng của 火 (chỉ có 火 làm bộ phận của chữ khác), nên không suy đoán dạng kim văn.`,
       stops: [
         jgw('huo', '732', 'Ngọn lửa bốc lên, dạng chuẩn hoá của bộ JGW.'),
@@ -197,8 +200,9 @@ export const CHAPTER_03 = {
       pinyin: 'mù',
       meaning: 'cây, gỗ',
       story:
-        'Theo cách giải thích thường gặp, dạng cổ của 木 gợi một thân cây có cành và rễ. Các mẫu dưới đây là cách viết riêng, không phải một chuỗi tiến hoá.',
-      storySource: 'Nháp, chưa đối chiếu CUHK (chưa mở nguồn)',
+        'Theo CUHK, 木 vẽ cây với cành ở trên và rễ ở dưới. Các mẫu dưới đây là cách viết riêng từ nguồn khác nhau, không phải một chuỗi tiến hoá.',
+      storySource:
+        'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%9C%A8 (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
       caution: NOTE,
       stops: [
         jgw('mu3', '428', 'Thân, cành và rễ, dạng chuẩn hoá của bộ JGW.'),

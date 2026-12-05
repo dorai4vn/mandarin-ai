@@ -8,9 +8,10 @@ import { deriveReviewSvg } from './privateAssets';
 const PUB = join(process.cwd(), 'public/hanzi-discovery');
 const UP = join(process.cwd(), '../../docs/artifacts/r1a8-upstream');
 
+const LISHU = join(process.cwd(), '../../docs/artifacts/r1a14-commons');
 const STAGE = join(process.cwd(), '../../docs/artifacts/r1a2-staging');
 /** Exact expected stop → public derived asset mapping (glyph:1-based stop) and its original (upstream JGW or staged Commons). */
-const COMMONS: Record<string, [string, 'sinica' | 'sears']> = {
+const COMMONS: Record<string, [string, 'sinica' | 'sears' | 'lishu']> = {
   '人:2': ['ren-bronze', 'sinica'],
   '人:3': ['ren-seal', 'sinica'],
   '人:4': ['ren-silk', 'sinica'],
@@ -21,8 +22,8 @@ const COMMONS: Record<string, [string, 'sinica' | 'sears']> = {
   '母:3': ['mu-seal', 'sears'],
   '母:4': ['mu-bigseal', 'sears'],
   '子:2': ['zi-oracle', 'sinica'],
-  '子:3': ['zi-bronze', 'sears'],
-  '子:4': ['zi-seal', 'sears'],
+  '子:3': ['zi-lishu-1', 'lishu'],
+  '子:4': ['zi-lishu-2', 'lishu'],
 };
 /** derived public name -> Commons original in docs/artifacts/r1a2-staging */
 const ORIG: Record<string, string> = {
@@ -36,8 +37,6 @@ const ORIG: Record<string, string> = {
   'mu-seal-commons.svg': '母-seal.svg',
   'mu-bigseal-commons.svg': '母-bigseal.svg',
   'zi-oracle-commons.svg': '子-oracle.svg',
-  'zi-bronze-commons.svg': '子-bronze.svg',
-  'zi-seal-commons.svg': '子-seal.svg',
 };
 /** SHA-1 reported by the Commons API for the same files (2026-12-04). */
 const COMMONS_SHA1: Record<string, string> = {
@@ -51,8 +50,6 @@ const COMMONS_SHA1: Record<string, string> = {
   '母-seal.svg': '4038ef4b34783ee7171eb53a4486b75debe6b683',
   '母-bigseal.svg': 'c47fb7155db9e6c351fd19add2a6a346d3439bbf',
   '子-oracle.svg': 'dde444a1a3dd14be727fecf5e074d63a0ebecc19',
-  '子-bronze.svg': 'fe4239249e124f1717354d688986222504a9c36a',
-  '子-seal.svg': '03f5f76958c9517e091e507891e5fc867c92f702',
 };
 const EXPECTED: Record<string, string> = {};
 for (const [g, k] of [
@@ -67,7 +64,9 @@ for (const [g, k] of [
     EXPECTED[`${g}:${n}`] =
       rights === 'sears'
         ? `/hanzi-discovery-private/${PRIVATE_FILE[ORIG[`${slug}-commons.svg`]!]!}`
-        : `/hanzi-discovery/${slug}-commons.svg`;
+        : rights === 'lishu'
+          ? `/hanzi-discovery/${slug}.svg`
+          : `/hanzi-discovery/${slug}-commons.svg`;
   }
 }
 
@@ -119,7 +118,7 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
         else expect(s.source).not.toMatch(/chặn phát hành/);
       });
     }
-    expect(Object.values(COMMONS).filter(([, r]) => r === 'sears')).toHaveLength(6);
+    expect(Object.values(COMMONS).filter(([, r]) => r === 'sears')).toHaveLength(4);
   });
 
   it('public copies: MANIFEST hash matches, derived from byte-identical originals (JGW upstream / staged Commons), real path data', () => {
@@ -128,7 +127,9 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
       const f = pub.replace('/hanzi-discovery/', '');
       const raw = f.endsWith('-jgw.svg')
         ? readFileSync(join(UP, f.replace(/-jgw\.svg$/, '.svg')))
-        : readFileSync(join(STAGE, ORIG[f]!));
+        : f.includes('-lishu-')
+          ? readFileSync(join(LISHU, f))
+          : readFileSync(join(STAGE, ORIG[f]!));
       const bytes = readFileSync(join(PUB, f));
       const h = (b: Buffer) => createHash('sha256').update(b).digest('hex');
       expect(manifest, f).toContain(`${h(bytes)}  ${f}  (original sha256 ${h(raw)})`);
