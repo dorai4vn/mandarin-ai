@@ -1,5 +1,12 @@
 'use client';
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { HanziText, Pinyin } from '@/components/Hanzi';
 import { PageHeader } from '@/components/ui';
 import {
@@ -11,7 +18,33 @@ import {
   type StopTag,
 } from './chapter01';
 import { ARTWORK, ART_BASE, type DiscoveryArt } from './artwork';
+import {
+  learnerArtCaption,
+  learnerLead,
+  learnerStopSource,
+  learnerStorySource,
+} from './learnerView';
 import v from './variants.module.css';
+
+/**
+ * Browsers never start a mouse text-selection inside a native <button>, so cards and timeline stops
+ * (which carry the Hanzi, pinyin, meaning and stop label) are focusable div widgets with the same ARIA
+ * and keyboard behaviour. A press-drag-release (text selection) must not trigger the action.
+ */
+let downAt: { x: number; y: number } | null = null;
+const markDown = (e: PointerEvent<HTMLElement>) => {
+  downAt = { x: e.clientX, y: e.clientY };
+};
+/** True when the pointer travelled between press and release (a text-selection drag, not a click). */
+const wasDrag = (e: MouseEvent<HTMLElement>) =>
+  !!downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4;
+/** Enter/Space activate, like a button. */
+const activateKey = (e: KeyboardEvent<HTMLElement>, act: () => void) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    act();
+  }
+};
 
 /** Unified review navigation across the three approved chapters (12 characters). */
 export const CHAPTER_NAV = [
@@ -233,7 +266,7 @@ function StopPanel({
             Nguồn &amp; ghi chú{stop.reg ? ` (${stop.reg})` : ''}
           </summary>
           <p className="text-fg-subtle" data-testid="discovery-source">
-            <Zh>{stop.source}</Zh>
+            <Zh>{learner ? learnerStopSource(stop) : stop.source}</Zh>
             {stop.url && (
               <>
                 {' '}
@@ -257,7 +290,7 @@ function StopPanel({
 /** Roving-tabindex tablist: ←/→/Home/End move selection; scroll-snap on mobile; smooth only if motion allowed. */
 function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
   const [i, setI] = useState(0);
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
   const n = c.stops.length;
   const go = (k: number) => {
     setI(k);
@@ -269,7 +302,7 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   };
-  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const map: Record<string, number> = {
       ArrowRight: (i + 1) % n,
       ArrowLeft: (i + n - 1) % n,
@@ -279,7 +312,9 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
     if (e.key in map) {
       e.preventDefault();
       go(map[e.key]!);
+      return;
     }
+    activateKey(e, () => go(Number(e.currentTarget.dataset.k)));
   };
   return (
     <>
@@ -291,21 +326,24 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
         className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 motion-safe:scroll-smooth md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0"
       >
         {c.stops.map((s, k) => (
-          <button
+          <div
             key={s.label}
             ref={(el) => {
               refs.current[k] = el;
             }}
-            type="button"
+            data-k={k}
             role="tab"
             aria-selected={k === i}
             aria-controls="discovery-panel"
             tabIndex={k === i ? 0 : -1}
             data-testid={`discovery-stop-${k + 1}`}
             aria-label={`${c.glyph}: điểm ${k + 1}/${n}, ${s.label}`}
-            onClick={() => go(k)}
+            onPointerDown={markDown}
+            onClick={(e) => {
+              if (!wasDrag(e)) go(k);
+            }}
             onKeyDown={onKey}
-            className={`w-[8.5rem] shrink-0 snap-center rounded-2xl border-2 bg-surface p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:w-auto ${
+            className={`w-[8.5rem] shrink-0 snap-center cursor-pointer rounded-2xl border-2 bg-surface p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:w-auto ${
               k === i ? 'border-primary' : 'border-line'
             }`}
           >
@@ -313,7 +351,7 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
             <span className="mt-2 block text-xs font-semibold leading-tight text-fg">
               <Zh>{s.label}</Zh>
             </span>
-          </button>
+          </div>
         ))}
       </div>
       <StopPanel stop={c.stops[i]!} n={i + 1} total={n} learner={learner} />
@@ -322,7 +360,9 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
 }
 
 /** Illustration layer (separate from the historical-glyph layer). Missing art is a compact honest note, never a placeholder block. */
-function ArtFigure({ art }: { art: DiscoveryArt }) {
+function ArtFigure({ art, learner }: { art: DiscoveryArt; learner: boolean }) {
+  const cap = learner ? learnerArtCaption(art) : null;
+  if (learner && !cap) return null;
   if (art.kind === 'none')
     return (
       <p
@@ -344,13 +384,24 @@ function ArtFigure({ art }: { art: DiscoveryArt }) {
         loading="lazy"
       />
       <figcaption className="mt-1 max-w-[20rem] md:max-w-[16rem] text-xs text-fg-muted">
-        <strong className="text-fg">
-          Lớp tranh minh hoạ{art.kind === 'related' ? ' · liên quan nghĩa' : ''}
-        </strong>
-        <details className="mt-0.5">
-          <summary className="cursor-pointer py-1 text-fg-subtle">Ghi chú tranh</summary>
-          {art.note}
-        </details>
+        {cap ? (
+          <>
+            <strong className="text-fg">
+              <Zh>{cap.title}</Zh>
+            </strong>
+            <span className="block">{cap.note}</span>
+          </>
+        ) : (
+          <>
+            <strong className="text-fg">
+              Lớp tranh minh hoạ{art.kind === 'related' ? ' · liên quan nghĩa' : ''}
+            </strong>
+            <details className="mt-0.5">
+              <summary className="cursor-pointer py-1 text-fg-subtle">Ghi chú tranh</summary>
+              {art.note}
+            </details>
+          </>
+        )}
       </figcaption>
     </figure>
   );
@@ -362,7 +413,7 @@ function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
       aria-labelledby={`discovery-h-${c.glyph}`}
       data-testid="discovery-detail"
       data-glyph={c.glyph}
-      className="min-w-0"
+      className="min-w-0 select-text"
     >
       <div className="grid gap-4 md:grid-cols-[1fr_16rem] md:items-start">
         <div className="flex items-center gap-4 rounded-3xl bg-sunken p-4 md:p-6">
@@ -380,7 +431,10 @@ function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
             <p className="text-fg-muted">{c.meaning}</p>
           </div>
         </div>
-        <ArtFigure art={ARTWORK[c.glyph] ?? { kind: 'none', note: 'Chưa đăng ký tranh.' }} />
+        <ArtFigure
+          art={ARTWORK[c.glyph] ?? { kind: 'none', note: 'Chưa đăng ký tranh.' }}
+          learner={learner}
+        />
       </div>
 
       <div className="mt-4 rounded-2xl bg-primary-subtle p-4" data-testid="discovery-story">
@@ -388,14 +442,14 @@ function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
         <p className="mt-1 max-w-prose text-fg">
           <Zh>{c.story}</Zh>
         </p>
-        <p className="mt-2 text-xs text-fg-muted">
+        <p className="mt-2 text-xs text-fg-muted" data-testid="discovery-story-source">
           Nguồn:{' '}
           <Zh>
             {learner
-              ? c.storySource.replace(/\s*\([^)]*issue #\d+[^)]*\)/g, ' (diễn giải lại)')
-              : c.storySource}
+              ? learnerStorySource(c)
+              : c.storySource.replace(/\s*\([^)]*issue #\d+[^)]*\)/g, ' (diễn giải lại)')}
           </Zh>
-          {learner ? ' · nội dung đang được hoàn thiện.' : ' · bản nháp, chờ chủ dự án duyệt.'}
+          {learner ? '.' : ' · bản nháp, chờ chủ dự án duyệt.'}
         </p>
       </div>
 
@@ -437,6 +491,13 @@ export function DiscoveryPreview({
       .map((s) => ({ glyph: ch.glyph, label: s.label, url: s.url! })),
   );
   const c = chars[sel]!;
+  const pick = (i: number) => {
+    setSel(i);
+    detail.current?.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
   return (
     <div data-testid="discovery-preview" className="min-w-0 max-w-full">
       <ChapterNav num={num} onSelect={onChapter} />
@@ -444,7 +505,7 @@ export function DiscoveryPreview({
         <div className="mb-4" data-testid="discovery-chapter-head">
           <p className="text-xs font-medium text-fg-subtle">Chương {num}</p>
           <h2 className="text-xl font-bold text-fg">{chapter.title}</h2>
-          <p className="text-sm text-fg-muted">{chapter.lead}</p>
+          <p className="text-sm text-fg-muted">{learnerLead(chapter.lead)}</p>
         </div>
       ) : (
         <>
@@ -466,21 +527,18 @@ export function DiscoveryPreview({
       >
         {chars.map((ch, i) => (
           <li key={ch.glyph}>
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               data-testid={`discovery-card-${ch.glyph}`}
               aria-pressed={i === sel}
               aria-label={`${ch.glyph}, ${ch.pinyin}, ${ch.meaning}`}
-              onClick={() => {
-                setSel(i);
-                detail.current?.scrollIntoView({
-                  block: 'start',
-                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'auto'
-                    : 'smooth',
-                });
+              onKeyDown={(e) => activateKey(e, () => pick(i))}
+              onPointerDown={markDown}
+              onClick={(e) => {
+                if (!wasDrag(e)) pick(i);
               }}
-              className={`${TONES[i % TONES.length]} flex min-h-[44px] w-full flex-col items-center rounded-2xl border-2 px-3 py-4 text-center motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+              className={`${TONES[i % TONES.length]} flex min-h-[44px] cursor-pointer w-full flex-col items-center rounded-2xl border-2 px-3 py-4 text-center motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                 i === sel ? 'border-primary' : 'border-transparent'
               }`}
             >
@@ -491,7 +549,7 @@ export function DiscoveryPreview({
                 <Pinyin>{ch.pinyin}</Pinyin>
               </span>
               <span className="text-xs text-fg-muted">{ch.meaning}</span>
-            </button>
+            </div>
           </li>
         ))}
       </ul>
