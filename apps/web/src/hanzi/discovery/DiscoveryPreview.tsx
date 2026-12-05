@@ -389,7 +389,12 @@ function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
           <Zh>{c.story}</Zh>
         </p>
         <p className="mt-2 text-xs text-fg-muted">
-          Nguồn: <Zh>{c.storySource}</Zh>
+          Nguồn:{' '}
+          <Zh>
+            {learner
+              ? c.storySource.replace(/\s*\([^)]*issue #\d+[^)]*\)/g, ' (diễn giải lại)')
+              : c.storySource}
+          </Zh>
           {learner ? ' · nội dung đang được hoàn thiện.' : ' · bản nháp, chờ chủ dự án duyệt.'}
         </p>
       </div>
@@ -399,7 +404,7 @@ function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
         Các dạng có thể chồng lấn thời gian; không phải chuỗi sinh ra nhau.
       </p>
       <Timeline c={c} learner={learner} />
-      {c.caution && (
+      {c.caution && !learner && (
         <p className="mt-2 text-sm text-fg-muted">
           <Zh>{c.caution}</Zh>
         </p>
