@@ -294,10 +294,10 @@ function ArtFigure({ art }: { art: DiscoveryArt }) {
         alt={art.alt}
         width={512}
         height={512}
-        className="aspect-square w-full max-w-[16rem] rounded-2xl border border-line object-cover"
+        className="aspect-square w-full max-w-[20rem] md:max-w-[16rem] rounded-2xl border border-line object-cover"
         loading="lazy"
       />
-      <figcaption className="mt-1 max-w-[16rem] text-xs text-fg-muted">
+      <figcaption className="mt-1 max-w-[20rem] md:max-w-[16rem] text-xs text-fg-muted">
         <strong className="text-fg">
           Lớp tranh minh hoạ{art.kind === 'related' ? ' · liên quan nghĩa' : ''}
         </strong>
