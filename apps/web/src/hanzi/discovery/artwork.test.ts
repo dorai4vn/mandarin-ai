@@ -17,7 +17,9 @@ describe('discovery artwork register', () => {
       else {
         expect(a.file || a.src, g).toBeTruthy();
         expect(a.alt, g).toBeTruthy();
-        expect(existsSync(join(process.cwd(), 'public', a.src ?? ART_BASE + a.file!)), g).toBe(true);
+        expect(existsSync(join(process.cwd(), 'public', a.src ?? ART_BASE + a.file!)), g).toBe(
+          true,
+        );
       }
     }
   });

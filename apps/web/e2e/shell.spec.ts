@@ -333,6 +333,17 @@ test('sidebar footer: theme toggle aligns with collapse row; cycles system/light
   // Five bottom-of-sidebar controls keep their accessible names (sync + theme + collapse).
   await expect(theme).toHaveAccessibleName(/^Giao diện: .+\. Nhấn để chuyển sang .+/);
 
+  // aria-expanded is omitted until hydration and follows React state one commit behind the CSS
+  // (media query / data-sidebar), so wait for it to settle before reading geometry.
+  await expect(toggle).toHaveAttribute('aria-expanded', /^(true|false)$/);
+  const settledNav = await box(nav);
+  await expect
+    .poll(
+      async () =>
+        ((await toggle.getAttribute('aria-expanded')) === 'true') === settledNav.width > 150,
+    )
+    .toBe(true);
+
   const expectedNames = [/Theo hệ thống.*Sáng/, /Sáng.*Tối/, /Tối.*Theo hệ thống/];
   for (let i = 0; i < 3; i++) {
     await expect(theme).toHaveAccessibleName(expectedNames[i]!);
@@ -364,7 +375,9 @@ test('sidebar footer: theme toggle aligns with collapse row; cycles system/light
 
   if (cls === 'desktop') {
     // Also verify the opposite collapse state (expanded ↔ collapsed) once.
+    const before = await toggle.getAttribute('aria-expanded');
     await toggle.click();
+    await expect(toggle).not.toHaveAttribute('aria-expanded', before ?? '');
     const expanded = (await toggle.getAttribute('aria-expanded')) === 'true';
     const tIcon = await box(theme.locator('svg'));
     const cIcon = await box(toggle.locator('svg'));

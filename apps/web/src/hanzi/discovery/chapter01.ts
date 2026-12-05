@@ -75,7 +75,8 @@ export const CHAPTER_01 = {
       stops: [
         {
           label: 'Giáp cốt',
-          caption: 'Dạng giáp cốt (Sinica 乙6390). Niên đại Thương hay Chu chưa chắc: tệp tự mâu thuẫn, nên không ghi thời kỳ.',
+          caption:
+            'Dạng giáp cốt (Sinica 乙6390). Niên đại Thương hay Chu chưa chắc: tệp tự mâu thuẫn, nên không ghi thời kỳ.',
           source:
             'Sinica 41.E045 乙6390 合22103 午組 · PD (người tải). Chú thích tệp ghi Chu, mô tả ghi Thương — mâu thuẫn; ngay cả nhãn “午組” cũng chưa kiểm độc lập. Không dùng niên đại trong nhãn.',
           reg: '#1',
@@ -248,7 +249,8 @@ export const CHAPTER_01 = {
         {
           label: 'Giáp cốt (賓組)',
           caption: 'Dạng khắc trên giáp cốt thời Thương, nhóm 賓.',
-          source: 'Sinica 42.EEB0 乙6819 合4611 · Commons 月-oracle-2.svg (Wargaz, 2018-08-30): CC0/PD, bản vẽ lại.',
+          source:
+            'Sinica 42.EEB0 乙6819 合4611 · Commons 月-oracle-2.svg (Wargaz, 2018-08-30): CC0/PD, bản vẽ lại.',
           reg: '#16',
           url: `${C}月-oracle-2.svg`,
           asset: PUBLIC_BASE + 'yue-oracle-2.svg',
