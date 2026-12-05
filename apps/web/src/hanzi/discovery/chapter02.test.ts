@@ -9,6 +9,7 @@ const PUB = join(process.cwd(), 'public/hanzi-discovery');
 const UP = join(process.cwd(), '../../docs/artifacts/r1a8-upstream');
 
 const LISHU = join(process.cwd(), '../../docs/artifacts/r1a14-commons');
+const LISHU2 = join(process.cwd(), '../../docs/artifacts/r1a15-commons');
 const STAGE = join(process.cwd(), '../../docs/artifacts/r1a2-staging');
 /** Exact expected stop → public derived asset mapping (glyph:1-based stop) and its original (upstream JGW or staged Commons). */
 const COMMONS: Record<string, [string, 'sinica' | 'sears' | 'lishu']> = {
@@ -16,8 +17,8 @@ const COMMONS: Record<string, [string, 'sinica' | 'sears' | 'lishu']> = {
   '人:3': ['ren-seal', 'sinica'],
   '人:4': ['ren-silk', 'sinica'],
   '父:2': ['fu-oracle', 'sinica'],
-  '父:3': ['fu-bronze', 'sears'],
-  '父:4': ['fu-seal', 'sears'],
+  '父:3': ['fu-lishu-1', 'lishu'],
+  '父:4': ['fu-lishu-2', 'lishu'],
   '母:2': ['mu-oracle', 'sinica'],
   '母:3': ['mu-seal', 'sears'],
   '母:4': ['mu-bigseal', 'sears'],
@@ -31,8 +32,6 @@ const ORIG: Record<string, string> = {
   'ren-seal-commons.svg': '人-seal.svg',
   'ren-silk-commons.svg': '人-silk.svg',
   'fu-oracle-commons.svg': '父-oracle.svg',
-  'fu-bronze-commons.svg': '父-bronze.svg',
-  'fu-seal-commons.svg': '父-seal.svg',
   'mu-oracle-commons.svg': '母-oracle.svg',
   'mu-seal-commons.svg': '母-seal.svg',
   'mu-bigseal-commons.svg': '母-bigseal.svg',
@@ -44,8 +43,6 @@ const COMMONS_SHA1: Record<string, string> = {
   '人-seal.svg': 'ccfc88fae5f63a490de55922908d3502d666d0e1',
   '人-silk.svg': '64d84bbfb85a00db81cda2083a22243c43f2410a',
   '父-oracle.svg': '5abd40f35dc242de86be0bf8a7df9f5ff6febbc3',
-  '父-bronze.svg': '6d4a5dded399924f1e43a88ceaf36f349afec79a',
-  '父-seal.svg': 'a1a122c55fa199fa6fa120efa97456a87f6517d8',
   '母-oracle.svg': 'b4bbe402837823ecea9c91f907c0c08c782b9c57',
   '母-seal.svg': '4038ef4b34783ee7171eb53a4486b75debe6b683',
   '母-bigseal.svg': 'c47fb7155db9e6c351fd19add2a6a346d3439bbf',
@@ -118,7 +115,7 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
         else expect(s.source).not.toMatch(/chặn phát hành/);
       });
     }
-    expect(Object.values(COMMONS).filter(([, r]) => r === 'sears')).toHaveLength(4);
+    expect(Object.values(COMMONS).filter(([, r]) => r === 'sears')).toHaveLength(2);
   });
 
   it('public copies: MANIFEST hash matches, derived from byte-identical originals (JGW upstream / staged Commons), real path data', () => {
@@ -128,7 +125,7 @@ describe('chapter02 (人 父 母 子) runtime glyphs', () => {
       const raw = f.endsWith('-jgw.svg')
         ? readFileSync(join(UP, f.replace(/-jgw\.svg$/, '.svg')))
         : f.includes('-lishu-')
-          ? readFileSync(join(LISHU, f))
+          ? readFileSync(join(f.startsWith('fu-') ? LISHU2 : LISHU, f))
           : readFileSync(join(STAGE, ORIG[f]!));
       const bytes = readFileSync(join(PUB, f));
       const h = (b: Buffer) => createHash('sha256').update(b).digest('hex');

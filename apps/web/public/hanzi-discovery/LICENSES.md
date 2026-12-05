@@ -69,3 +69,7 @@ Rights classes (each stop's source note states its class):
 ## R1-A14 (2026-12-05) — 子 Hán lệ (chapter 02)
 
 - `zi-lishu-1.svg` ← Commons 「四庫全書漢隸字源隸書 子 葉3593a 1.svg」 (〈孔廟置卒史碑〉); `zi-lishu-2.svg` ← 「… 子 葉3593a 2.svg」 (〈殽阬碑隂〉). Vectorised by PacmanD 2026-10-18 from the Wenyuange 四庫全書 copy of 婁機《漢隸字源》; Commons licence "Public domain". Book transcription, NOT a rubbing. Original SHA-1 (1853 / 2039 bytes) equals the Commons API value; originals in `docs/artifacts/r1a14-commons/`. Candidates pending owner visual approval; uploader PD claim not independently verified beyond the Commons page.
+
+## R1-A15 (2026-12-05) — 父 Hán lệ (chapter 02)
+
+- `fu-lishu-1.svg` ← Commons 「四庫全書漢隸字源隸書 父 葉3608a 1.svg」 (〈成陽令唐扶頌〉, 2646 bytes); `fu-lishu-2.svg` ← 「… 父 葉3608a 2.svg」 (〈北海相景君碑〉, 2983 bytes). Vectorised by PacmanD (uploaded 2026-10-18) from the Wenyuange 四庫全書 copy of 婁機《漢隸字源》; Commons licence "Public domain". Book transcription, NOT a rubbing. Original SHA-1 equals the Commons API value; originals in `docs/artifacts/r1a15-commons/`. Candidates pending owner visual approval; uploader PD claim not independently verified beyond the Commons page.

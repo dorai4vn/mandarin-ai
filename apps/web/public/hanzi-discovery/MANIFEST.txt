@@ -45,3 +45,7 @@ d930022efba23f68865715ad5f2a48dcdeaae61e097acf2e01ecdd8909bb5260  huo-oracle-com
 R1-A14 (2026-12-05): chapter 02 子 — 2 Hán lệ tự nguyên PD files (Commons, PacmanD 2026-10-18) replace 2 quarantined Sears stops. Originals byte-identical in docs/artifacts/r1a14-commons/ (SHA-1 == Commons API SHA-1, checked 2026-12-05). Commons rate-limited (HTTP 429) after 2 downloads; remaining candidate files NOT fetched.
 077e4d34b3fe4d821f9641875bda507beec64fd6e0e4aae4fe084c4b696ae086  zi-lishu-1.svg  (original sha256 077e4d34b3fe4d821f9641875bda507beec64fd6e0e4aae4fe084c4b696ae086)
 a0f18cef6201b9d42d0bf35089f754a9ac857d11997f065d8868188cd68075d4  zi-lishu-2.svg  (original sha256 a0f18cef6201b9d42d0bf35089f754a9ac857d11997f065d8868188cd68075d4)
+
+R1-A15 (2026-12-05): chapter 02 父 — 2 Hán lệ tự nguyên PD files (Commons, PacmanD 2026-10-18) replace 2 quarantined Sears stops. Originals byte-identical in docs/artifacts/r1a15-commons/ (SHA-1 == Commons API SHA-1, checked 2026-12-05). Commons rate-limited (HTTP 429, Retry-After 1) on the 3rd download; remaining candidates (母 x2, 山 x3, 水 x2, 火 x2, 木 x2) NOT fetched this run.
+4dedaa53441260a4d122c9866a50fc968cc03c235570918d51889fcac889abce  fu-lishu-1.svg  (original sha256 4dedaa53441260a4d122c9866a50fc968cc03c235570918d51889fcac889abce)
+a6b00d6a920fa67cedab1a052d71f0e8c1d95d284fc74beb3acc91dbdcc28bd7  fu-lishu-2.svg  (original sha256 a6b00d6a920fa67cedab1a052d71f0e8c1d95d284fc74beb3acc91dbdcc28bd7)
