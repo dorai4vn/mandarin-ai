@@ -79,7 +79,7 @@ const modern = (g: string): DiscoveryStop => ({
 });
 
 const NOTE =
-  'Mỗi mẫu là một cách viết riêng từ nguồn khác nhau; không suy ra quan hệ phái sinh hay thứ tự thời gian ngoài niên đại ghi trên nguồn. Mẫu zdic có giấy phép chưa xác minh nên bị cách ly (chỉ hiện trong khu review riêng, chặn phát hành).';
+  'Mỗi mẫu là một cách viết riêng từ nguồn khác nhau; không suy ra quan hệ phái sinh hay thứ tự thời gian ngoài niên đại ghi trên nguồn. Mẫu zdic duy nhất còn lại (木, điểm dừng 4) có giấy phép chưa xác minh nên bị cách ly (chỉ hiện trong khu review riêng, chặn phát hành).';
 
 export const CHAPTER_03 = {
   id: 'tu-nhien',
@@ -94,7 +94,7 @@ export const CHAPTER_03 = {
         'Theo CUHK, 山 vẽ nhiều đỉnh núi đứng cạnh nhau; một số dạng giáp cốt trông gần giống chữ 火, nên cần nhìn kỹ từng mẫu. Các mẫu dưới đây không phải một chuỗi tiến hoá.',
       storySource:
         'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B1%B1 (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
-      caution: `${NOTE} Mẫu kim văn là chữ 山 trong tên khí 山簋.`,
+      caution: `${NOTE} Ba mẫu lệ thư là bản chép trong 漢隸字源 từ các bia khác nhau, không phải ảnh bia gốc.`,
       stops: [
         jgw('shan', '678', 'Ba đỉnh nhô lên, dạng chuẩn hoá của bộ JGW.'),
         lishu('shan', 1, '四庫全書漢隸字源隸書 山 葉3453a 1.svg', '樊毅復華下民租碑', '葉3453a'),

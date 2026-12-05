@@ -216,7 +216,7 @@ export const CHAPTER_02 = {
         'Theo CUHK, 母 có hình giống chữ 女 kèm hai chấm chỉ ngực; dạng sớm còn được mượn cho chữ cấm đoán 毋 và sau đó mới tách riêng. Các mẫu dưới đây là cách viết riêng, không nhất thiết sinh ra nhau.',
       storySource:
         'CUHK Lexis https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E6%AF%8D (điều phối viên đã đọc, issue #45 comment 7437995523; diễn giải lại)',
-      caution: `${NOTE} Dạng giáp cốt và kim văn của 母 trông khác chữ hiện đại; điều đó không tự nó chứng minh nhận diện sai, nhưng chủ dự án nên xem lại bằng mắt.`,
+      caution: `${NOTE} Dạng giáp cốt của 母 trông khác chữ hiện đại; điều đó không tự nó chứng minh nhận diện sai, nhưng chủ dự án nên xem lại bằng mắt.`,
       stops: [
         jgw('mu', '875', 'Dạng chuẩn hoá của bộ JGW; nhiều nét ngắn.'),
         commons(
