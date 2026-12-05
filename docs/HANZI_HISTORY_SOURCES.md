@@ -7,7 +7,7 @@ Ngày kiểm: 2026-11-26 · Kiểm kỹ thuật qua API Wikimedia Commons (`imag
 |---|---|---|---|---|---|
 | Giáp cốt văn | `File:山-oracle.svg` | Public domain | Wargaz | `21a08b3b…79f5` | tham chiếu 合5431 |
 | Kim văn | `File:山-bronze.svg` | Public domain | Yug | `fe694d76…830a` | tham chiếu b14270 (hanziyuan.net) |
-| Tiểu triện | `File:山-seal.svg` | Public domain | Wargaz | `6a9bc5e4…8f86` | tham chiếu s06639 (hanziyuan.net) |
+| Tiểu triện | `File:山-seal.svg` | Public domain | Wargaz | `6a9bc5e4…dff86` (đã đối chiếu với byte thực: …318adff86) | tham chiếu s06639 (hanziyuan.net) |
 
 (SHA-256 đầy đủ nằm trong `apps/web/src/hanzi/data.ts`.)
 

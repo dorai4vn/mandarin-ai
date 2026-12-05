@@ -1,0 +1,15 @@
+/* Scoped to Hanzi Discovery dictionary-variant glyphs only (U+3B6C 㝬, U+57CA 埊, U+5754 坔, U+5172 兲, U+44B6 䒶).
+ * Subset of Noto Sans CJK TC (variable, weight axis kept), SIL OFL 1.1 — see fonts/OFL.txt.
+ * Same-origin, bundled by Next; no external request. No global font change. */
+@font-face {
+  font-family: 'Discovery Variants TC';
+  src: url('./fonts/NotoSansCJKtc-variants-subset.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3B6C, U+57CA, U+5754, U+5172, U+44B6;
+}
+
+.variant.variant {
+  font-family: 'Discovery Variants TC', var(--font-hanzi);
+}
