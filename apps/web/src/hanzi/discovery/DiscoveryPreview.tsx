@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { HanziText, Pinyin } from '@/components/Hanzi';
 import { PageHeader } from '@/components/ui';
 import {
@@ -20,7 +20,38 @@ export const CHAPTER_NAV = [
   { num: '03', title: 'Tự nhiên', glyphs: '山 水 火 木' },
 ] as const;
 
-function ChapterNav({ num }: { num: string }) {
+/** Learner view: only stops that actually render (public SVG or font text); private/pending review stops are never shown. */
+export const isRuntimeStop = (s: DiscoveryStop): boolean =>
+  (!!s.asset && !s.private) || (!!s.text && !s.asset);
+
+function ChapterLink({
+  href,
+  onSelect,
+  children,
+  ...rest
+}: {
+  href: string;
+  onSelect?: () => void;
+  children: ReactNode;
+  className: string;
+  'aria-current'?: 'page';
+  'data-testid': string;
+}) {
+  // Embedded (learner tab): stay inside the tab — a button, no navigation to the separate lab route.
+  if (onSelect)
+    return (
+      <button type="button" onClick={onSelect} {...rest}>
+        {children}
+      </button>
+    );
+  return (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+function ChapterNav({ num, onSelect }: { num: string; onSelect?: (n: string) => void }) {
   return (
     <nav
       aria-label="Chương"
@@ -28,9 +59,10 @@ function ChapterNav({ num }: { num: string }) {
       className="mb-5 flex gap-2 overflow-x-auto pb-1"
     >
       {CHAPTER_NAV.map((c) => (
-        <a
+        <ChapterLink
           key={c.num}
           href={`/lab/hanzi-discovery?chapter=${c.num}`}
+          onSelect={onSelect ? () => onSelect(c.num) : undefined}
           data-testid={`discovery-chapter-${c.num}`}
           aria-current={c.num === num ? 'page' : undefined}
           className={`flex min-h-[44px] shrink-0 flex-col justify-center rounded-2xl border-2 px-4 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
@@ -41,7 +73,7 @@ function ChapterNav({ num }: { num: string }) {
           <span className="text-sm font-semibold text-fg">
             {c.title} · <HanziText>{c.glyphs}</HanziText>
           </span>
-        </a>
+        </ChapterLink>
       ))}
     </nav>
   );
@@ -152,7 +184,19 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
   );
 }
 
-function StopPanel({ stop, n, total }: { stop: DiscoveryStop; n: number; total: number }) {
+const LEARNER_TAGS: StopTag[] = ['redraw', 'dict', 'uncertain'];
+
+function StopPanel({
+  stop,
+  n,
+  total,
+  learner,
+}: {
+  stop: DiscoveryStop;
+  n: number;
+  total: number;
+  learner: boolean;
+}) {
   return (
     <div
       role="tabpanel"
@@ -169,17 +213,19 @@ function StopPanel({ stop, n, total }: { stop: DiscoveryStop; n: number; total: 
         <h4 className="text-lg font-semibold text-fg">
           <Zh>{stop.label}</Zh>
         </h4>
-        {stop.codepoint && (
+        {stop.codepoint && !learner && (
           <p className="text-xs text-fg-subtle">Mã Unicode {stop.codepoint} (siêu dữ liệu)</p>
         )}
         <p className="mt-1 text-fg-muted">
           <Zh>{stop.caption}</Zh>
         </p>
-        {stop.tags.length > 0 && (
+        {stop.tags.filter((t) => !learner || LEARNER_TAGS.includes(t)).length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {stop.tags.map((t) => (
-              <TagChip key={t} tag={t} />
-            ))}
+            {stop.tags
+              .filter((t) => !learner || LEARNER_TAGS.includes(t))
+              .map((t) => (
+                <TagChip key={t} tag={t} />
+              ))}
           </div>
         )}
         <details className="mt-3 text-sm" data-testid="discovery-source-details">
@@ -209,7 +255,7 @@ function StopPanel({ stop, n, total }: { stop: DiscoveryStop; n: number; total: 
 }
 
 /** Roving-tabindex tablist: ←/→/Home/End move selection; scroll-snap on mobile; smooth only if motion allowed. */
-function Timeline({ c }: { c: DiscoveryChar }) {
+function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
   const [i, setI] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const n = c.stops.length;
@@ -270,7 +316,7 @@ function Timeline({ c }: { c: DiscoveryChar }) {
           </button>
         ))}
       </div>
-      <StopPanel stop={c.stops[i]!} n={i + 1} total={n} />
+      <StopPanel stop={c.stops[i]!} n={i + 1} total={n} learner={learner} />
     </>
   );
 }
@@ -310,7 +356,7 @@ function ArtFigure({ art }: { art: DiscoveryArt }) {
   );
 }
 
-function CharDetail({ c }: { c: DiscoveryChar }) {
+function CharDetail({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
   return (
     <section
       aria-labelledby={`discovery-h-${c.glyph}`}
@@ -343,16 +389,22 @@ function CharDetail({ c }: { c: DiscoveryChar }) {
           <Zh>{c.story}</Zh>
         </p>
         <p className="mt-2 text-xs text-fg-muted">
-          Nguồn: <Zh>{c.storySource}</Zh> · bản nháp, chờ chủ dự án duyệt.
+          Nguồn:{' '}
+          <Zh>
+            {learner
+              ? c.storySource.replace(/\s*\([^)]*issue #\d+[^)]*\)/g, ' (diễn giải lại)')
+              : c.storySource}
+          </Zh>
+          {learner ? ' · nội dung đang được hoàn thiện.' : ' · bản nháp, chờ chủ dự án duyệt.'}
         </p>
       </div>
 
-      <h3 className="mt-6 text-lg font-semibold text-fg">5 điểm dừng lịch sử</h3>
+      <h3 className="mt-6 text-lg font-semibold text-fg">{c.stops.length} điểm dừng lịch sử</h3>
       <p className="text-sm text-fg-muted">
         Các dạng có thể chồng lấn thời gian; không phải chuỗi sinh ra nhau.
       </p>
-      <Timeline c={c} />
-      {c.caution && (
+      <Timeline c={c} learner={learner} />
+      {c.caution && !learner && (
         <p className="mt-2 text-sm text-fg-muted">
           <Zh>{c.caution}</Zh>
         </p>
@@ -364,13 +416,21 @@ function CharDetail({ c }: { c: DiscoveryChar }) {
 export function DiscoveryPreview({
   chapter = CHAPTER_01,
   num = '01',
+  onChapter,
 }: {
   chapter?: DiscoveryChapter;
   num?: string;
+  /** Embedded learner mode (Hán tự trực quan tab): in-tab chapter navigation, runtime stops only, no owner-review metadata. */
+  onChapter?: (num: string) => void;
 }) {
+  const learner = !!onChapter;
   const [sel, setSel] = useState(0);
   const detail = useRef<HTMLDivElement>(null);
-  const chars = chapter.chars;
+  const chars = learner
+    ? chapter.chars.map(
+        (ch) => ({ ...ch, stops: ch.stops.filter(isRuntimeStop) }) as unknown as DiscoveryChar,
+      )
+    : chapter.chars;
   const missing = chars.flatMap((ch) =>
     ch.stops
       .filter((s) => s.url?.includes('commons.wikimedia.org') && !s.asset)
@@ -379,16 +439,26 @@ export function DiscoveryPreview({
   const c = chars[sel]!;
   return (
     <div data-testid="discovery-preview" className="min-w-0 max-w-full">
-      <ChapterNav num={num} />
-      <PageHeader
-        eyebrow={`Khám phá lịch sử Hán tự · Chương ${num}`}
-        title={chapter.title}
-        lead={chapter.lead}
-      />
-      <p className="mb-4 text-xs text-fg-subtle" data-testid="discovery-preview-banner">
-        Bản xem trước để duyệt (R1-B) · mọi điểm dừng là ứng viên · chi tiết ở mục “Dành cho người
-        duyệt” cuối trang.
-      </p>
+      <ChapterNav num={num} onSelect={onChapter} />
+      {learner ? (
+        <div className="mb-4" data-testid="discovery-chapter-head">
+          <p className="text-xs font-medium text-fg-subtle">Chương {num}</p>
+          <h2 className="text-xl font-bold text-fg">{chapter.title}</h2>
+          <p className="text-sm text-fg-muted">{chapter.lead}</p>
+        </div>
+      ) : (
+        <>
+          <PageHeader
+            eyebrow={`Khám phá lịch sử Hán tự · Chương ${num}`}
+            title={chapter.title}
+            lead={chapter.lead}
+          />
+          <p className="mb-4 text-xs text-fg-subtle" data-testid="discovery-preview-banner">
+            Bản xem trước để duyệt (R1-B) · mọi điểm dừng là ứng viên · chi tiết ở mục “Dành cho
+            người duyệt” cuối trang.
+          </p>
+        </>
+      )}
 
       <ul
         className="grid grid-cols-2 gap-3 md:grid-cols-4"
@@ -427,41 +497,45 @@ export function DiscoveryPreview({
       </ul>
 
       <div ref={detail} className="mt-8 min-w-0 scroll-mt-4">
-        <CharDetail key={c.glyph} c={c} />
+        <CharDetail key={c.glyph} c={c} learner={learner} />
       </div>
 
-      <details
-        className="mt-10 rounded-2xl border border-line p-4"
-        data-testid="discovery-checklist"
-      >
-        <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold text-fg focus-visible:outline-2 focus-visible:outline-focus">
-          Dành cho người duyệt (không chặn bản xem trước)
-        </summary>
-        <h4 className="mt-2 text-sm font-semibold text-fg">Tệp SVG còn thiếu ({missing.length})</h4>
-        <ul className="mt-1 space-y-1 text-xs text-fg-muted" data-testid="discovery-missing">
-          {missing.map((m) => (
-            <li key={m.url}>
-              {m.glyph} · {m.label} ·{' '}
-              <a
-                href={m.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-link underline"
-              >
-                {m.url.replace('https://commons.wikimedia.org/wiki/', '')}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <h4 className="mt-3 text-sm font-semibold text-fg">Danh sách kiểm phát hành</h4>
-        <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-fg-muted">
-          {RELEASE_CHECKLIST.map((x) => (
-            <li key={x}>
-              <Zh>{x}</Zh>
-            </li>
-          ))}
-        </ol>
-      </details>
+      {!learner && (
+        <details
+          className="mt-10 rounded-2xl border border-line p-4"
+          data-testid="discovery-checklist"
+        >
+          <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold text-fg focus-visible:outline-2 focus-visible:outline-focus">
+            Dành cho người duyệt (không chặn bản xem trước)
+          </summary>
+          <h4 className="mt-2 text-sm font-semibold text-fg">
+            Tệp SVG còn thiếu ({missing.length})
+          </h4>
+          <ul className="mt-1 space-y-1 text-xs text-fg-muted" data-testid="discovery-missing">
+            {missing.map((m) => (
+              <li key={m.url}>
+                {m.glyph} · {m.label} ·{' '}
+                <a
+                  href={m.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link underline"
+                >
+                  {m.url.replace('https://commons.wikimedia.org/wiki/', '')}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h4 className="mt-3 text-sm font-semibold text-fg">Danh sách kiểm phát hành</h4>
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-fg-muted">
+            {RELEASE_CHECKLIST.map((x) => (
+              <li key={x}>
+                <Zh>{x}</Zh>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
     </div>
   );
 }

@@ -1,11 +1,14 @@
 'use client';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { HanziHistory } from './HanziHistory';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { HskModuleHeader } from './HskModuleHeader';
-import { prefetchHistoryView } from './historyLoader';
 import { DEFAULT_HSK_LEVEL } from './hskLevels';
 import { LearningVisualCard } from './LearningVisualCard';
 import { REPRESENTATION_LABEL, learningList, type LearningRepresentation } from './learning';
+
+// Lazy: the three-chapter discovery data/art only loads when the tab opens (integrated learner view).
+const loadDiscovery = () => import('./discovery/DiscoveryTab');
+const DiscoveryTab = lazy(loadDiscovery);
+const prefetchHistoryView = () => void loadDiscovery().catch(() => undefined);
 
 type Tab = 'mnemonic' | 'history';
 const TABS: { id: Tab; label: string }[] = [
@@ -38,6 +41,12 @@ export function LearningGallery() {
       tabRefs.current[t]?.focus();
     }
   };
+  // Deep link: ?tab=history opens the history tab (read after mount to stay hydration-safe).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') !== 'history') return;
+    const id = window.setTimeout(() => setTab('history'), 0);
+    return () => window.clearTimeout(id);
+  }, []);
   // Prefetch the small history chunk shortly after mount so the tab opens instantly.
   useEffect(() => {
     const id = window.setTimeout(prefetchHistoryView, 1500);
@@ -85,7 +94,17 @@ export function LearningGallery() {
         hidden={tab !== 'history'}
         data-testid="hsk-panel-history"
       >
-        {tab === 'history' ? <HanziHistory glyph="山" /> : null}
+        {tab === 'history' ? (
+          <Suspense
+            fallback={
+              <p className="text-sm text-fg-muted" role="status" data-testid="discovery-loading">
+                Đang tải lịch sử Hán tự…
+              </p>
+            }
+          >
+            <DiscoveryTab />
+          </Suspense>
+        ) : null}
       </div>
       {tab === 'mnemonic' ? (
         <div
