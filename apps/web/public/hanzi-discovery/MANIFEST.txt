@@ -49,3 +49,16 @@ a0f18cef6201b9d42d0bf35089f754a9ac857d11997f065d8868188cd68075d4  zi-lishu-2.svg
 R1-A15 (2026-12-05): chapter 02 父 — 2 Hán lệ tự nguyên PD files (Commons, PacmanD 2026-10-18) replace 2 quarantined Sears stops. Originals byte-identical in docs/artifacts/r1a15-commons/ (SHA-1 == Commons API SHA-1, checked 2026-12-05). Commons rate-limited (HTTP 429, Retry-After 1) on the 3rd download; remaining candidates (母 x2, 山 x3, 水 x2, 火 x2, 木 x2) NOT fetched this run.
 4dedaa53441260a4d122c9866a50fc968cc03c235570918d51889fcac889abce  fu-lishu-1.svg  (original sha256 4dedaa53441260a4d122c9866a50fc968cc03c235570918d51889fcac889abce)
 a6b00d6a920fa67cedab1a052d71f0e8c1d95d284fc74beb3acc91dbdcc28bd7  fu-lishu-2.svg  (original sha256 a6b00d6a920fa67cedab1a052d71f0e8c1d95d284fc74beb3acc91dbdcc28bd7)
+
+R1-A16 (2026-12-05): Hán lệ tự nguyên PD files (Commons, PacmanD) for 母 x2, 山 x3, 水 x2, 火 x2, 木 x2 replace quarantined Sears/zdic stops. Originals byte-identical in docs/artifacts/r1a16-commons/ (SHA-1 == Commons API SHA-1, checked 2026-12-05; sequential download, 11/11, no 429).
+ab9a27fa404e14eb409bb0be86413e9337383ad0b2d6e9e12759229582dca2a2  mu-lishu-1.svg  (original sha256 ab9a27fa404e14eb409bb0be86413e9337383ad0b2d6e9e12759229582dca2a2)
+53fac5c4df706edbd301791b881346928c7700f9ddfffd47b0cbd8c8bc1a75d1  mu-lishu-2.svg  (original sha256 53fac5c4df706edbd301791b881346928c7700f9ddfffd47b0cbd8c8bc1a75d1)
+869671d50dab3f9f3a69b076ff8edd79857b548b2b444f1be7594995db273821  shan-lishu-1.svg  (original sha256 869671d50dab3f9f3a69b076ff8edd79857b548b2b444f1be7594995db273821)
+e37080b92aa78da3380621044f57422a5503eb0d3e38af868137818b8210c076  shan-lishu-2.svg  (original sha256 e37080b92aa78da3380621044f57422a5503eb0d3e38af868137818b8210c076)
+64682caece5b6694dcfc29cc6ff6608cf2d92d9b7d79c47949167af83f4cfa9c  shan-lishu-3.svg  (original sha256 64682caece5b6694dcfc29cc6ff6608cf2d92d9b7d79c47949167af83f4cfa9c)
+95d7c12deb049aaa647f832788d73ffa5798a7943ab41ccd2e81b5b25b8d2f35  shui-lishu-1.svg  (original sha256 95d7c12deb049aaa647f832788d73ffa5798a7943ab41ccd2e81b5b25b8d2f35)
+eb896a4c4b8b5f8aa07916b657bf1c0698d1f1308ea9b18847ed2ffea5029d01  shui-lishu-2.svg  (original sha256 eb896a4c4b8b5f8aa07916b657bf1c0698d1f1308ea9b18847ed2ffea5029d01)
+aca6cc2a7325ce78e1a46d4a10ad47d7f1ff270e07dd92098b760b1cb1956070  huo-lishu-1.svg  (original sha256 aca6cc2a7325ce78e1a46d4a10ad47d7f1ff270e07dd92098b760b1cb1956070)
+4f9149b63e33e5e1f755c2a2ef6678540230c83d744020058bd5a003e053a261  huo-lishu-2.svg  (original sha256 4f9149b63e33e5e1f755c2a2ef6678540230c83d744020058bd5a003e053a261)
+8f08bf261ca5cef27e56a8b522790d270dd3e238a923c851e2ec328d93358d1b  mu3-lishu-1.svg  (original sha256 8f08bf261ca5cef27e56a8b522790d270dd3e238a923c851e2ec328d93358d1b)
+72d685780256a8eae58b6dc97136dc7f2ab01a62f40f656c7d8c3eb0062b50a3  mu3-lishu-2.svg  (original sha256 72d685780256a8eae58b6dc97136dc7f2ab01a62f40f656c7d8c3eb0062b50a3)

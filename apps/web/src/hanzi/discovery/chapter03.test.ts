@@ -7,15 +7,16 @@ import { deriveReviewSvg } from './privateAssets';
 
 const PUB = join(process.cwd(), 'public/hanzi-discovery');
 const UP = join(process.cwd(), '../../docs/artifacts/r1a9-upstream');
+const LISHU3 = join(process.cwd(), '../../docs/artifacts/r1a16-commons');
 const STAGE3 = join(process.cwd(), '../../docs/artifacts/r1a3-staging');
 
 /** Exact expected stop → public derived asset mapping (glyph:1-based stop). */
 const EXPECTED: Record<string, string> = {};
 for (const [g, files] of [
-  ['山', ['shan-oracle-jgw', 'shan-bronze-zdic', 'shan-seal-zdic', 'shan-clerical-zdic']],
-  ['水', ['shui-oracle-jgw', 'shui-oracle-commons', 'shui-seal-zdic', 'shui-clerical-zdic']],
-  ['火', ['huo-oracle-jgw', 'huo-oracle-commons', 'huo-seal-zdic', 'huo-clerical-han-zdic']],
-  ['木', ['mu3-oracle-jgw', 'mu3-bronze-zdic', 'mu3-seal-zdic', 'mu3-clerical-zdic']],
+  ['山', ['shan-oracle-jgw', 'shan-lishu-1', 'shan-lishu-2', 'shan-lishu-3']],
+  ['水', ['shui-oracle-jgw', 'shui-oracle-commons', 'shui-lishu-1', 'shui-lishu-2']],
+  ['火', ['huo-oracle-jgw', 'huo-oracle-commons', 'huo-lishu-1', 'huo-lishu-2']],
+  ['木', ['mu3-oracle-jgw', 'mu3-lishu-1', 'mu3-lishu-2', 'mu3-clerical-zdic']],
 ] as const)
   files.forEach((f, i) => {
     EXPECTED[`${g}:${i + 1}`] =
@@ -40,7 +41,7 @@ describe('chapter03 (山 水 火 木) runtime glyphs', () => {
   it('every stop maps to a distinct existing file and the labels/sources are distinct', () => {
     expect(new Set(Object.values(ACTIVATED_ASSETS_03)).size).toBe(16);
     expect(Object.values(ACTIVATED_ASSETS_03).filter((p) => p.includes('-private/'))).toHaveLength(
-      10,
+      1,
     );
     for (const c of CHAPTER_03.chars) {
       expect(new Set(c.stops.map((s) => s.label)).size).toBe(5);
@@ -57,7 +58,7 @@ describe('chapter03 (山 水 火 木) runtime glyphs', () => {
       expect(c.stops[0]!.source).toMatch(/Li, Qing-sheng & Bian, Yu-lin/);
       for (const s of c.stops.slice(1, 4))
         if (s.private) expect(s.source).toMatch(/chặn phát hành/);
-        else expect(s.source).toMatch(/Sinica Database là CC0/);
+        else expect(s.source).toMatch(/Sinica Database là CC0|漢隸字源/);
     }
   });
 
@@ -67,9 +68,11 @@ describe('chapter03 (山 水 火 木) runtime glyphs', () => {
     for (const pub of Object.values(ACTIVATED_ASSETS_03).filter((p) => !p.includes('-private/'))) {
       const f = pub.replace('/hanzi-discovery/', '');
       const orig = f.replace(/-(jgw|zdic)\.svg$/, '.svg');
-      const raw = f.endsWith('-commons.svg')
-        ? readFileSync(join(STAGE3, f.startsWith('shui') ? '水-oracle.svg' : '火-oracle.svg'))
-        : readFileSync(join(UP, orig));
+      const raw = f.includes('-lishu-')
+        ? readFileSync(join(LISHU3, f))
+        : f.endsWith('-commons.svg')
+          ? readFileSync(join(STAGE3, f.startsWith('shui') ? '水-oracle.svg' : '火-oracle.svg'))
+          : readFileSync(join(UP, orig));
       const bytes = readFileSync(join(PUB, f));
       const h = (b: Buffer) => createHash('sha256').update(b).digest('hex');
       expect(manifest, f).toContain(`${h(bytes)}  ${f}  (original sha256 ${h(raw)})`);
@@ -103,14 +106,14 @@ describe('chapter03 (山 水 火 木) runtime glyphs', () => {
 });
 
 describe('chapter03 火 bronze flag', () => {
-  it('no 火-bronze stop remains; 火 uses two oracle redraws + seal + Eastern Han clerical', () => {
+  it('no 火-bronze stop remains; 火 uses two oracle redraws + two Hán lệ transcriptions', () => {
     const huo = CHAPTER_03.chars.find((c) => c.glyph === '火')!;
     expect(huo.stops.some((s) => /kim văn/i.test(s.label))).toBe(false);
     expect(huo.stops.map((s) => s.label)).toEqual([
       'Giáp cốt (bộ JGW)',
       'Giáp cốt (Sinica, bản vẽ lại)',
-      'Triện (Thuyết văn)',
-      'Lệ thư Đông Hán',
+      'Lệ thư — 帝堯碑',
+      'Lệ thư — 成陽靈臺碑',
       'Hiện đại',
     ]);
   });

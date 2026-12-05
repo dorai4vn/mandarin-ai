@@ -73,3 +73,12 @@ Rights classes (each stop's source note states its class):
 ## R1-A15 (2026-12-05) — 父 Hán lệ (chapter 02)
 
 - `fu-lishu-1.svg` ← Commons 「四庫全書漢隸字源隸書 父 葉3608a 1.svg」 (〈成陽令唐扶頌〉, 2646 bytes); `fu-lishu-2.svg` ← 「… 父 葉3608a 2.svg」 (〈北海相景君碑〉, 2983 bytes). Vectorised by PacmanD (uploaded 2026-10-18) from the Wenyuange 四庫全書 copy of 婁機《漢隸字源》; Commons licence "Public domain". Book transcription, NOT a rubbing. Original SHA-1 equals the Commons API value; originals in `docs/artifacts/r1a15-commons/`. Candidates pending owner visual approval; uploader PD claim not independently verified beyond the Commons page.
+
+## R1-A16 (2026-12-05) — Hán lệ tự nguyên transcriptions (11 files)
+
+`mu-lishu-1/2`, `shan-lishu-1/2/3`, `shui-lishu-1/2`, `huo-lishu-1/2`, `mu3-lishu-1/2`: Wikimedia Commons files
+`四庫全書漢隸字源隸書 <字> 葉<頁> <n>.svg`, vectorised by PacmanD from the 文淵閣《四庫全書》 digital edition of 漢隸字源;
+Commons licence field: Public domain (uploader claim; the 12th-century book transcription is not an original rubbing).
+Original bytes are in `docs/artifacts/r1a16-commons/` (SHA-1 equal to the Commons API value, checked 2026-12-05); SHA-256 of
+originals and derived copies are in `MANIFEST.txt`. Proportionate review only: underlying rights of the digital edition were
+not independently verified.

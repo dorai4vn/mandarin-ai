@@ -15,6 +15,7 @@
  */
 import type { DiscoveryChar, DiscoveryStop } from './chapter01';
 import { PRIVATE_BASE } from './privateAssets';
+import { lishu } from './chapter02';
 
 const PUBLIC_BASE = '/hanzi-discovery/';
 const ZENODO = 'https://zenodo.org/records/22467946';
@@ -96,30 +97,9 @@ export const CHAPTER_03 = {
       caution: `${NOTE} Mẫu kim văn là chữ 山 trong tên khí 山簋.`,
       stops: [
         jgw('shan', '678', 'Ba đỉnh nhô lên, dạng chuẩn hoá của bộ JGW.'),
-        zdic(
-          'shan-bronze',
-          'bronze',
-          '33_E72F',
-          'Kim văn đầu Tây Chu',
-          'Dạng trên 山簋 (集成3032), đầu Tây Chu.',
-          '集成3032 西周早期',
-        ),
-        zdic(
-          'shan-seal',
-          'seal',
-          '27_5C71',
-          'Triện (Thuyết văn)',
-          'Dạng triện theo mục 山部 của Thuyết văn, bản truyền lại.',
-          '說文‧山部 · không có niên đại hiện vật',
-        ),
-        zdic(
-          'shan-clerical',
-          'clerical',
-          '71_EA35',
-          'Lệ thư thời Tần',
-          'Dạng trên thẻ tre Thuỵ Hổ Địa (睡.雜21), thời Tần.',
-          '睡.雜21 秦',
-        ),
+        lishu('shan', 1, '四庫全書漢隸字源隸書 山 葉3453a 1.svg', '樊毅復華下民租碑', '葉3453a'),
+        lishu('shan', 2, '四庫全書漢隸字源隸書 山 葉3453a 3.svg', '殽阬君神祠碑', '葉3453a'),
+        lishu('shan', 3, '四庫全書漢隸字源隸書 山 葉3453a 4.svg', '國三老袁良碑', '葉3453a'),
         modern('山'),
       ],
     },
@@ -140,22 +120,8 @@ export const CHAPTER_03 = {
           'Giáp cốt (Sinica, bản vẽ lại)',
           'Dạng giáp cốt với dòng chảy và các nét nhỏ hai bên.',
         ),
-        zdic(
-          'shui-seal',
-          'seal',
-          '27_6C34',
-          'Triện (Thuyết văn)',
-          'Dạng triện theo mục 水部 của Thuyết văn, bản truyền lại.',
-          '說文‧水部 · không có niên đại hiện vật',
-        ),
-        zdic(
-          'shui-clerical',
-          'clerical',
-          '93_EE7C',
-          'Lệ thư Tây Hán',
-          'Dạng lệ thư trên bản lụa Lão Tử giáp (老子甲), Tây Hán.',
-          '老子甲105 西漢',
-        ),
+        lishu('shui', 1, '四庫全書漢隸字源隸書 水 葉3585b 1.svg', '桐栢淮源廟碑', '葉3585b'),
+        lishu('shui', 2, '四庫全書漢隸字源隸書 水 葉3585b 4.svg', '趙君羊竇道碑', '葉3585b'),
         modern('水'),
       ],
     },
@@ -176,22 +142,8 @@ export const CHAPTER_03 = {
           'Giáp cốt (Sinica, bản vẽ lại)',
           'Dạng giáp cốt gợi ngọn lửa, bản vẽ lại từ cơ sở dữ liệu Sinica.',
         ),
-        zdic(
-          'huo-seal',
-          'seal',
-          '27_706B',
-          'Triện (Thuyết văn)',
-          'Dạng triện theo mục 火部 của Thuyết văn, bản truyền lại.',
-          '說文‧火部 · không có niên đại hiện vật',
-        ),
-        zdic(
-          'huo-clerical-han',
-          'clerical',
-          '93_E995',
-          'Lệ thư Đông Hán',
-          'Dạng lệ thư trên thẻ y thuật Vũ Uy (武威醫簡87乙), Đông Hán.',
-          '武威醫簡87乙 東漢',
-        ),
+        lishu('huo', 1, '四庫全書漢隸字源隸書 火 葉3652b 1.svg', '帝堯碑', '葉3652b'),
+        lishu('huo', 2, '四庫全書漢隸字源隸書 火 葉3652b 2.svg', '成陽靈臺碑', '葉3652b'),
         modern('火'),
       ],
     },
@@ -206,22 +158,8 @@ export const CHAPTER_03 = {
       caution: NOTE,
       stops: [
         jgw('mu3', '428', 'Thân, cành và rễ, dạng chuẩn hoá của bộ JGW.'),
-        zdic(
-          'mu3-bronze',
-          'bronze',
-          '32_E930',
-          'Kim văn cuối Tây Chu',
-          'Dạng trên 散氏盤 (集成10176), cuối Tây Chu.',
-          '集成10176 西周晚期',
-        ),
-        zdic(
-          'mu3-seal',
-          'seal',
-          '27_6728',
-          'Triện (Thuyết văn)',
-          'Dạng triện theo mục 木部 của Thuyết văn, bản truyền lại.',
-          '說文‧木部 · không có niên đại hiện vật',
-        ),
+        lishu('mu3', 1, '四庫全書漢隸字源隸書 木 葉3836a 1.svg', '桐栢淮源廟碑', '葉3836a'),
+        lishu('mu3', 2, '四庫全書漢隸字源隸書 木 葉3836a 2.svg', '張公神碑', '葉3836a'),
         zdic(
           'mu3-clerical',
           'clerical',
