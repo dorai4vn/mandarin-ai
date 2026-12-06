@@ -122,7 +122,8 @@ function SideItem({ item, path }: { item: NavItem; path: string }) {
       <Link
         href={href}
         aria-current={on ? 'page' : undefined}
-        className={`flex h-11 flex-1 items-center gap-3 rounded-control px-3 font-medium transition-colors duration-[var(--duration-fast)] ${on ? 'bg-primary-subtle text-primary-strong' : 'text-fg hover:bg-[var(--state-hover)]'}`}
+        data-active={on ? 'true' : undefined}
+        className={`relative flex h-11 flex-1 items-center gap-3 rounded-control px-3 font-medium transition-colors duration-[var(--duration-fast)] ${on ? 'bg-primary-subtle font-semibold text-primary-strong before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-primary' : 'text-fg hover:bg-[var(--state-hover)]'}`}
       >
         <Icon width={24} height={24} className="shrink-0" />
         <span className="nav-label whitespace-nowrap">{label}</span>
@@ -275,7 +276,7 @@ function BottomNav({ path }: { path: string }) {
               key={href}
               href={href}
               aria-current={on ? 'page' : undefined}
-              className={`${cell} ${on ? 'text-primary-text' : 'text-fg-muted'}`}
+              className={`${cell} ${on ? 'font-semibold text-primary-strong' : 'text-fg-muted'}`}
             >
               <span
                 className={`flex h-7 w-12 items-center justify-center rounded-full ${on ? 'bg-primary-subtle' : ''}`}
@@ -317,7 +318,7 @@ function BottomNav({ path }: { path: string }) {
                   replace
                   aria-current={on ? 'page' : undefined}
                   onClick={() => setMore(false)}
-                  className={`flex min-h-12 items-center gap-3 rounded-control px-3 font-medium ${on ? 'bg-primary-subtle text-primary-strong' : 'text-fg hover:bg-[var(--state-hover)]'}`}
+                  className={`relative flex min-h-12 items-center gap-3 rounded-control px-3 font-medium ${on ? 'bg-primary-subtle font-semibold text-primary-strong before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-primary' : 'text-fg hover:bg-[var(--state-hover)]'}`}
                 >
                   <Icon width={24} height={24} />
                   {text}
