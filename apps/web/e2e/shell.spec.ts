@@ -462,3 +462,62 @@ test('phone: bottom bar keeps exactly five items', async ({ page }) => {
   await expect(page.getByTestId('nav-bottom').getByRole('link')).toHaveCount(4);
   await expect(page.getByTestId('nav-more')).toBeVisible();
 });
+
+/** Relative luminance contrast of two computed `rgb(...)` colours (WCAG 2.x). */
+function contrast(a: string, b: string) {
+  const lum = (c: string) => {
+    const [r, g, bl] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) as [
+      number,
+      number,
+      number,
+    ];
+    const f = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl);
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`active destination is visibly selected (${scheme}): tinted bg, strong text, indicator`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await hydrated(page, '/dictionary');
+    const cls = deviceClass(page);
+    test.skip(cls === 'phone', 'phone uses the bottom bar (covered by aria-current test)');
+    const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+    const on = nav.locator('a[aria-current="page"]');
+    await expect(on).toHaveCount(1);
+    const idle = nav.getByRole('link', { name: 'Thư viện', exact: true });
+    const st = await on.evaluate((el) => {
+      const c = getComputedStyle(el);
+      const b = getComputedStyle(el, '::before');
+      return {
+        bg: c.backgroundColor,
+        fg: c.color,
+        weight: c.fontWeight,
+        bar: b.width,
+        barBg: b.backgroundColor,
+      };
+    });
+    const idleBg = await idle.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(st.bg).not.toBe(idleBg);
+    expect(Number(st.weight)).toBeGreaterThanOrEqual(600);
+    expect(st.bar).toBe('4px');
+    expect(st.barBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(contrast(st.fg, st.bg)).toBeGreaterThanOrEqual(4.5);
+    // A non-selected item has no indicator.
+    expect(await idle.evaluate((el) => getComputedStyle(el, '::before').width)).not.toBe('4px');
+  });
+}
+
+test('/login highlights no destination', async ({ page }) => {
+  await hydrated(page, '/login');
+  await expect(page.locator('nav [aria-current="page"], aside [aria-current="page"]')).toHaveCount(
+    0,
+  );
+});

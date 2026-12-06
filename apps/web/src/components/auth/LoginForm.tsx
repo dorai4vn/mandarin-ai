@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Button, Input, PasswordInput } from '@/components/ui';
-import { signInWithEmailPassword } from '@/lib/auth-password';
+import { signInWithEmailPassword, UNAVAILABLE } from '@/lib/auth-password';
 import { AUTH_CHANGED_EVENT, SUPABASE_CONFIGURED, supabase } from '@/lib/session';
 
 /**
@@ -29,6 +29,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void }) {
     const sb = await supabase();
     if (!sb) {
       setBusy(false);
+      setMsg(UNAVAILABLE);
       return;
     }
     const res = await signInWithEmailPassword(sb.auth, email, password);
