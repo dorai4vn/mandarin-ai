@@ -24,6 +24,23 @@ export interface HskLesson {
   /** Short original grammar note. */
   grammar: { title: string; body: string; examples: HskSentence[] };
   sentences: HskSentence[];
+  /** Optional teaching topics and original drills (pronunciation, strokes, tone changes). */
+  guide?: HskGuide;
+}
+export interface HskTopic {
+  title: string;
+  points: string[];
+  table?: { head: string[]; rows: string[][] };
+}
+export interface HskDrill {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
+}
+export interface HskGuide {
+  topics: HskTopic[];
+  drills: HskDrill[];
 }
 
 const w = (zh: string, pinyin: string, vi: string): HskWord => ({ zh, pinyin, vi });
@@ -1210,6 +1227,367 @@ export const HSK1_LESSONS: readonly HskLesson[] = [
       s('我决定买红的。', 'Wǒ juédìng mǎi hóng de.', 'Tôi quyết định mua cái màu đỏ.'),
       s('你带钱了没有？', 'Nǐ dài qián le méiyǒu?', 'Bạn có mang tiền không?'),
     ],
+  },
+  {
+    id: 'phien-am',
+    title: 'Phiên âm: vận mẫu, thanh mẫu, thanh điệu',
+    intro: 'Nền tảng đọc pinyin: 6 vận mẫu đơn, 21 thanh mẫu, bốn thanh điệu và cách đặt dấu.',
+    words: [
+      w('你', 'nǐ', 'bạn'),
+      w('女', 'nǚ', 'nữ; con gái'),
+      w('鱼', 'yú', 'cá'),
+      w('绿', 'lǜ', 'màu xanh lá'),
+      w('马', 'mǎ', 'ngựa'),
+    ],
+    grammar: {
+      title: 'Cách đọc và viết pinyin',
+      body: 'Một âm tiết gồm thanh mẫu (phụ âm đầu), vận mẫu (phần còn lại) và thanh điệu. Học theo ba mục bên dưới, rồi làm bài tập nghe mặt chữ.',
+      examples: [
+        s('妈妈骂马。', 'Māma mà mǎ.', 'Mẹ mắng con ngựa (cùng âm ma, bốn thanh khác nhau).'),
+        s('我去绿色的地方。', 'Wǒ qù lǜsè de dìfang.', 'Tôi đến nơi có màu xanh lá.'),
+      ],
+    },
+    sentences: [
+      s('你好吗？', 'Nǐ hǎo ma?', 'Bạn khỏe không?'),
+      s('她是女学生。', 'Tā shì nǚ xuésheng.', 'Cô ấy là nữ sinh.'),
+      s('鱼在水里。', 'Yú zài shuǐ lǐ.', 'Cá ở trong nước.'),
+    ],
+    guide: {
+      topics: [
+        {
+          title: '6 vận mẫu đơn',
+          points: [
+            'a: miệng mở rộng, như "a" trong tiếng Việt.',
+            'o: tròn môi, như "ô" kéo dài.',
+            'e: môi không tròn, lưỡi lùi, gần "ơ" kéo từ phía sau họng.',
+            'i: như "i"; u: tròn môi như "u".',
+            'ü: đặt lưỡi như khi đọc i rồi tròn môi như u. Tiếng Việt không có âm này.',
+          ],
+          table: {
+            head: ['Vận mẫu', 'Ví dụ có dấu', 'Chữ'],
+            rows: [
+              ['a', 'mā', '妈'],
+              ['o', 'wǒ', '我'],
+              ['e', 'hē', '喝'],
+              ['i', 'nǐ', '你'],
+              ['u', 'shū', '书'],
+              ['ü', 'yú', '鱼'],
+            ],
+          },
+        },
+        {
+          title: '21 thanh mẫu',
+          points: [
+            'Môi: b p m f. Đầu lưỡi: d t n l. Gốc lưỡi: g k h.',
+            'Mặt lưỡi: j q x. Lưỡi cong: zh ch sh r. Đầu lưỡi răng: z c s.',
+            'b / p, d / t, g / k, j / q, zh / ch, z / c khác nhau ở độ bật hơi: p t k q ch c thổi ra hơi mạnh.',
+            'y và w không phải thanh mẫu: chỉ là cách viết khi âm tiết bắt đầu bằng i, u, ü (ví dụ yi, wu, yu).',
+          ],
+          table: {
+            head: ['Nhóm', 'Thanh mẫu'],
+            rows: [
+              ['Môi', 'b p m f'],
+              ['Đầu lưỡi', 'd t n l'],
+              ['Gốc lưỡi', 'g k h'],
+              ['Mặt lưỡi', 'j q x'],
+              ['Lưỡi cong', 'zh ch sh r'],
+              ['Đầu lưỡi răng', 'z c s'],
+            ],
+          },
+        },
+        {
+          title: 'Bốn thanh điệu và cách đặt dấu',
+          points: [
+            'Thanh 1 ā: cao và đều. Thanh 2 á: đi lên. Thanh 3 ǎ: xuống rồi lên. Thanh 4 à: đi xuống dứt khoát. Thanh nhẹ không có dấu.',
+            'Thứ tự ưu tiên đặt dấu: a, rồi o hoặc e, rồi mới đến i, u, ü. Ví dụ hǎo (a), duō (o), xiě (e).',
+            'Với iu và ui, dấu đặt trên chữ cái đứng sau: liú, guì.',
+            'Khi dấu đặt trên i, bỏ chấm của i: nǐ, bù.',
+            'Chữ ü: sau j, q, x, y viết là u nhưng đọc là ü (ju, qu, xu, yu). Sau n, l vẫn viết ü để phân biệt: nǚ, lǜ khác nù, lù.',
+          ],
+          table: {
+            head: ['Thanh', 'Dấu', 'Ví dụ'],
+            rows: [
+              ['1', 'ā', 'mā 妈'],
+              ['2', 'á', 'má 麻'],
+              ['3', 'ǎ', 'mǎ 马'],
+              ['4', 'à', 'mà 骂'],
+            ],
+          },
+        },
+      ],
+      drills: [
+        {
+          q: 'Vận mẫu nào KHÔNG có trong tiếng Việt và cần tròn môi như u trong khi đặt lưỡi như i?',
+          options: ['a', 'o', 'ü', 'e'],
+          answer: 2,
+          why: 'ü là âm môi tròn, lưỡi trước.',
+        },
+        {
+          q: 'Chọn nhóm thanh mẫu bật hơi (thổi ra hơi mạnh):',
+          options: ['b d g', 'p t k', 'm n l', 'z zh j'],
+          answer: 1,
+          why: 'p t k (cùng q ch c) là âm bật hơi; b d g không bật hơi.',
+        },
+        {
+          q: 'Dấu thanh trong "hao" (thanh 3) đặt trên chữ nào?',
+          options: ['h', 'a', 'o', 'không cần dấu'],
+          answer: 1,
+          why: 'Có a thì dấu đặt trên a: hǎo.',
+        },
+        {
+          q: 'Dấu thanh 4 trong "gui" đặt trên chữ nào?',
+          options: ['g', 'u', 'i', 'cả hai'],
+          answer: 1,
+          why: 'Với iu/ui dấu đặt trên chữ đứng sau: guì (ui → dấu trên i).',
+        },
+        {
+          q: 'Vì sao viết "qu" nhưng đọc như q + ü?',
+          options: [
+            'Vì u không bao giờ đi với q',
+            'Quy tắc chính tả: sau j q x y, ü bỏ hai chấm',
+            'Vì đó là thanh điệu',
+            'Đây là lỗi in ấn',
+          ],
+          answer: 1,
+          why: 'Sau j, q, x, y không có u thật nên được viết rút gọn là u.',
+        },
+        {
+          q: 'Cách viết nào đúng cho "nữ"?',
+          options: ['nu3', 'nǚ', 'nù', 'nǔ'],
+          answer: 1,
+          why: 'Sau n, l giữ ü để phân biệt với nu, lu: nǚ.',
+        },
+        {
+          q: 'Chọn từ đúng thanh 2:',
+          options: ['mā', 'má', 'mǎ', 'mà'],
+          answer: 1,
+          why: 'Thanh 2 là dấu sắc, giọng đi lên: má.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'net-chu',
+    title: 'Nét chữ cơ bản và thứ tự nét',
+    intro: 'Năm nét cơ bản, nét móc và các quy tắc viết thường gặp.',
+    words: [
+      w('木', 'mù', 'gỗ; cây'),
+      w('山', 'shān', 'núi'),
+      w('火', 'huǒ', 'lửa'),
+      w('中', 'zhōng', 'giữa; trong'),
+      w('日', 'rì', 'mặt trời; ngày'),
+    ],
+    grammar: {
+      title: 'Thứ tự nét',
+      body: 'Viết đúng thứ tự giúp chữ cân đối và dễ nhớ. Quy tắc thường dùng: ngang trước dọc sau, trên trước dưới, trái trước phải, ngoài trước trong, vào trong rồi mới đóng khung. Có ngoại lệ; khi nghi ngờ hãy xem hoạt hình nét của chữ trong công cụ Hán tự.',
+      examples: [
+        s(
+          '十：先写横，再写竖。',
+          'Shí: xiān xiě héng, zài xiě shù.',
+          'Chữ 十: viết nét ngang trước, nét sổ sau.',
+        ),
+        s('三：从上到下写。', 'Sān: cóng shàng dào xià xiě.', 'Chữ 三: viết từ trên xuống dưới.'),
+      ],
+    },
+    sentences: [
+      s('这是木。', 'Zhè shì mù.', 'Đây là chữ 木.'),
+      s('山很高。', 'Shān hěn gāo.', 'Núi rất cao.'),
+      s('今天是几月几日？', 'Jīntiān shì jǐ yuè jǐ rì?', 'Hôm nay là ngày mấy tháng mấy?'),
+    ],
+    guide: {
+      topics: [
+        {
+          title: 'Năm nét cơ bản',
+          points: [
+            '点 (điểm): chấm nhỏ ấn xuống, như trong 火 và 六.',
+            '横 (ngang): kéo từ trái sang phải, như 一.',
+            '竖 (sổ): kéo từ trên xuống, như nét giữa của 十.',
+            '撇 (phẩy): kéo từ phải trên xuống trái dưới, như nét đầu của 人.',
+            '捺 (mác): kéo xuống rồi hất sang phải, như nét sau của 人.',
+          ],
+          table: {
+            head: ['Nét', 'Tên', 'Ví dụ'],
+            rows: [
+              ['丶', '点', '六'],
+              ['一', '横', '二'],
+              ['丨', '竖', '十'],
+              ['丿', '撇', '人'],
+              ['㇏', '捺', '人'],
+            ],
+          },
+        },
+        {
+          title: 'Nét móc (钩)',
+          points: [
+            'Nhiều nét kết thúc bằng một cái móc nhỏ: 横钩 (ngang móc, như phần 冖 ở đầu chữ 写) và 竖钩 (sổ móc, như nét giữa của 小 và 水).',
+            'Móc là một phần của nét: viết liền một mạch, không nhấc bút rồi thêm.',
+          ],
+        },
+        {
+          title: 'Quy tắc thứ tự thường gặp',
+          points: [
+            '先横后竖: ngang trước, dọc sau (十).',
+            '先上后下: trên trước, dưới sau (三).',
+            '先左后右: trái trước, phải sau (川).',
+            '先外后内: khung ngoài trước, bên trong sau (月).',
+            '先中间后两边: giữa trước, hai bên sau (小).',
+            '最后封口: nét đóng khung viết cuối cùng (日, 国).',
+          ],
+        },
+      ],
+      drills: [
+        {
+          q: 'Chữ 十 có hai nét. Nét nào viết trước?',
+          options: ['Nét sổ', 'Nét ngang', 'Cả hai cùng lúc', 'Tùy ý'],
+          answer: 1,
+          why: 'Ngang trước, dọc sau.',
+        },
+        {
+          q: 'Nét nào kéo từ phải trên xuống trái dưới?',
+          options: ['横', '竖', '撇', '捺'],
+          answer: 2,
+          why: '撇 đi xuống về bên trái; 捺 đi xuống về bên phải.',
+        },
+        {
+          q: 'Chữ 三 viết theo thứ tự nào?',
+          options: ['Dưới lên', 'Từ trên xuống', 'Từ giữa ra', 'Từ phải sang'],
+          answer: 1,
+          why: 'Quy tắc trên trước dưới sau.',
+        },
+        {
+          q: 'Chữ 人 gồm hai nét nào theo thứ tự?',
+          options: ['捺 rồi 撇', '撇 rồi 捺', '横 rồi 竖', '点 rồi 横'],
+          answer: 1,
+          why: 'Trái trước phải sau: 撇 rồi 捺.',
+        },
+        {
+          q: 'Trong chữ 日, nét nào viết sau cùng?',
+          options: ['Nét ngang giữa', 'Nét sổ trái', 'Nét ngang đáy đóng khung', 'Nét ngang trên'],
+          answer: 2,
+          why: 'Đóng khung viết cuối.',
+        },
+        {
+          q: 'Chữ 六 có chấm ở đầu. Chấm đó gọi là nét gì?',
+          options: ['点', '撇', '横', '竖'],
+          answer: 0,
+          why: '点 là nét chấm.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'bien-dieu',
+    title: 'Biến điệu: thanh 3, 一 và 不',
+    intro: 'Phân biệt pinyin ghi trong từ điển với cách đọc thực tế khi nói.',
+    words: [
+      w('很好', 'hěn hǎo', 'rất tốt'),
+      w('手表', 'shǒubiǎo', 'đồng hồ đeo tay'),
+      w('一个', 'yí ge', 'một cái'),
+      w('不是', 'búshì', 'không phải'),
+      w('一天', 'yì tiān', 'một ngày'),
+      w('不要', 'búyào', 'không cần'),
+    ],
+    grammar: {
+      title: 'Quy tắc biến điệu',
+      body: 'Từ điển ghi thanh gốc của từng chữ; khi nói, thanh điệu có thể đổi theo chữ đứng sau. Quy tắc: hai thanh 3 liền nhau thì chữ đầu đọc thanh 2; thanh 3 trước thanh khác chỉ đọc nửa thanh. 一 là thanh 1 khi đọc riêng; trước thanh 4 đọc yí, trước thanh 1, 2, 3 đọc yì. 不 là bù, trước thanh 4 đọc bú. Sách giáo trình thường ghi luôn thanh đã biến (yí ge, búshì), còn thanh 3 + 3 vẫn ghi nguyên (nǐ hǎo) dù nói là ní hǎo.',
+      examples: [
+        s('你好！', 'Nǐ hǎo! (nói: ní hǎo)', 'Xin chào! Hai thanh 3, chữ đầu đọc thanh 2.'),
+        s(
+          '我不是学生。',
+          'Wǒ búshì xuésheng.',
+          'Tôi không phải học sinh. 不 trước thanh 4 đọc bú.',
+        ),
+      ],
+    },
+    sentences: [
+      s(
+        '我很好。',
+        'Wǒ hěn hǎo. (nói: wó hén hǎo)',
+        'Tôi rất tốt. Chuỗi nhiều thanh 3 biến thành 2 ở các chữ trước.',
+      ),
+      s('我有一个手表。', 'Wǒ yǒu yí ge shǒubiǎo.', 'Tôi có một chiếc đồng hồ.'),
+      s('这一天很忙。', 'Zhè yì tiān hěn máng.', 'Ngày hôm nay rất bận.'),
+      s('我不要茶。', 'Wǒ búyào chá.', 'Tôi không cần trà.'),
+    ],
+    guide: {
+      topics: [
+        {
+          title: 'Hai thanh 3 liền nhau',
+          points: [
+            'Hai thanh 3 đứng cạnh nhau: chữ đầu đọc thành thanh 2. 你好 viết nǐ hǎo, nói ní hǎo.',
+            'Từ điển và pinyin chuẩn vẫn ghi thanh gốc 3; chỉ khi học nói mới chú ý đổi.',
+            'Thanh 3 đứng trước thanh 1, 2, 4 hoặc thanh nhẹ chỉ đọc nửa thanh 3 (xuống thấp, không lên lại): 老师 lǎoshī, 我们 wǒmen.',
+          ],
+        },
+        {
+          title: '一 đổi thanh',
+          points: [
+            'Đọc riêng, đếm số, số thứ tự: yī (一, 第一).',
+            'Trước thanh 4: đọc yí (一个 yí ge, 一样 yíyàng).',
+            'Trước thanh 1, 2, 3: đọc yì (一天 yì tiān, 一年 yì nián, 一起 yìqǐ).',
+          ],
+          table: {
+            head: ['Sau 一', 'Đọc', 'Ví dụ'],
+            rows: [
+              ['Thanh 4', 'yí', '一个 yí ge'],
+              ['Thanh 1', 'yì', '一天 yì tiān'],
+              ['Thanh 2', 'yì', '一年 yì nián'],
+              ['Thanh 3', 'yì', '一起 yìqǐ'],
+            ],
+          },
+        },
+        {
+          title: '不 đổi thanh',
+          points: [
+            'Gốc là bù. Trước thanh 4 đọc bú: 不是 búshì, 不要 búyào.',
+            'Trước thanh 1, 2, 3 vẫn đọc bù: 不吃 bù chī, 不来 bù lái, 不好 bù hǎo.',
+          ],
+        },
+      ],
+      drills: [
+        {
+          q: 'Nói "你好" tự nhiên, chữ 你 đọc thanh mấy?',
+          options: ['Thanh 1', 'Thanh 2', 'Thanh 3', 'Thanh 4'],
+          answer: 1,
+          why: 'Hai thanh 3 liền nhau: chữ đầu thành thanh 2.',
+        },
+        {
+          q: '"一个" đọc như thế nào?',
+          options: ['yī ge', 'yí ge', 'yì ge', 'yǐ ge'],
+          answer: 1,
+          why: '个 là thanh 4 nên 一 đọc yí.',
+        },
+        {
+          q: '"一天" đọc như thế nào?',
+          options: ['yī tiān', 'yí tiān', 'yì tiān', 'yǐ tiān'],
+          answer: 2,
+          why: '天 là thanh 1 nên 一 đọc yì.',
+        },
+        {
+          q: '"不是" đọc như thế nào?',
+          options: ['bù shì', 'bú shì', 'bǔ shì', 'bū shì'],
+          answer: 1,
+          why: '是 là thanh 4 nên 不 đọc bú.',
+        },
+        {
+          q: '"不好" đọc như thế nào?',
+          options: ['bú hǎo', 'bù hǎo', 'bǔ hǎo', 'bū hǎo'],
+          answer: 1,
+          why: '好 là thanh 3 nên 不 vẫn là bù.',
+        },
+        {
+          q: 'Pinyin trong từ điển ghi 你好 là nǐ hǎo. Điều gì đúng?',
+          options: [
+            'Từ điển sai',
+            'Từ điển ghi thanh gốc, khi nói chữ đầu thành thanh 2',
+            'Phải viết ní hǎo trong mọi sách',
+            'Khi nói cả hai chữ đều thanh 3',
+          ],
+          answer: 1,
+          why: 'Phân biệt pinyin gốc và cách đọc thực tế.',
+        },
+      ],
+    },
   },
 ];
 

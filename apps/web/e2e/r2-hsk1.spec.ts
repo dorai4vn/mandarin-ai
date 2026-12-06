@@ -105,3 +105,18 @@ test('last content stays reachable above the phone bottom bar', async ({ page })
       .toBe(true);
   }
 });
+
+for (const id of ['phien-am', 'net-chu', 'bien-dieu']) {
+  test(`foundation lesson ${id} shows teaching and a working drill`, async ({ page }) => {
+    await open(page, `/library/hsk?lesson=${id}`);
+    await expect(page.getByTestId('hsk1-guide')).toBeVisible();
+    await expect(page.getByTestId('hsk1-guide').locator('h3').first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    for (let n = 0; n < 12; n++) {
+      if (await page.getByTestId('hsk1-drill-done').isVisible()) break;
+      await page.locator('[data-testid="hsk1-drill-option"][data-correct="true"]').click();
+      await page.getByTestId('hsk1-drill-next').click();
+    }
+    await expect(page.getByTestId('hsk1-drill-done')).toContainText(/\d+\/\d+/);
+  });
+}

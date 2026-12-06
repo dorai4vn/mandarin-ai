@@ -36,7 +36,7 @@ export const CURRICULUM: readonly CurriculumUnit[] = [
       o('u1-questions', 'Câu hỏi 什么 / 哪 / 吗 / 吧 / 呢', ['cau-hoi-co-ban', 'phu-dinh-hoi']),
       o('u1-ye-dou-he', '也 / 都 / 和', ['ye-dou-he']),
       o('u1-de-men', 'Sở hữu 的 và số nhiều 们', ['chi-thi-so-huu', 'nguoi-gia-dinh']),
-      o('u1-pinyin', 'Phiên âm: thanh mẫu, vận mẫu, bốn thanh điệu'),
+      o('u1-pinyin', 'Phiên âm: thanh mẫu, vận mẫu, bốn thanh điệu', ['phien-am']),
     ],
   },
   {
@@ -50,7 +50,7 @@ export const CURRICULUM: readonly CurriculumUnit[] = [
       o('u2-you-ji', '有, 几 / 多少, 谁, lượng từ 口', ['gia-dinh-tuoi', 'phu-dinh-hoi']),
       o('u2-zai', '在 + nơi chốn + động từ', ['sinh-hoat', 'nghe-nghiep-noi-lam']),
       o('u2-le-age', 'Cuối câu 了 chỉ trạng thái mới', ['giai-tri-suc-khoe']),
-      o('u2-strokes', 'Nét cơ bản và thứ tự nét'),
+      o('u2-strokes', 'Nét cơ bản và thứ tự nét', ['net-chu']),
     ],
   },
   {
@@ -71,7 +71,7 @@ export const CURRICULUM: readonly CurriculumUnit[] = [
       o('u3-de-shihou', '…的时候', ['thoi-quen-lua-chon']),
       o('u3-neng', 'Khả năng với 能', ['thich-nang-luc']),
       o('u3-time-order', 'Từ chỉ thời gian trước động từ', ['thoi-gian', 'gio-phut']),
-      o('u3-tone-sandhi', 'Biến điệu thanh 3, 一 / 不'),
+      o('u3-tone-sandhi', 'Biến điệu thanh 3, 一 / 不', ['bien-dieu']),
     ],
   },
   {
