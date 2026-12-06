@@ -17,6 +17,9 @@ test('library tab leads to a lesson, practice works and words reach the dictiona
   await page.getByRole('tab', { name: 'HSK 3.0 · Cấp 1' }).click();
   await expect(page.getByTestId('hsk1-coverage')).toContainText('/246 chữ');
   await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
+  await expect(page.getByTestId('hsk1-alignment-unit')).toHaveCount(4);
+  await expect(page.getByTestId('hsk1-alignment')).toContainText('mục tiêu');
+  await expect(page.locator('main')).not.toContainText(/đề cương|kỳ thi|exam/i);
   await page.getByTestId('hsk1-lesson-link').first().click();
   await expect(page.getByTestId('hsk1-lesson-title')).toHaveText('Chào hỏi');
   await expect(page.getByTestId('hsk1-words')).toContainText('你好');

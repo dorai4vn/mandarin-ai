@@ -20,6 +20,7 @@ import {
   type HskLesson,
   type HskSentence,
 } from './level1';
+import { curriculumAlignment } from './curriculum';
 
 const ALL_WORDS = HSK1_LESSONS.flatMap((l) => l.words);
 const lessonRef = (l: HskLesson) => `hsk1-${l.id}`;
@@ -47,16 +48,18 @@ function Sentence({ x }: { x: HskSentence }) {
   );
 }
 
-/** Level overview: lessons + honest coverage of the official 246-character inventory. */
+/** Level overview: lessons, curriculum alignment and 246-character recognition coverage. */
 export function Hsk1Overview() {
   const { vocabulary } = useLearning();
   const cov = useMemo(() => level1Coverage(), []);
+  const align = useMemo(() => curriculumAlignment(), []);
   const mine = new Set(vocabulary.map((v) => v.simplified));
   return (
     <div className="flex flex-col gap-4" data-testid="hsk1-overview">
       <Card title="HSK 3.0 · Cấp 1" headingLevel="h2">
         <p className="text-sm text-fg-muted">
-          Bài học gốc của Mandarin AI, đi theo bảng 246 chữ nhận mặt của đề cương HSK 3.0 cấp 1.
+          Bài học gốc của Mandarin AI, đi theo bốn chủ đề của giáo trình tiếng Trung ứng dụng và học
+          kèm bảng 246 chữ nhận mặt.
         </p>
         <div className="mt-3" data-testid="hsk1-coverage">
           <ProgressBar
@@ -68,9 +71,22 @@ export function Hsk1Overview() {
           />
           <p className="mt-2 text-xs text-fg-muted">
             Hiện có {cov.lessons} bài, {cov.wordCount} từ, đang mở rộng dần. Chưa phải toàn bộ từ
-            vựng hay ngữ pháp cấp 1.
+            vựng của giáo trình.
           </p>
         </div>
+      </Card>
+      <Card title="Đối chiếu giáo trình" headingLevel="h2">
+        <ul className="flex flex-col gap-2" data-testid="hsk1-alignment">
+          {align.units.map((u) => (
+            <li key={u.id} className="flex items-center justify-between gap-3 text-sm">
+              <span>{u.title}</span>
+              <span className="tabular-nums text-fg-muted" data-testid="hsk1-alignment-unit">
+                {u.covered}/{u.total} mục tiêu
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-fg-muted">Còn thiếu: {align.pending.join('; ')}.</p>
       </Card>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {HSK1_LESSONS.map((l, i) => {

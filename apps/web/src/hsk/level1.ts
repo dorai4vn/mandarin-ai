@@ -2,9 +2,9 @@ import { SYLLABUS_L1 } from '@/hanzi/syllabusL1';
 
 /**
  * HSK 3.0 Level 1 study module (R2). Static, read-only, original content written for this project:
- * no textbook text is copied and no official WORD or GRAMMAR list is claimed. The only official
- * inventory in the repo is the 246 recognition characters (`syllabusL1.ts`); coverage below is
- * computed against that list and is explicitly partial.
+ * no textbook text is copied. The 246-character recognition inventory (`syllabusL1.ts`) is tracked
+ * separately from lesson vocabulary: natural words may use characters outside it. Alignment with the
+ * learning objectives lives in `curriculum.ts`.
  */
 export interface HskWord {
   zh: string;
@@ -824,6 +824,393 @@ export const HSK1_LESSONS: readonly HskLesson[] = [
       ),
     ],
   },
+  // ---- Textbook alignment batch (R2-C): original content for objectives not yet covered ----
+  {
+    id: 'ho-ten-quoc-tich',
+    title: 'Họ tên và quốc tịch',
+    intro: 'Giới thiệu họ, tên và bạn đến từ nước nào.',
+    words: [
+      w('姓', 'xìng', 'họ; mang họ'),
+      w('越南', 'Yuènán', 'Việt Nam'),
+      w('美国', 'Měiguó', 'nước Mỹ'),
+      w('日本', 'Rìběn', 'Nhật Bản'),
+      w('欢迎', 'huānyíng', 'chào mừng'),
+    ],
+    grammar: {
+      title: '不是 và 不是…是…',
+      body: 'Phủ định của 是 là 不是. Khi muốn đính chính, dùng mẫu “A 不是 B，是 C”: nói điều không đúng trước, điều đúng sau.',
+      examples: [
+        s(
+          '我不是中国人，我是越南人。',
+          'Wǒ bú shì Zhōngguó rén, wǒ shì Yuènán rén.',
+          'Tôi không phải người Trung Quốc, tôi là người Việt Nam.',
+        ),
+        s(
+          '他不是老师，是学生。',
+          'Tā bú shì lǎoshī, shì xuésheng.',
+          'Anh ấy không phải giáo viên, mà là học sinh.',
+        ),
+      ],
+    },
+    sentences: [
+      s('我姓王，叫王明。', 'Wǒ xìng Wáng, jiào Wáng Míng.', 'Tôi họ Vương, tên Vương Minh.'),
+      s('她是美国人。', 'Tā shì Měiguó rén.', 'Cô ấy là người Mỹ.'),
+      s(
+        '他是日本人，不是中国人。',
+        'Tā shì Rìběn rén, bú shì Zhōngguó rén.',
+        'Anh ấy là người Nhật, không phải người Trung Quốc.',
+      ),
+      s('欢迎你来越南。', 'Huānyíng nǐ lái Yuènán.', 'Chào mừng bạn đến Việt Nam.'),
+    ],
+  },
+  {
+    id: 'cau-hoi-co-ban',
+    title: 'Câu hỏi cơ bản',
+    intro: 'Hỏi để làm quen: 吗, 吧, 呢 và 哪.',
+    words: [
+      w('哪', 'nǎ', 'nào; đâu'),
+      w('请问', 'qǐngwèn', 'xin hỏi'),
+      w('对', 'duì', 'đúng'),
+      w('介绍', 'jièshào', 'giới thiệu'),
+      w('不客气', 'bú kèqi', 'đừng khách sáo'),
+    ],
+    grammar: {
+      title: '吗, 吧, 呢 và 哪 + lượng từ',
+      body: '吗 biến câu kể thành câu hỏi có/không. 吧 dùng khi bạn đoán và muốn xác nhận. 呢 hỏi lại “còn bạn thì sao?”. 哪 hỏi “nào”, đi kèm lượng từ hoặc danh từ: 哪国人.',
+      examples: [
+        s('你是学生吗？', 'Nǐ shì xuésheng ma?', 'Bạn là học sinh à?'),
+        s('你是越南人吧？', 'Nǐ shì Yuènán rén ba?', 'Bạn là người Việt Nam đúng không?'),
+        s('我很好，你呢？', 'Wǒ hěn hǎo, nǐ ne?', 'Tôi khoẻ, còn bạn?'),
+      ],
+    },
+    sentences: [
+      s('请问，你是哪国人？', 'Qǐngwèn, nǐ shì nǎ guó rén?', 'Xin hỏi, bạn là người nước nào?'),
+      s('这是你的书，对吗？', 'Zhè shì nǐ de shū, duì ma?', 'Đây là sách của bạn, đúng không?'),
+      s(
+        '我来介绍一下，这是我朋友。',
+        'Wǒ lái jièshào yíxià, zhè shì wǒ péngyou.',
+        'Để tôi giới thiệu, đây là bạn tôi.',
+      ),
+      s('谢谢！——不客气。', 'Xièxie! — Bú kèqi.', 'Cảm ơn! — Không có gì.'),
+    ],
+  },
+  {
+    id: 'ye-dou-he',
+    title: 'Cũng, đều và cùng nhau',
+    intro: 'Nói về nhiều người cùng làm hoặc cùng là một điều.',
+    words: [
+      w('一起', 'yìqǐ', 'cùng nhau'),
+      w('大家', 'dàjiā', 'mọi người'),
+      w('同事', 'tóngshì', 'đồng nghiệp'),
+      w('邻居', 'línjū', 'hàng xóm'),
+      w('一样', 'yíyàng', 'giống nhau'),
+    ],
+    grammar: {
+      title: '也, 都 đứng trước động từ; 和 nối danh từ',
+      body: '也 và 都 đặt sau chủ ngữ, trước động từ hoặc tính từ. 和 chỉ nối hai danh từ, không nối hai động từ. Khi dùng cả hai: 也都.',
+      examples: [
+        s(
+          '我是学生，她也是学生。',
+          'Wǒ shì xuésheng, tā yě shì xuésheng.',
+          'Tôi là học sinh, cô ấy cũng là học sinh.',
+        ),
+        s('我们都是学生。', 'Wǒmen dōu shì xuésheng.', 'Chúng tôi đều là học sinh.'),
+        s('爸爸和妈妈都在家。', 'Bàba hé māma dōu zài jiā.', 'Bố và mẹ đều ở nhà.'),
+      ],
+    },
+    sentences: [
+      s('大家好！', 'Dàjiā hǎo!', 'Chào mọi người!'),
+      s('我和同事一起吃饭。', 'Wǒ hé tóngshì yìqǐ chīfàn.', 'Tôi ăn cơm cùng đồng nghiệp.'),
+      s('我的邻居也是老师。', 'Wǒ de línjū yě shì lǎoshī.', 'Hàng xóm của tôi cũng là giáo viên.'),
+      s('我们的手机一样。', 'Wǒmen de shǒujī yíyàng.', 'Điện thoại của chúng tôi giống nhau.'),
+    ],
+  },
+  {
+    id: 'gia-dinh-tuoi',
+    title: 'Gia đình và tuổi',
+    intro: 'Hỏi nhà có mấy người và hỏi tuổi đúng cách.',
+    words: [
+      w('爷爷', 'yéye', 'ông nội'),
+      w('奶奶', 'nǎinai', 'bà nội'),
+      w('口', 'kǒu', 'lượng từ cho thành viên gia đình'),
+      w('年纪', 'niánjì', 'tuổi tác'),
+      w('今年', 'jīnnián', 'năm nay'),
+      w('家人', 'jiārén', 'người nhà'),
+    ],
+    grammar: {
+      title: '有, 几 / 多大 / 几岁',
+      body: 'Hỏi số lượng nhỏ dùng 几: 你家有几口人？ Hỏi tuổi trẻ em dùng 几岁, hỏi bạn bè cùng tuổi dùng 多大, hỏi người lớn tuổi lịch sự dùng 多大年纪. Số người trong gia đình dùng lượng từ 口.',
+      examples: [
+        s('你家有几口人？', 'Nǐ jiā yǒu jǐ kǒu rén?', 'Nhà bạn có mấy người?'),
+        s('你今年多大？', 'Nǐ jīnnián duō dà?', 'Năm nay bạn bao nhiêu tuổi?'),
+        s('他今年五岁。', 'Tā jīnnián wǔ suì.', 'Năm nay bé năm tuổi.'),
+      ],
+    },
+    sentences: [
+      s('我家有五口人。', 'Wǒ jiā yǒu wǔ kǒu rén.', 'Nhà tôi có năm người.'),
+      s('我有爷爷和奶奶。', 'Wǒ yǒu yéye hé nǎinai.', 'Tôi có ông và bà nội.'),
+      s('奶奶多大年纪了？', 'Nǎinai duō dà niánjì le?', 'Bà bao nhiêu tuổi rồi ạ?'),
+      s('我的家人都很好。', 'Wǒ de jiārén dōu hěn hǎo.', 'Người nhà tôi đều khoẻ.'),
+    ],
+  },
+  {
+    id: 'nghe-nghiep-noi-lam',
+    title: 'Nghề nghiệp và nơi làm việc',
+    intro: 'Nói bạn làm nghề gì, làm ở đâu, học ngành nào.',
+    words: [
+      w('护士', 'hùshi', 'y tá'),
+      w('司机', 'sījī', 'tài xế'),
+      w('经理', 'jīnglǐ', 'giám đốc; quản lý'),
+      w('银行', 'yínháng', 'ngân hàng'),
+      w('大学', 'dàxué', 'đại học'),
+      w('专业', 'zhuānyè', 'chuyên ngành'),
+    ],
+    grammar: {
+      title: '在 + nơi + 工作 / 学习',
+      body: 'Nơi chốn đứng sau 在 và trước động từ: 我在银行工作. Hỏi nơi làm việc: 你在哪儿工作？ Hỏi nghề: 你做什么工作？',
+      examples: [
+        s('我在银行工作。', 'Wǒ zài yínháng gōngzuò.', 'Tôi làm việc ở ngân hàng.'),
+        s('她在大学学习中文。', 'Tā zài dàxué xuéxí Zhōngwén.', 'Cô ấy học tiếng Trung ở đại học.'),
+      ],
+    },
+    sentences: [
+      s('你做什么工作？', 'Nǐ zuò shénme gōngzuò?', 'Bạn làm nghề gì?'),
+      s('我妈妈是护士。', 'Wǒ māma shì hùshi.', 'Mẹ tôi là y tá.'),
+      s('他是出租车司机。', 'Tā shì chūzūchē sījī.', 'Anh ấy là tài xế taxi.'),
+      s('你的专业是什么？', 'Nǐ de zhuānyè shì shénme?', 'Chuyên ngành của bạn là gì?'),
+    ],
+  },
+  {
+    id: 'gio-phut',
+    title: 'Giờ, khắc, phút',
+    intro: 'Đọc giờ giấc: giờ đúng, rưỡi, kém.',
+    words: [
+      w('半', 'bàn', 'rưỡi; một nửa'),
+      w('刻', 'kè', 'một khắc (15 phút)'),
+      w('分', 'fēn', 'phút'),
+      w('差', 'chà', 'kém; thiếu'),
+      w('早饭', 'zǎofàn', 'bữa sáng'),
+      w('晚饭', 'wǎnfàn', 'bữa tối'),
+    ],
+    grammar: {
+      title: '点, 半, 刻, 分, 差',
+      body: 'Giờ + 点, thêm 半 cho 30 phút, 一刻 cho 15 phút, 三刻 cho 45 phút. Với phút lẻ: 七点十分. Nói kém: 差五分八点 là 8 giờ kém 5. Từ chỉ giờ đứng trước động từ.',
+      examples: [
+        s('现在八点半。', 'Xiànzài bā diǎn bàn.', 'Bây giờ là tám giờ rưỡi.'),
+        s('现在差五分九点。', 'Xiànzài chà wǔ fēn jiǔ diǎn.', 'Bây giờ là chín giờ kém năm.'),
+        s('我七点一刻起床。', 'Wǒ qī diǎn yí kè qǐchuáng.', 'Tôi dậy lúc bảy giờ mười lăm.'),
+      ],
+    },
+    sentences: [
+      s('现在几点？', 'Xiànzài jǐ diǎn?', 'Bây giờ mấy giờ?'),
+      s('我六点半吃早饭。', 'Wǒ liù diǎn bàn chī zǎofàn.', 'Tôi ăn sáng lúc sáu giờ rưỡi.'),
+      s('晚饭是七点。', 'Wǎnfàn shì qī diǎn.', 'Bữa tối lúc bảy giờ.'),
+      s(
+        '我们十二点十分吃午饭。',
+        'Wǒmen shí’èr diǎn shí fēn chī wǔfàn.',
+        'Chúng tôi ăn trưa lúc mười hai giờ mười.',
+      ),
+    ],
+  },
+  {
+    id: 'ngay-thang-nam',
+    title: 'Ngày, tháng, năm, thứ',
+    intro: 'Nói ngày tháng theo thứ tự lớn đến nhỏ.',
+    words: [
+      w('星期天', 'xīngqītiān', 'chủ nhật'),
+      w('周末', 'zhōumò', 'cuối tuần'),
+      w('日期', 'rìqī', 'ngày tháng'),
+      w('去年', 'qùnián', 'năm ngoái'),
+      w('明年', 'míngnián', 'sang năm'),
+    ],
+    grammar: {
+      title: 'Thứ tự năm – tháng – ngày',
+      body: 'Tiếng Trung sắp xếp từ lớn đến nhỏ: 年 → 月 → 号 → thứ → giờ. Số năm đọc từng chữ số: 二零二六年. Từ chỉ thời điểm đứng trước động từ.',
+      examples: [
+        s(
+          '今天是十二月六号。',
+          'Jīntiān shì shí’èr yuè liù hào.',
+          'Hôm nay là ngày sáu tháng mười hai.',
+        ),
+        s('我二零零五年出生。', 'Wǒ èr líng líng wǔ nián chūshēng.', 'Tôi sinh năm 2005.'),
+      ],
+    },
+    sentences: [
+      s('今天几月几号？', 'Jīntiān jǐ yuè jǐ hào?', 'Hôm nay ngày mấy tháng mấy?'),
+      s('今天星期天。', 'Jīntiān xīngqītiān.', 'Hôm nay là chủ nhật.'),
+      s('周末我在家休息。', 'Zhōumò wǒ zài jiā xiūxi.', 'Cuối tuần tôi nghỉ ở nhà.'),
+      s('明年我去中国。', 'Míngnián wǒ qù Zhōngguó.', 'Sang năm tôi đi Trung Quốc.'),
+    ],
+  },
+  {
+    id: 'thoi-quen-lua-chon',
+    title: 'Thói quen và lựa chọn',
+    intro: 'Nói mình thường làm gì, và chọn giữa hai điều.',
+    words: [
+      w('每天', 'měitiān', 'mỗi ngày'),
+      w('一般', 'yìbān', 'thường; nói chung'),
+      w('有时候', 'yǒu shíhou', 'đôi khi'),
+      w('经常', 'jīngcháng', 'thường xuyên'),
+      w('咖啡', 'kāfēi', 'cà phê'),
+      w('习惯', 'xíguàn', 'thói quen; quen'),
+    ],
+    grammar: {
+      title: '还是 / 或者 và …的时候',
+      body: '还是 dùng trong câu hỏi lựa chọn: 喝茶还是喝咖啡？ 或者 dùng trong câu kể: 喝茶或者喝水都可以. “…的时候” nghĩa là “khi…”, đặt ở đầu vế câu.',
+      examples: [
+        s('你喝茶还是喝咖啡？', 'Nǐ hē chá háishi hē kāfēi?', 'Bạn uống trà hay cà phê?'),
+        s(
+          '吃饭的时候不看手机。',
+          'Chīfàn de shíhou bú kàn shǒujī.',
+          'Khi ăn cơm thì không xem điện thoại.',
+        ),
+      ],
+    },
+    sentences: [
+      s('我每天七点起床。', 'Wǒ měitiān qī diǎn qǐchuáng.', 'Mỗi ngày tôi dậy lúc bảy giờ.'),
+      s('我一般在家吃早饭。', 'Wǒ yìbān zài jiā chī zǎofàn.', 'Thường thì tôi ăn sáng ở nhà.'),
+      s('我有时候喝咖啡。', 'Wǒ yǒu shíhou hē kāfēi.', 'Đôi khi tôi uống cà phê.'),
+      s('我经常听中文歌。', 'Wǒ jīngcháng tīng Zhōngwén gē.', 'Tôi thường nghe nhạc tiếng Trung.'),
+    ],
+  },
+  {
+    id: 'mau-sac-kich-co',
+    title: 'Màu sắc và kích cỡ',
+    intro: 'Miêu tả quần áo: màu gì, to hay nhỏ.',
+    words: [
+      w('颜色', 'yánsè', 'màu sắc'),
+      w('红', 'hóng', 'đỏ'),
+      w('黑', 'hēi', 'đen'),
+      w('蓝', 'lán', 'xanh lam'),
+      w('鞋', 'xié', 'giày'),
+      w('裤子', 'kùzi', 'quần'),
+    ],
+    grammar: {
+      title: '有点儿 và 很',
+      body: '很 chỉ mức độ trung tính hoặc khen: 很好. 有点儿 đứng trước tính từ và thường mang ý chê, không hài lòng: 有点儿贵, 有点儿大. Không nói 有点儿 trước điều tốt.',
+      examples: [
+        s('这条裤子有点儿大。', 'Zhè tiáo kùzi yǒudiǎnr dà.', 'Chiếc quần này hơi rộng.'),
+        s('这双鞋很漂亮。', 'Zhè shuāng xié hěn piàoliang.', 'Đôi giày này rất đẹp.'),
+      ],
+    },
+    sentences: [
+      s('你喜欢什么颜色？', 'Nǐ xǐhuan shénme yánsè?', 'Bạn thích màu gì?'),
+      s('我喜欢红色的衣服。', 'Wǒ xǐhuan hóngsè de yīfu.', 'Tôi thích quần áo màu đỏ.'),
+      s('他有一双黑鞋。', 'Tā yǒu yì shuāng hēi xié.', 'Anh ấy có một đôi giày đen.'),
+      s('这件蓝衣服有点儿贵。', 'Zhè jiàn lán yīfu yǒudiǎnr guì.', 'Cái áo xanh này hơi đắt.'),
+    ],
+  },
+  {
+    id: 'luong-tu-chi-dinh',
+    title: 'Lượng từ và chỉ định',
+    intro: 'Đếm đồ vật: một đôi, một tờ, một cây.',
+    words: [
+      w('双', 'shuāng', 'đôi (lượng từ)'),
+      w('张', 'zhāng', 'tờ; tấm (lượng từ)'),
+      w('支', 'zhī', 'cây (bút)'),
+      w('笔', 'bǐ', 'bút'),
+      w('票', 'piào', 'vé'),
+      w('瓶', 'píng', 'chai; bình'),
+    ],
+    grammar: {
+      title: '这 / 那 / 哪 + số từ + lượng từ + danh từ',
+      body: 'Giữa chỉ từ và danh từ cần lượng từ: 这支笔, 那张票, 哪双鞋. Khi có số: 这两支笔. Mỗi loại đồ vật đi với lượng từ riêng nên học theo cụm.',
+      examples: [
+        s('这支笔很好。', 'Zhè zhī bǐ hěn hǎo.', 'Cây bút này rất tốt.'),
+        s('我要两张票。', 'Wǒ yào liǎng zhāng piào.', 'Tôi cần hai vé.'),
+        s('你要哪双鞋？', 'Nǐ yào nǎ shuāng xié?', 'Bạn lấy đôi giày nào?'),
+      ],
+    },
+    sentences: [
+      s('我有三支笔。', 'Wǒ yǒu sān zhī bǐ.', 'Tôi có ba cây bút.'),
+      s('那张票是你的吗？', 'Nà zhāng piào shì nǐ de ma?', 'Tờ vé đó là của bạn à?'),
+      s('我想买一瓶水。', 'Wǒ xiǎng mǎi yì píng shuǐ.', 'Tôi muốn mua một chai nước.'),
+      s('这双鞋是我的。', 'Zhè shuāng xié shì wǒ de.', 'Đôi giày này là của tôi.'),
+    ],
+  },
+  {
+    id: 'tien-te-tinh-gia',
+    title: 'Tiền tệ và tính giá',
+    intro: 'Đọc giá tiền: 元/块, 角/毛 và tổng cộng.',
+    words: [
+      w('角', 'jiǎo', 'hào (văn viết)'),
+      w('毛', 'máo', 'hào (khẩu ngữ)'),
+      w('一共', 'yígòng', 'tổng cộng'),
+      w('斤', 'jīn', 'nửa ký (500 g)'),
+      w('水果', 'shuǐguǒ', 'trái cây'),
+      w('香蕉', 'xiāngjiāo', 'chuối'),
+    ],
+    grammar: {
+      title: '元 / 块, 角 / 毛 và giá theo đơn vị',
+      body: 'Văn viết dùng 元, 角, 分; khẩu ngữ dùng 块, 毛. Đơn vị cuối thường được lược: 十二块五 là 12,5 tệ. Giá theo đơn vị: 五块钱一斤. Hỏi tổng: 一共多少钱？',
+      examples: [
+        s('香蕉五块钱一斤。', 'Xiāngjiāo wǔ kuài qián yì jīn.', 'Chuối năm tệ một cân.'),
+        s('一共十二块五。', 'Yígòng shí’èr kuài wǔ.', 'Tổng cộng mười hai tệ rưỡi.'),
+      ],
+    },
+    sentences: [
+      s(
+        '这些水果一共多少钱？',
+        'Zhèxiē shuǐguǒ yígòng duōshao qián?',
+        'Chỗ trái cây này tổng cộng bao nhiêu?',
+      ),
+      s('这支笔三块五毛。', 'Zhè zhī bǐ sān kuài wǔ máo.', 'Cây bút này ba tệ năm hào.'),
+      s('我买两斤苹果。', 'Wǒ mǎi liǎng jīn píngguǒ.', 'Tôi mua hai cân táo.'),
+      s('一元等于十角。', 'Yì yuán děngyú shí jiǎo.', 'Một tệ bằng mười hào.'),
+    ],
+  },
+  {
+    id: 'lap-dong-tu-zai',
+    title: 'Thử một chút và làm lại',
+    intro: 'Làm nhẹ câu nói bằng 看看, 试一下 và nói “thêm lần nữa” với 再.',
+    words: [
+      w('试', 'shì', 'thử'),
+      w('再', 'zài', 'lại; thêm (chưa xảy ra)'),
+      w('一下', 'yíxià', 'một chút'),
+      w('合适', 'héshì', 'vừa vặn; phù hợp'),
+      w('付钱', 'fù qián', 'trả tiền'),
+    ],
+    grammar: {
+      title: 'Lặp động từ, V 一下 và 再 + V',
+      body: 'Lặp động từ (看看, 听听) hoặc thêm 一下 làm lời nói nhẹ nhàng, thân thiện: 看一下, 试一下. 再 + động từ nói hành động sẽ lặp lại trong tương lai: 再说一遍.',
+      examples: [
+        s('我看看。', 'Wǒ kànkan.', 'Để tôi xem.'),
+        s('请再说一遍。', 'Qǐng zài shuō yí biàn.', 'Xin nói lại một lần nữa.'),
+      ],
+    },
+    sentences: [
+      s('我可以试一下吗？', 'Wǒ kěyǐ shì yíxià ma?', 'Tôi thử một chút được không?'),
+      s('这件衣服很合适。', 'Zhè jiàn yīfu hěn héshì.', 'Cái áo này rất vừa.'),
+      s('你再看一下。', 'Nǐ zài kàn yíxià.', 'Bạn xem lại một chút.'),
+      s('我在这里付钱。', 'Wǒ zài zhèlǐ fù qián.', 'Tôi trả tiền ở đây.'),
+    ],
+  },
+  {
+    id: 'yeu-cau-chon-mua',
+    title: 'Muốn mua và hỏi có hay không',
+    intro: 'Nói bạn cần gì, muốn gì và hỏi dạng “có... không”.',
+    words: [
+      w('需要', 'xūyào', 'cần'),
+      w('打算', 'dǎsuàn', 'dự định'),
+      w('决定', 'juédìng', 'quyết định'),
+      w('选', 'xuǎn', 'chọn'),
+      w('带', 'dài', 'mang theo'),
+    ],
+    grammar: {
+      title: '要 / 想 và câu hỏi A 不 A',
+      body: '要 nói nhu cầu hoặc muốn lấy một thứ, 想 nói mong muốn hay ý định. Câu hỏi khẳng định–phủ định: 要不要, 贵不贵, 有没有. Không dùng thêm 吗 trong câu này.',
+      examples: [
+        s('你要不要这个？', 'Nǐ yào bu yào zhège?', 'Bạn có lấy cái này không?'),
+        s('这个贵不贵？', 'Zhège guì bu guì?', 'Cái này có đắt không?'),
+      ],
+    },
+    sentences: [
+      s('我需要一件新衣服。', 'Wǒ xūyào yí jiàn xīn yīfu.', 'Tôi cần một chiếc áo mới.'),
+      s('你打算买什么？', 'Nǐ dǎsuàn mǎi shénme?', 'Bạn định mua gì?'),
+      s('我决定买红的。', 'Wǒ juédìng mǎi hóng de.', 'Tôi quyết định mua cái màu đỏ.'),
+      s('你带钱了没有？', 'Nǐ dài qián le méiyǒu?', 'Bạn có mang tiền không?'),
+    ],
+  },
 ];
 
 const CHAR_RE = /\p{Script=Han}/gu;
@@ -877,13 +1264,10 @@ export function buildChoices(lesson: HskLesson, pool: readonly HskWord[]): Choic
 }
 
 /**
- * Official WORD / GRAMMAR inventories for HSK 3.0 L1 are NOT yet verified in this repo.
- * Attempt 2026-12-06: https://download.chinesetest.cn/newhsk-site/Syllabus/H_DG_1110.pdf could not be
- * fetched from CI (TLS error "unable to verify the first certificate"; verification was not disabled).
- * Until the owner/coordinator supplies the extracted list, word coverage is NOT claimed.
+ * The curriculum reference is the owner-provided textbook (see curriculum.ts), not an exam syllabus.
+ * No exhaustive vocabulary coverage of that textbook is claimed.
  */
-export const OFFICIAL_WORD_INVENTORY = {
-  status: 'unverified' as const,
-  source: 'H_DG_1110.pdf (chinesetest.cn)',
-  claimedCount: null as number | null,
+export const CURRICULUM_SOURCE = {
+  kind: 'learning-reference' as const,
+  claimsExhaustiveVocabulary: false,
 };
