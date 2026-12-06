@@ -20,11 +20,28 @@ export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M10 20v-6h4v6" />
   </svg>
 );
+/** Bookshelf (Thư viện). */
 export const LibraryIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
-    <path d="M4 5h5v15H4z" />
-    <path d="M9 5h5v15H9z" />
-    <path d="m15 6 4-1 2 14-4 1z" />
+    <path d="M4 4h16v16H4z" />
+    <path d="M4 12h16" />
+    <path d="M8 4v8M12 6v6M16 4v8" />
+    <path d="M7 12v8M11 14v6M15 12v8" />
+  </svg>
+);
+/** Open book (Giáo trình HSK). */
+export const CurriculumIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 7c-1.8-1.6-4.5-2.2-8-2v13c3.5-.2 6.2.4 8 2 1.8-1.6 4.5-2.2 8-2V5c-3.5-.2-6.2.4-8 2z" />
+    <path d="M12 7v13" />
+  </svg>
+);
+/** Picture (Hán tự trực quan). */
+export const PictureIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m21 16-5-5-9 9" />
   </svg>
 );
 export const DictionaryIcon = (p: SVGProps<SVGSVGElement>) => (
@@ -36,8 +53,9 @@ export const DictionaryIcon = (p: SVGProps<SVGSVGElement>) => (
 );
 export const PracticeIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
-    <path d="m4 20 4-1L19 8l-3-3L5 16z" />
-    <path d="m14 7 3 3" />
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1.2" />
   </svg>
 );
 export const ProfileIcon = (p: SVGProps<SVGSVGElement>) => (

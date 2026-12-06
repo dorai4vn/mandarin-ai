@@ -1,9 +1,11 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
+  CurriculumIcon,
   DictionaryIcon,
   HomeIcon,
   LabIcon,
   LibraryIcon,
+  PictureIcon,
   PracticeIcon,
   ProfileIcon,
 } from '../icons';
@@ -31,12 +33,20 @@ export const PRIMARY: NavItem[] = [
 export const VISUAL_MNEMONIC: NavItem = {
   href: '/lab/visual-mnemonic',
   label: 'Hán tự trực quan',
-  Icon: LibraryIcon,
+  Icon: PictureIcon,
 };
 
-/** Sidebar / rail: "Hán tự trực quan" sits right below "Luyện tập". */
+/** Direct entry to the HSK 3.0 L1 curriculum: the existing /library/hsk route (no duplicate screen). */
+export const HSK_CURRICULUM: NavItem = {
+  href: '/library/hsk',
+  label: 'Giáo trình HSK',
+  Icon: CurriculumIcon,
+};
+
+/** Sidebar / rail order: home · HSK curriculum · practice · visual Hanzi · dictionary · library. */
 export const SIDEBAR_PRIMARY: NavItem[] = [
   PRIMARY[0]!,
+  HSK_CURRICULUM,
   PRIMARY[1]!,
   VISUAL_MNEMONIC,
   ...PRIMARY.slice(2),
@@ -45,6 +55,7 @@ export const SIDEBAR_PRIMARY: NavItem[] = [
 /** Phone "Thêm" sheet (the bottom bar keeps its five items). */
 export const SECONDARY: NavItem[] = [
   { href: '/profile', label: 'Hồ sơ', Icon: ProfileIcon },
+  HSK_CURRICULUM,
   VISUAL_MNEMONIC,
   { href: '/lab', label: 'Phòng thử M0', Icon: LabIcon },
 ];
@@ -59,3 +70,6 @@ const matches = (path: string, href: string) =>
  */
 export const isActive = (path: string, href: string, items: NavItem[] = []) =>
   matches(path, href) && !items.some((o) => o.href.length > href.length && matches(path, o.href));
+
+/** Phone: bottom bar and "Thêm" sheet compete together, so /library/hsk never also marks Thư viện. */
+export const PHONE_ALL: NavItem[] = [...PRIMARY, ...SECONDARY];
