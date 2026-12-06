@@ -252,6 +252,59 @@ export const HSK1_LESSONS: readonly HskLesson[] = [
       s('医院在学校后面。', 'Yīyuàn zài xuéxiào hòumiàn.', 'Bệnh viện ở sau trường học.'),
     ],
   },
+  {
+    id: 'mua-sam',
+    title: 'Mua sắm',
+    intro: 'Hỏi giá, mua và bán những thứ quen thuộc.',
+    words: [
+      w('买', 'mǎi', 'mua'),
+      w('卖', 'mài', 'bán'),
+      w('钱', 'qián', 'tiền'),
+      w('块', 'kuài', 'đồng (đơn vị tiền)'),
+      w('贵', 'guì', 'đắt'),
+      w('多少钱', 'duōshao qián', 'bao nhiêu tiền'),
+    ],
+    grammar: {
+      title: '多少钱 – hỏi giá',
+      body: 'Đặt tên món đồ trước 多少钱 để hỏi giá: 这个多少钱？',
+      examples: [
+        s('这个多少钱？', 'Zhège duōshao qián?', 'Cái này bao nhiêu tiền?'),
+        s('一个杯子五块。', 'Yí gè bēizi wǔ kuài.', 'Một cái cốc năm đồng.'),
+      ],
+    },
+    sentences: [
+      s('我想买一个杯子。', 'Wǒ xiǎng mǎi yí gè bēizi.', 'Tôi muốn mua một cái cốc.'),
+      s('这个太贵了。', 'Zhège tài guì le.', 'Cái này đắt quá.'),
+      s('他卖苹果。', 'Tā mài píngguǒ.', 'Anh ấy bán táo.'),
+    ],
+  },
+  {
+    id: 'di-chuyen',
+    title: 'Đi lại',
+    intro: 'Đến, đi, về và các phương tiện đơn giản.',
+    words: [
+      w('来', 'lái', 'đến'),
+      w('去', 'qù', 'đi'),
+      w('回', 'huí', 'về'),
+      w('到', 'dào', 'tới'),
+      w('车', 'chē', 'xe'),
+      w('出租车', 'chūzūchē', 'taxi'),
+      w('坐', 'zuò', 'ngồi; đi (xe)'),
+    ],
+    grammar: {
+      title: '坐 + phương tiện + 去/来',
+      body: 'Nói đi bằng phương tiện gì: 坐 + phương tiện, rồi 去 hoặc 来 + nơi chốn.',
+      examples: [
+        s('我坐车去学校。', 'Wǒ zuò chē qù xuéxiào.', 'Tôi đi xe đến trường.'),
+        s('他坐出租车回家。', 'Tā zuò chūzūchē huí jiā.', 'Anh ấy đi taxi về nhà.'),
+      ],
+    },
+    sentences: [
+      s('你几点到？', 'Nǐ jǐ diǎn dào?', 'Mấy giờ bạn đến?'),
+      s('请来我家。', 'Qǐng lái wǒ jiā.', 'Mời đến nhà tôi.'),
+      s('明天我去医院。', 'Míngtiān wǒ qù yīyuàn.', 'Mai tôi đi bệnh viện.'),
+    ],
+  },
 ];
 
 const CHAR_RE = /\p{Script=Han}/gu;
@@ -303,3 +356,15 @@ export function buildChoices(lesson: HskLesson, pool: readonly HskWord[]): Choic
     return { word, options, answer: options.indexOf(word.vi) };
   });
 }
+
+/**
+ * Official WORD / GRAMMAR inventories for HSK 3.0 L1 are NOT yet verified in this repo.
+ * Attempt 2026-12-06: https://download.chinesetest.cn/newhsk-site/Syllabus/H_DG_1110.pdf could not be
+ * fetched from CI (TLS error "unable to verify the first certificate"; verification was not disabled).
+ * Until the owner/coordinator supplies the extracted list, word coverage is NOT claimed.
+ */
+export const OFFICIAL_WORD_INVENTORY = {
+  status: 'unverified' as const,
+  source: 'H_DG_1110.pdf (chinesetest.cn)',
+  claimedCount: null as number | null,
+};

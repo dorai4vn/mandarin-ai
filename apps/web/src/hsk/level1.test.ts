@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildChoices, hanOf, HSK1_LESSONS, level1Coverage, SYLLABUS_CHARS } from './level1';
+import {
+  buildChoices,
+  hanOf,
+  HSK1_LESSONS,
+  level1Coverage,
+  OFFICIAL_WORD_INVENTORY,
+  SYLLABUS_CHARS,
+} from './level1';
 
 describe('HSK 3.0 L1 study module', () => {
   const official = new Set(SYLLABUS_CHARS);
@@ -55,5 +62,10 @@ describe('HSK 3.0 L1 study module', () => {
         expect(new Set(q.options).size).toBe(4);
         expect(q.options[q.answer]).toBe(q.word.vi);
       }
+  });
+  it('does not claim an official word inventory until one is verified', () => {
+    expect(OFFICIAL_WORD_INVENTORY.status).toBe('unverified');
+    expect(OFFICIAL_WORD_INVENTORY.claimedCount).toBeNull();
+    expect(level1Coverage().lessons).toBe(10);
   });
 });
