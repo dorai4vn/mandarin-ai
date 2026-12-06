@@ -134,17 +134,19 @@ test('Hán tự trực quan: direct entry, most specific route wins over /lab', 
     'page',
   );
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-  // Order: directly below "Luyện tập".
+  // Order: home · HSK · practice · visual Hanzi · dictionary · library · profile.
   const labels = await nav
     .getByRole('navigation')
     .getByRole('link')
     .evaluateAll((els) => els.map((e) => e.textContent?.trim()));
-  expect(labels.slice(0, 5)).toEqual([
+  expect(labels.slice(0, 7)).toEqual([
     'Trang chủ',
+    'Giáo trình HSK 3.0',
     'Luyện tập',
     'Hán tự trực quan',
     'Từ điển cá nhân',
     'Thư viện',
+    'Hồ sơ',
   ]);
   // /lab itself marks only Phòng thử M0.
   await hydrated(page, '/lab');
@@ -153,6 +155,64 @@ test('Hán tự trực quan: direct entry, most specific route wins over /lab', 
     'aria-current',
     'page',
   );
+});
+
+test('Giáo trình HSK 3.0: direct entry to /library/hsk, Thư viện is not also active', async ({
+  page,
+}) => {
+  await hydrated(page, '/library/hsk');
+  const cls = deviceClass(page);
+  if (cls === 'phone') {
+    const bottom = page.getByTestId('nav-bottom');
+    await expect(bottom.getByRole('link', { name: 'Thư viện', exact: true })).not.toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByTestId('nav-more')).toBeVisible();
+    await page.getByTestId('nav-more').click();
+    const sheet = page.getByTestId('more-sheet');
+    const link = sheet.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true });
+    await expect(link).toHaveAttribute('href', '/library/hsk');
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(sheet.locator('[aria-current="page"]')).toHaveCount(1);
+    return;
+  }
+  const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+  await expect(nav.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(nav.getByRole('link', { name: 'Thư viện', exact: true })).not.toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  // Parent /library still marks only Thư viện.
+  await hydrated(page, '/library');
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Thư viện', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});
+
+test('sidebar icons are all distinct', async ({ page }) => {
+  const cls = deviceClass(page);
+  test.skip(cls === 'phone', 'sidebar / rail only');
+  await hydrated(page);
+  const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+  const icons = await nav
+    .getByRole('navigation')
+    .getByRole('link')
+    .evaluateAll((els) => els.map((e) => e.querySelector('svg')?.innerHTML ?? ''));
+  // Six primary items + Hồ sơ + Phòng thử M0: exactly 8 links, one per route.
+  expect(icons.length).toBe(8);
+  const hrefs = await nav
+    .getByRole('navigation')
+    .getByRole('link')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(hrefs.length);
+  expect(new Set(icons).size).toBe(icons.length);
 });
 
 test('phone: 5 bottom items; "Thêm" sheet opens, focuses, and closes by Esc, backdrop and Back', async ({

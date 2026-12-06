@@ -5,9 +5,11 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { detectCapabilities, missingCore, type Capability } from '@/platform/capabilities';
 import { MoreIcon, PanelLeftIcon } from './icons';
 import {
+  PHONE_ALL,
   PRIMARY,
   SECONDARY,
   SIDEBAR_PRIMARY,
+  SIDEBAR_SECONDARY,
   VISUAL_MNEMONIC,
   isActive,
   type NavItem,
@@ -110,7 +112,7 @@ function Lockup({ tagline = true, nameSize }: { tagline?: boolean; nameSize: num
   );
 }
 
-const SIDE_ALL = [...SIDEBAR_PRIMARY, ...SECONDARY];
+const SIDE_ALL = [...SIDEBAR_PRIMARY, ...SIDEBAR_SECONDARY];
 
 function SideItem({ item, path }: { item: NavItem; path: string }) {
   const { href, label, Icon } = item;
@@ -163,7 +165,7 @@ function Sidebar({
           <SideItem key={item.href} item={item} path={path} />
         ))}
         <div className="my-3 border-t border-line" role="presentation" />
-        {SECONDARY.filter((i) => i !== VISUAL_MNEMONIC).map((item) => (
+        {SIDEBAR_SECONDARY.map((item) => (
           <SideItem key={item.href} item={item} path={path} />
         ))}
       </nav>
@@ -252,7 +254,7 @@ function useTyping(path: string) {
 function BottomNav({ path }: { path: string }) {
   const [more, setMore] = useState(false);
   const typing = useTyping(path);
-  const moreActive = SECONDARY.some((i) => isActive(path, i.href, SECONDARY));
+  const moreActive = SECONDARY.some((i) => isActive(path, i.href, PHONE_ALL));
   const cell =
     'flex min-h-14 flex-col items-center justify-center gap-0.5 py-1 text-xs font-medium [@media(max-height:499px)]:min-h-12 [@media(max-height:499px)]:py-0';
   // Full names, never truncated (e.g. "Từ điển cá nhân" wraps to two centred lines on narrow phones).
@@ -267,7 +269,7 @@ function BottomNav({ path }: { path: string }) {
         className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur md:hidden ${typing ? 'hidden' : 'grid'} grid-cols-5`}
       >
         {PRIMARY.map(({ href, label: text, Icon }) => {
-          const on = isActive(path, href, PRIMARY);
+          const on = isActive(path, href, PHONE_ALL);
           return (
             <Link
               key={href}
@@ -307,7 +309,7 @@ function BottomNav({ path }: { path: string }) {
       <Sheet open={more} onClose={() => setMore(false)} title="Thêm" data-testid="more-sheet">
         <ul className="flex flex-col gap-1">
           {SECONDARY.map(({ href, label: text, Icon }) => {
-            const on = isActive(path, href, SECONDARY);
+            const on = isActive(path, href, PHONE_ALL);
             return (
               <li key={href}>
                 <Link
