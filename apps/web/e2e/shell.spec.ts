@@ -141,7 +141,7 @@ test('Hán tự trực quan: direct entry, most specific route wins over /lab', 
     .evaluateAll((els) => els.map((e) => e.textContent?.trim()));
   expect(labels.slice(0, 7)).toEqual([
     'Trang chủ',
-    'Giáo trình HSK',
+    'Giáo trình HSK 3.0',
     'Luyện tập',
     'Hán tự trực quan',
     'Từ điển cá nhân',
@@ -157,7 +157,7 @@ test('Hán tự trực quan: direct entry, most specific route wins over /lab', 
   );
 });
 
-test('Giáo trình HSK: direct entry to /library/hsk, Thư viện is not also active', async ({
+test('Giáo trình HSK 3.0: direct entry to /library/hsk, Thư viện is not also active', async ({
   page,
 }) => {
   await hydrated(page, '/library/hsk');
@@ -171,14 +171,14 @@ test('Giáo trình HSK: direct entry to /library/hsk, Thư viện is not also ac
     await expect(page.getByTestId('nav-more')).toBeVisible();
     await page.getByTestId('nav-more').click();
     const sheet = page.getByTestId('more-sheet');
-    const link = sheet.getByRole('link', { name: 'Giáo trình HSK', exact: true });
+    const link = sheet.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true });
     await expect(link).toHaveAttribute('href', '/library/hsk');
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(sheet.locator('[aria-current="page"]')).toHaveCount(1);
     return;
   }
   const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
-  await expect(nav.getByRole('link', { name: 'Giáo trình HSK', exact: true })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );

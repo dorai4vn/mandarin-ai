@@ -39,7 +39,7 @@ export const VISUAL_MNEMONIC: NavItem = {
 /** Direct entry to the HSK 3.0 L1 curriculum: the existing /library/hsk route (no duplicate screen). */
 export const HSK_CURRICULUM: NavItem = {
   href: '/library/hsk',
-  label: 'Giáo trình HSK',
+  label: 'Giáo trình HSK 3.0',
   Icon: CurriculumIcon,
 };
 
