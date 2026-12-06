@@ -48,11 +48,11 @@ describe('HSK 3.0 L1 study module', () => {
     for (const l of HSK1_LESSONS)
       for (const x of l.words) expect(x.zh && x.pinyin && x.vi).toBeTruthy();
   });
-  it('coverage is partial and honest', () => {
+  it('every one of the 246 syllabus characters is taught inside a lesson word (exact set equality)', () => {
     const c = level1Coverage();
     expect(c.officialChars).toBe(246);
-    expect(c.taughtChars).toBeGreaterThan(40);
-    expect(c.taughtChars).toBeLessThan(246);
+    expect([...c.taught].sort()).toEqual([...official].sort());
+    expect(c.taughtChars).toBe(246);
   });
   it('multiple choice includes the correct answer at the stated index', () => {
     const pool = HSK1_LESSONS.flatMap((l) => l.words);
@@ -66,12 +66,12 @@ describe('HSK 3.0 L1 study module', () => {
   it('does not claim an official word inventory until one is verified', () => {
     expect(OFFICIAL_WORD_INVENTORY.status).toBe('unverified');
     expect(OFFICIAL_WORD_INVENTORY.claimedCount).toBeNull();
-    expect(level1Coverage().lessons).toBe(21);
+    expect(level1Coverage().lessons).toBe(26);
   });
-  it('R2-B batch 2 reaches 21 lessons with wider character coverage', () => {
+  it('R2-B final batch: 26 lessons, 21 preserved in order', () => {
     const c = level1Coverage();
-    expect(c.lessons).toBe(21);
-    expect(c.wordCount).toBeGreaterThanOrEqual(170);
-    expect(c.taughtChars).toBeGreaterThanOrEqual(200);
+    expect(c.lessons).toBe(26);
+    expect(HSK1_LESSONS[20]!.id).toBe('giai-tri-suc-khoe');
+    expect(c.wordCount).toBeGreaterThanOrEqual(214);
   });
 });
