@@ -1,0 +1,14 @@
+# R2 curriculum reference — owner-approved 2026-12-06
+
+Source: TIẾNG TRUNG ỨNG DỤNG 1.pdf (会通汉语 精编版, Mastering Chinese revised edition, Vietnamese translation 2025), owner-uploaded Build App project source, 116 PDF pages. This is the learning reference, NOT an exam syllabus. No official examination inventory or 300-word target is required. Do not reproduce the textbook's protected prose, dialogue, illustrations or exercises. Use original learning content. Preserve existing 26 lessons, 214 words, 246-character recognition inventory and R1/visual mnemonic assets. Printed pages below are PDF page minus 8.
+
+## Curriculum map (coordinator inspected page images)
+
+- Unit 1, printed pp.3–28 (PDF 11–36): greetings; name, surname, role, nationality and relationships; copula 是, negative 不, contrast 不是…是…, questions 什么/哪/吗/吧/呢, 也/都/和, possessive 的, plural 们; initials, simple finals, four tones, tone mark placement and ü spelling. Vocabulary tables printed pp.11–12,17–18,24; conversational etiquette p.28.
+- Unit 2, pp.29–54 (PDF 37–62): family members, age, occupation, workplace and field of study; numbers 0–99, numeral-classifier-noun, 两 vs 二, 有, 几/多少, 谁, 多大/几岁/多大年纪, 在 + place + verb, age-related 了, family classifier 口; compound and nasal finals, spelling conventions, basic strokes and stroke order. Vocabulary tables pp.38–39,45–47.
+- Unit 3, pp.55–81 (PDF 63–89): date, birthday, weekdays, clock time, daily routine; year/month/day order, 点/半/刻/分/零/差, time point vs duration, 还是 vs 或者, 每天/一般/有时候, time expressions before verb, …的时候, 能; third-tone sandhi, 一/不 sandhi, pictographic characters and hooks; optional culture topic traditional festivals. Vocabulary tables pp.64–66,71–73,77,81.
+- Unit 4, pp.82–108 (PDF 90–116): shopping, price, quantity, size, color, clothing, food; RMB units 元/角/分 and colloquial 块/毛, larger numbers, classifiers 个/张/本/支/件/双 and containers, price per unit, 这/那/哪 + classifier, 有点儿 vs 很, 一共, 要/想, affirmative-negative questions, verb reduplication and V一下, 再 + V; neutral tone and associative Hanzi. Vocabulary tables pp.89–90,93,97,99–100,103,105.
+
+## Implementation acceptance
+
+Map all four themes and listed learning objectives to actual lesson IDs. Add missing instruction and original examples/exercises. Existing 246 character recognition coverage is separate: allow natural vocabulary with other characters, retain all existing recognition entries and update tests accordingly. No invented official coverage claim. Replace exam-inventory blocker with curriculum-alignment progress based on actual mapped learning objectives. This map is a coordinator-derived summary, not a complete transcription of all textbook vocabulary. No claim of exhaustive textbook lexical coverage until detailed comparison is performed. No migrations, paid APIs, auth/RLS/workflow changes. Preserve existing UX and progress behavior. Independent CI cross-browser gate before merge.

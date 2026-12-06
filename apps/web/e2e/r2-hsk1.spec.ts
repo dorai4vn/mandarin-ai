@@ -17,6 +17,9 @@ test('library tab leads to a lesson, practice works and words reach the dictiona
   await page.getByRole('tab', { name: 'HSK 3.0 · Cấp 1' }).click();
   await expect(page.getByTestId('hsk1-coverage')).toContainText('/246 chữ');
   await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
+  await expect(page.getByTestId('hsk1-alignment-unit')).toHaveCount(4);
+  await expect(page.getByTestId('hsk1-alignment')).toContainText('mục tiêu');
+  await expect(page.locator('main')).not.toContainText(/đề cương|kỳ thi|exam/i);
   await page.getByTestId('hsk1-lesson-link').first().click();
   await expect(page.getByTestId('hsk1-lesson-title')).toHaveText('Chào hỏi');
   await expect(page.getByTestId('hsk1-words')).toContainText('你好');
@@ -102,3 +105,18 @@ test('last content stays reachable above the phone bottom bar', async ({ page })
       .toBe(true);
   }
 });
+
+for (const id of ['phien-am', 'net-chu', 'bien-dieu']) {
+  test(`foundation lesson ${id} shows teaching and a working drill`, async ({ page }) => {
+    await open(page, `/library/hsk?lesson=${id}`);
+    await expect(page.getByTestId('hsk1-guide')).toBeVisible();
+    await expect(page.getByTestId('hsk1-guide').locator('h3').first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    for (let n = 0; n < 12; n++) {
+      if (await page.getByTestId('hsk1-drill-done').isVisible()) break;
+      await page.locator('[data-testid="hsk1-drill-option"][data-correct="true"]').click();
+      await page.getByTestId('hsk1-drill-next').click();
+    }
+    await expect(page.getByTestId('hsk1-drill-done')).toContainText(/\d+\/\d+/);
+  });
+}

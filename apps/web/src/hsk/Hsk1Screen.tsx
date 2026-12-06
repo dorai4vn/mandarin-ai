@@ -17,9 +17,12 @@ import {
   buildChoices,
   HSK1_LESSONS,
   level1Coverage,
+  type HskDrill,
+  type HskGuide,
   type HskLesson,
   type HskSentence,
 } from './level1';
+import { curriculumAlignment } from './curriculum';
 
 const ALL_WORDS = HSK1_LESSONS.flatMap((l) => l.words);
 const lessonRef = (l: HskLesson) => `hsk1-${l.id}`;
@@ -47,16 +50,18 @@ function Sentence({ x }: { x: HskSentence }) {
   );
 }
 
-/** Level overview: lessons + honest coverage of the official 246-character inventory. */
+/** Level overview: lessons, curriculum alignment and 246-character recognition coverage. */
 export function Hsk1Overview() {
   const { vocabulary } = useLearning();
   const cov = useMemo(() => level1Coverage(), []);
+  const align = useMemo(() => curriculumAlignment(), []);
   const mine = new Set(vocabulary.map((v) => v.simplified));
   return (
     <div className="flex flex-col gap-4" data-testid="hsk1-overview">
       <Card title="HSK 3.0 · Cấp 1" headingLevel="h2">
         <p className="text-sm text-fg-muted">
-          Bài học gốc của Mandarin AI, đi theo bảng 246 chữ nhận mặt của đề cương HSK 3.0 cấp 1.
+          Bài học gốc của Mandarin AI, đi theo bốn chủ đề của giáo trình tiếng Trung ứng dụng và học
+          kèm bảng 246 chữ nhận mặt.
         </p>
         <div className="mt-3" data-testid="hsk1-coverage">
           <ProgressBar
@@ -68,9 +73,24 @@ export function Hsk1Overview() {
           />
           <p className="mt-2 text-xs text-fg-muted">
             Hiện có {cov.lessons} bài, {cov.wordCount} từ, đang mở rộng dần. Chưa phải toàn bộ từ
-            vựng hay ngữ pháp cấp 1.
+            vựng của giáo trình.
           </p>
         </div>
+      </Card>
+      <Card title="Đối chiếu giáo trình" headingLevel="h2">
+        <ul className="flex flex-col gap-2" data-testid="hsk1-alignment">
+          {align.units.map((u) => (
+            <li key={u.id} className="flex items-center justify-between gap-3 text-sm">
+              <span>{u.title}</span>
+              <span className="tabular-nums text-fg-muted" data-testid="hsk1-alignment-unit">
+                {u.covered}/{u.total} mục tiêu
+              </span>
+            </li>
+          ))}
+        </ul>
+        {align.pending.length > 0 && (
+          <p className="mt-2 text-xs text-fg-muted">Còn thiếu: {align.pending.join('; ')}.</p>
+        )}
       </Card>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {HSK1_LESSONS.map((l, i) => {
@@ -170,6 +190,127 @@ function Practice({ lesson }: { lesson: HskLesson }) {
   );
 }
 
+function Guide({ guide }: { guide: HskGuide }) {
+  return (
+    <section
+      aria-labelledby="hsk1-guide-h"
+      data-testid="hsk1-guide"
+      className="flex flex-col gap-3"
+    >
+      <h3 id="hsk1-guide-h" className="font-semibold">
+        Bài giảng
+      </h3>
+      {guide.topics.map((t) => (
+        <Card key={t.title} title={t.title} headingLevel="h3">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {t.points.map((p) => (
+              <li key={p}>
+                <Mixed text={p} />
+              </li>
+            ))}
+          </ul>
+          {t.table && (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    {t.table.head.map((h) => (
+                      <th key={h} scope="col" className="border-b border-line px-2 py-1">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.table.rows.map((r) => (
+                    <tr key={r.join('|')}>
+                      {r.map((c, i) => (
+                        <td key={i} className="border-b border-line px-2 py-1">
+                          <Mixed text={c} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      ))}
+    </section>
+  );
+}
+
+function Drills({ drills }: { drills: readonly HskDrill[] }) {
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  if (i >= drills.length)
+    return (
+      <div data-testid="hsk1-drill-done" className="flex flex-col gap-3">
+        <p className="font-semibold">
+          Kết quả bài tập: {score}/{drills.length}
+        </p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setI(0);
+            setPicked(null);
+            setScore(0);
+          }}
+        >
+          Làm lại
+        </Button>
+      </div>
+    );
+  const q = drills[i]!;
+  return (
+    <div className="flex flex-col gap-3" data-testid="hsk1-drill">
+      <p className="text-sm text-fg-muted tabular-nums">
+        Bài tập {i + 1}/{drills.length}
+      </p>
+      <p className="font-medium">
+        <Mixed text={q.q} />
+      </p>
+      <div role="group" aria-label="Chọn đáp án" className="grid gap-2 sm:grid-cols-2">
+        {q.options.map((o, k) => (
+          <Button
+            key={o}
+            variant={picked === null ? 'secondary' : k === q.answer ? 'primary' : 'secondary'}
+            disabled={picked !== null}
+            data-testid="hsk1-drill-option"
+            data-correct={k === q.answer ? 'true' : 'false'}
+            onClick={() => {
+              setPicked(k);
+              if (k === q.answer) setScore((s) => s + 1);
+            }}
+          >
+            <Mixed text={o} />
+          </Button>
+        ))}
+      </div>
+      {picked !== null && (
+        <div className="flex flex-wrap items-center gap-3" role="status">
+          <span>
+            {picked === q.answer ? 'Chính xác! ' : 'Chưa đúng. '}
+            <Mixed text={q.why} />
+          </span>
+          <Button
+            size="sm"
+            onClick={() => {
+              setI(i + 1);
+              setPicked(null);
+            }}
+            data-testid="hsk1-drill-next"
+          >
+            Tiếp
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
   const { vocabulary, addWord, storeReady } = useLearning();
   const toast = useToast();
@@ -225,6 +366,7 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           {lesson.words.length - missing.length}/{lesson.words.length} từ đã có
         </span>
       </div>
+      {lesson.guide && <Guide guide={lesson.guide} />}
       <section aria-labelledby="hsk1-words-h">
         <h3 id="hsk1-words-h" className="mb-2 font-semibold">
           Từ mới
@@ -267,6 +409,14 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           ))}
         </ul>
       </section>
+      {lesson.guide && (
+        <section aria-labelledby="hsk1-drill-h">
+          <h3 id="hsk1-drill-h" className="mb-2 font-semibold">
+            Bài tập thực hành
+          </h3>
+          <Drills key={lesson.id} drills={lesson.guide.drills} />
+        </section>
+      )}
       <section aria-labelledby="hsk1-prac-h">
         <h3 id="hsk1-prac-h" className="mb-2 font-semibold">
           Luyện tập
