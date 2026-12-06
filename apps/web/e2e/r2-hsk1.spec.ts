@@ -64,3 +64,25 @@ test('screenshots: overview and lesson, light and dark', async ({ page }, info) 
     });
   }
 });
+
+test('last content stays reachable above the phone bottom bar', async ({ page }) => {
+  await open(page, '/library/hsk?lesson=chao-hoi');
+  const bar = page.getByTestId('nav-bottom');
+  for (const url of ['/library/hsk?lesson=chao-hoi', '/library/hsk']) {
+    await page.goto(url);
+    await expect(page.locator('main')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const lastBottom = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      let last: Element | null = main;
+      while (last?.lastElementChild) last = last.lastElementChild;
+      return last ? last.getBoundingClientRect().bottom : 0;
+    });
+    if (await bar.isVisible()) {
+      const barTop = await bar.evaluate((el) => el.getBoundingClientRect().top);
+      expect(lastBottom).toBeLessThanOrEqual(barTop);
+    } else {
+      expect(lastBottom).toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight));
+    }
+  }
+});
