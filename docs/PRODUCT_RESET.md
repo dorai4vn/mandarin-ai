@@ -86,3 +86,15 @@ V1 đạt khi mọi dòng trên có bằng chứng và chủ dự án nghiệm t
 ## 9. Đánh đổi
 
 Đóng băng thay vì xóa: giữ tùy chọn tương lai, chấp nhận CI/mã dư. Nội dung nhúng trong mã: đơn giản, không migration, nhưng thêm chữ cần release. Chọn 12 chữ gọn thay vì phủ rộng: chất lượng nguồn/hình hơn số lượng.
+
+## 10. R2 — HSK 3.0 Level 1 (khởi đầu triển khai)
+
+Module tĩnh `apps/web/src/hsk/level1.ts` + màn hình `/library/hsk` (tab "HSK 3.0 · Cấp 1" trong Thư viện, vẫn sau đăng nhập). Không migration, không đổi auth/RLS; nội dung tách khỏi cá nhân hóa — chỉ nút "Thêm vào từ của tôi" dùng `addWord` hiện có (trùng được liên kết, không nhân đôi).
+
+| Kho | Nguồn trong repo | Trạng thái |
+|---|---|---|
+| Chữ (246 nhận mặt) | `syllabusL1.ts` (bản chép của chủ dự án từ H_DG_1110.pdf, chưa tự đối chiếu PDF) | Có; module đo độ phủ so với danh sách này |
+| Từ vựng cấp 1 | **Chưa có danh sách chính thức trong repo** | Thiếu — cần coordinator cung cấp nguồn chính xác |
+| Ngữ pháp cấp 1 | **Chưa có danh sách chính thức trong repo** | Thiếu |
+
+Nội dung hiện có: 8 bài gốc (từ, ghi chú ngữ pháp ngắn, câu mẫu, luyện chọn nghĩa), mọi chữ đều thuộc 246 chữ (có test). Độ phủ **một phần**, hiển thị trung thực trong UI. 246 hình gợi nhớ và R1 (12 chữ / 59 runtime) không đổi.

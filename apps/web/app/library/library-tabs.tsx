@@ -2,6 +2,7 @@
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { ButtonLink, EmptyState, Tabs } from '@/components/ui';
 import { CourseList } from '@/learning/CourseList';
+import { Hsk1Overview } from '@/hsk/Hsk1Screen';
 
 export function LibraryTabs() {
   return (
@@ -16,6 +17,15 @@ export function LibraryTabs() {
           content: (
             <RequireAuth>
               <CourseList />
+            </RequireAuth>
+          ),
+        },
+        {
+          id: 'hsk1',
+          label: 'HSK 3.0 · Cấp 1',
+          content: (
+            <RequireAuth>
+              <Hsk1Overview />
             </RequireAuth>
           ),
         },
