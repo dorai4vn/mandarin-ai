@@ -71,7 +71,7 @@ test.describe('Learner polish: no review notes, native text selection', () => {
 
   test('desktop: mouse drag selects and exposes story / Hanzi / pinyin / meaning / caption / source text', async ({
     page,
-  }) => {
+  }, info) => {
     test.skip(deviceClass(page) !== 'desktop', 'mouse drag is a desktop interaction');
     await openViaNav(page);
     await page.getByTestId('discovery-card-天').click();
@@ -126,9 +126,52 @@ test.describe('Learner polish: no review notes, native text selection', () => {
     await expect(glyph).toHaveCSS('user-select', /auto|text/);
     await glyph.dblclick();
     expect(await selectionText(page)).toContain('天');
+    // Native keyboard copy → clipboard (Chromium desktop only; other engines gate clipboard-read permission).
+    if (info.project.name.startsWith('chromium')) {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await glyph.dblclick();
+      await page.keyboard.press('ControlOrMeta+c');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('天');
+    } else {
+      // Documented gap: WebKit/Firefox do not support granting clipboard-read in Playwright; selection asserted above.
+      test.info().annotations.push({ type: 'note', description: 'clipboard read unsupported' });
+    }
     // Controls keep working after selecting.
     await page.getByTestId('discovery-stop-2').click();
     await expect(page.getByTestId('discovery-stop-2')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('press guard: stale drag state never suppresses later activation', async ({ page }) => {
+    test.skip(deviceClass(page) !== 'desktop', 'mouse drag is a desktop interaction');
+    await openViaNav(page);
+    const card = page.getByTestId('discovery-card-天');
+    const b = (await card.boundingBox())!;
+    // Drag inside the card (selection) → no activation of a different card.
+    await page.mouse.move(b.x + 10, b.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4, { steps: 6 });
+    await page.mouse.up();
+    // Synthetic/assistive click right after the drag must still activate (detail === 0).
+    const stop2 = page.getByTestId('discovery-stop-2');
+    await stop2.evaluate((el: HTMLElement) => el.click());
+    await expect(stop2).toHaveAttribute('aria-selected', 'true');
+    // Cancelled press (pointercancel) then synthetic click on another widget.
+    const stop3 = page.getByTestId('discovery-stop-3');
+    await stop3.evaluate((el: HTMLElement) => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 0, clientY: 0 }));
+      el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+      el.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, clientX: 500, clientY: 500, detail: 1 }),
+      );
+    });
+    await expect(stop3).toHaveAttribute('aria-selected', 'true');
+    // Keyboard still works.
+    await page.getByTestId('discovery-stop-4').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('discovery-stop-4')).toHaveAttribute('aria-selected', 'true');
+    // Real click after a drag on the same widget works (state was reset).
+    await page.getByTestId('discovery-stop-1').click();
+    await expect(page.getByTestId('discovery-stop-1')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('touch/mobile: layout usable, controls tappable, no overflow', async ({ page }, info) => {
@@ -136,6 +179,9 @@ test.describe('Learner polish: no review notes, native text selection', () => {
     mkdirSync(OUT, { recursive: true });
     await openViaNav(page);
     await page.getByTestId('discovery-card-月').click();
+    await page.getByTestId('discovery-stop-3').tap();
+    await page.getByTestId('discovery-stop-2').evaluate((el: HTMLElement) => el.click());
+    await expect(page.getByTestId('discovery-stop-2')).toHaveAttribute('aria-selected', 'true');
     await page.getByTestId('discovery-stop-3').tap();
     await expect(page.getByTestId('discovery-stop-3')).toHaveAttribute('aria-selected', 'true');
     for (const sel of ['discovery-story', 'discovery-stop-panel']) {

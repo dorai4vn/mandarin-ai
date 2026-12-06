@@ -2,10 +2,12 @@
 import {
   useRef,
   useState,
+  type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { HanziText, Pinyin } from '@/components/Hanzi';
 import { PageHeader } from '@/components/ui';
@@ -31,13 +33,46 @@ import v from './variants.module.css';
  * (which carry the Hanzi, pinyin, meaning and stop label) are focusable div widgets with the same ARIA
  * and keyboard behaviour. A press-drag-release (text selection) must not trigger the action.
  */
-let downAt: { x: number; y: number } | null = null;
-const markDown = (e: PointerEvent<HTMLElement>) => {
-  downAt = { x: e.clientX, y: e.clientY };
-};
-/** True when the pointer travelled between press and release (a text-selection drag, not a click). */
-const wasDrag = (e: MouseEvent<HTMLElement>) =>
-  !!downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4;
+type Pt = { x: number; y: number };
+/**
+ * Per-widget press guard (no module-global state). A press-drag-release whose pointer travelled >4px is a
+ * text selection, not a click. State is cleared on every click, cancel and leave so stale coordinates can
+ * never suppress a later click, and clicks with `detail === 0` (keyboard / assistive tech / synthetic
+ * `el.click()`) always activate.
+ */
+function usePressGuard(act: () => void) {
+  const down = useRef<Pt | null>(null);
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      down.current = { x: e.clientX, y: e.clientY };
+    },
+    onPointerCancel: () => {
+      down.current = null;
+    },
+    onClick: (e: MouseEvent<HTMLElement>) => {
+      const d = down.current;
+      down.current = null; // reset on every activation attempt
+      const dragged = e.detail > 0 && !!d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4;
+      if (!dragged) act();
+    },
+  };
+}
+/** Focusable div widget with its own press guard (hooks cannot run inside .map). */
+function PressWidget({
+  onAct,
+  children,
+  ...rest
+}: { onAct: () => void; children: ReactNode } & Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'onClick' | 'onPointerDown' | 'onPointerCancel'
+> & { ref?: Ref<HTMLDivElement>; 'data-k'?: number; 'data-testid'?: string }) {
+  const press = usePressGuard(onAct);
+  return (
+    <div {...rest} {...press}>
+      {children}
+    </div>
+  );
+}
 /** Enter/Space activate, like a button. */
 const activateKey = (e: KeyboardEvent<HTMLElement>, act: () => void) => {
   if (e.key === 'Enter' || e.key === ' ') {
@@ -326,7 +361,8 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
         className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 motion-safe:scroll-smooth md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0"
       >
         {c.stops.map((s, k) => (
-          <div
+          <PressWidget
+            onAct={() => go(k)}
             key={s.label}
             ref={(el) => {
               refs.current[k] = el;
@@ -338,10 +374,6 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
             tabIndex={k === i ? 0 : -1}
             data-testid={`discovery-stop-${k + 1}`}
             aria-label={`${c.glyph}: điểm ${k + 1}/${n}, ${s.label}`}
-            onPointerDown={markDown}
-            onClick={(e) => {
-              if (!wasDrag(e)) go(k);
-            }}
             onKeyDown={onKey}
             className={`w-[8.5rem] shrink-0 snap-center cursor-pointer rounded-2xl border-2 bg-surface p-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:w-auto ${
               k === i ? 'border-primary' : 'border-line'
@@ -351,7 +383,7 @@ function Timeline({ c, learner }: { c: DiscoveryChar; learner: boolean }) {
             <span className="mt-2 block text-xs font-semibold leading-tight text-fg">
               <Zh>{s.label}</Zh>
             </span>
-          </div>
+          </PressWidget>
         ))}
       </div>
       <StopPanel stop={c.stops[i]!} n={i + 1} total={n} learner={learner} />
@@ -527,17 +559,14 @@ export function DiscoveryPreview({
       >
         {chars.map((ch, i) => (
           <li key={ch.glyph}>
-            <div
+            <PressWidget
+              onAct={() => pick(i)}
               role="button"
               tabIndex={0}
               data-testid={`discovery-card-${ch.glyph}`}
               aria-pressed={i === sel}
               aria-label={`${ch.glyph}, ${ch.pinyin}, ${ch.meaning}`}
               onKeyDown={(e) => activateKey(e, () => pick(i))}
-              onPointerDown={markDown}
-              onClick={(e) => {
-                if (!wasDrag(e)) pick(i);
-              }}
               className={`${TONES[i % TONES.length]} flex min-h-[44px] cursor-pointer w-full flex-col items-center rounded-2xl border-2 px-3 py-4 text-center motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                 i === sel ? 'border-primary' : 'border-transparent'
               }`}
@@ -549,7 +578,7 @@ export function DiscoveryPreview({
                 <Pinyin>{ch.pinyin}</Pinyin>
               </span>
               <span className="text-xs text-fg-muted">{ch.meaning}</span>
-            </div>
+            </PressWidget>
           </li>
         ))}
       </ul>
