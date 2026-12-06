@@ -9,6 +9,7 @@ import {
   PRIMARY,
   SECONDARY,
   SIDEBAR_PRIMARY,
+  SIDEBAR_SECONDARY,
   VISUAL_MNEMONIC,
   isActive,
   type NavItem,
@@ -111,7 +112,7 @@ function Lockup({ tagline = true, nameSize }: { tagline?: boolean; nameSize: num
   );
 }
 
-const SIDE_ALL = [...SIDEBAR_PRIMARY, ...SECONDARY];
+const SIDE_ALL = [...SIDEBAR_PRIMARY, ...SIDEBAR_SECONDARY];
 
 function SideItem({ item, path }: { item: NavItem; path: string }) {
   const { href, label, Icon } = item;
@@ -164,7 +165,7 @@ function Sidebar({
           <SideItem key={item.href} item={item} path={path} />
         ))}
         <div className="my-3 border-t border-line" role="presentation" />
-        {SECONDARY.filter((i) => i !== VISUAL_MNEMONIC).map((item) => (
+        {SIDEBAR_SECONDARY.map((item) => (
           <SideItem key={item.href} item={item} path={path} />
         ))}
       </nav>

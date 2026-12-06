@@ -205,7 +205,13 @@ test('sidebar icons are all distinct', async ({ page }) => {
     .getByRole('navigation')
     .getByRole('link')
     .evaluateAll((els) => els.map((e) => e.querySelector('svg')?.innerHTML ?? ''));
-  expect(icons.length).toBeGreaterThanOrEqual(8);
+  // Six primary items + Hồ sơ + Phòng thử M0: exactly 8 links, one per route.
+  expect(icons.length).toBe(8);
+  const hrefs = await nav
+    .getByRole('navigation')
+    .getByRole('link')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(hrefs.length);
   expect(new Set(icons).size).toBe(icons.length);
 });
 

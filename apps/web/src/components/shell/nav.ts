@@ -60,6 +60,11 @@ export const SECONDARY: NavItem[] = [
   { href: '/lab', label: 'Phòng thử M0', Icon: LabIcon },
 ];
 
+/** Sidebar / rail secondary group: the phone sheet minus entries already in SIDEBAR_PRIMARY (no duplicate links). */
+export const SIDEBAR_SECONDARY: NavItem[] = SECONDARY.filter(
+  (i) => !SIDEBAR_PRIMARY.some((p) => p.href === i.href),
+);
+
 const matches = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 
