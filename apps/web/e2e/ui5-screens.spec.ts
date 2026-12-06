@@ -71,7 +71,9 @@ test('dictionary and courses are personal: sign-in required, no fake content', a
   await expect(page.locator('main')).not.toContainText('shān');
 });
 
-test('library: tabs Giáo trình / Tài liệu của tôi, both honest', async ({ page }) => {
+test('library: tabs Giáo trình / HSK 3.0 · Cấp 1 / Tài liệu của tôi, all honest', async ({
+  page,
+}) => {
   const { signIn } = await import('./helpers');
   await signIn(page);
   await page.goto('/library');
@@ -79,10 +81,17 @@ test('library: tabs Giáo trình / Tài liệu của tôi, both honest', async (
     Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')),
   );
   const tabs = page.getByTestId('library-tabs').getByRole('tab');
-  await expect(tabs).toHaveText(['Giáo trình', 'Tài liệu của tôi']);
+  await expect(tabs).toHaveText(['Giáo trình', 'HSK 3.0 · Cấp 1', 'Tài liệu của tôi']);
   // M2: the starter course is real content (shared, read-only).
   await expect(page.getByTestId('course-list')).toContainText('Khởi động tiếng Trung');
-  await tabs.nth(1).click();
+  // HSK 3.0 L1 tab (R2): real, honestly partial content with a route into lessons.
+  await page.getByRole('tab', { name: 'HSK 3.0 · Cấp 1' }).click();
+  await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
+  await expect(page.getByTestId('hsk1-lesson-link').first()).toHaveAttribute(
+    'href',
+    /\/library\/hsk\?lesson=/,
+  );
+  await page.getByRole('tab', { name: 'Tài liệu của tôi' }).click();
   await expect(page.getByRole('tabpanel')).toContainText('Ra mắt ở M4');
   await expect(
     page.getByRole('tabpanel').getByRole('link', { name: /Thử tải PDF/ }),
