@@ -82,7 +82,7 @@ test('P4: quiz answer feedback p95 < 100 ms offline on D-L (12 000 cards), CPU 4
   test.slow();
   const user = crypto.randomUUID();
   await signIn(page, user);
-  await page.goto('/library');
+  await page.goto('/library/hsk');
   await page.waitForFunction(() =>
     Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')),
   );

@@ -71,32 +71,46 @@ test('dictionary and courses are personal: sign-in required, no fake content', a
   await expect(page.locator('main')).not.toContainText('shān');
 });
 
-test('library: tabs Giáo trình / HSK 3.0 · Cấp 1 / Tài liệu của tôi, all honest', async ({
+test('library is documents-only; curriculum and starter course live under /library/hsk', async ({
   page,
 }) => {
   const { signIn } = await import('./helpers');
   await signIn(page);
+  const ready = () =>
+    page.waitForFunction(() =>
+      Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')),
+    );
   await page.goto('/library');
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')),
-  );
-  const tabs = page.getByTestId('library-tabs').getByRole('tab');
-  await expect(tabs).toHaveText(['Giáo trình', 'HSK 3.0 · Cấp 1', 'Tài liệu của tôi']);
-  // M2: the starter course is real content (shared, read-only).
-  await expect(page.getByTestId('course-list')).toContainText('Khởi động tiếng Trung');
-  // HSK 3.0 L1 tab (R2): real, honestly partial content with a route into lessons.
-  await page.getByRole('tab', { name: 'HSK 3.0 · Cấp 1' }).click();
+  await ready();
+  // No curriculum tabs, no duplicate HSK / course list in Thư viện.
+  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(page.getByTestId('course-list')).toHaveCount(0);
+  await expect(page.getByTestId('hsk1-overview')).toHaveCount(0);
+  await expect(page.getByTestId('library-documents')).toContainText('Ra mắt ở M4');
+  await expect(
+    page.getByTestId('library-documents').getByRole('link', { name: /Thử tải PDF/ }),
+  ).toHaveAttribute('href', '/lab/upload');
+  await expect(page.locator('main')).not.toContainText('Học bài');
+
+  // Curriculum module: HSK overview, no back-to-Library button, starter course kept separate.
+  await page.goto('/library/hsk');
+  await ready();
   await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
   await expect(page.getByTestId('hsk1-lesson-link').first()).toHaveAttribute(
     'href',
     /\/library\/hsk\?lesson=/,
   );
-  await page.getByRole('tab', { name: 'Tài liệu của tôi' }).click();
-  await expect(page.getByRole('tabpanel')).toContainText('Ra mắt ở M4');
-  await expect(
-    page.getByRole('tabpanel').getByRole('link', { name: /Thử tải PDF/ }),
-  ).toHaveAttribute('href', '/lab/upload');
-  await expect(page.locator('main')).not.toContainText('Học bài');
+  await expect(page.locator('main').getByRole('link', { name: '‹ Thư viện' })).toHaveCount(0);
+  const other = page.getByTestId('other-courses');
+  await expect(other).toContainText('ngoài HSK 3.0');
+  await expect(other.getByTestId('course-list')).toContainText('Khởi động tiếng Trung');
+  await expect(page.getByTestId('hsk1-overview')).not.toContainText('Khởi động tiếng Trung');
+
+  // Old course-lesson deep link still works and stays inside the curriculum module.
+  await page.goto('/library/lesson?id=ls-3-1');
+  await ready();
+  await expect(page.getByTestId('lesson-title')).toBeVisible();
+  await expect(page.locator('main').getByRole('link', { name: '‹ Thư viện' })).toHaveCount(0);
 });
 
 test('practice: six modes (three playable, three with a milestone); signed out starts no quiz', async ({

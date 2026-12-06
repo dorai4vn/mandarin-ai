@@ -196,6 +196,26 @@ test('Giáo trình HSK 3.0: direct entry to /library/hsk, Thư viện is not als
   );
 });
 
+test('old course-lesson deep link marks only Giáo trình HSK 3.0 active', async ({ page }) => {
+  await hydrated(page, '/library/lesson?id=ls-3-1');
+  const cls = deviceClass(page);
+  if (cls === 'phone') {
+    await page.getByTestId('nav-more').click();
+    const sheet = page.getByTestId('more-sheet');
+    await expect(sheet.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(
+      sheet.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    return;
+  }
+  const nav = page.getByTestId(cls === 'tablet' ? 'nav-rail' : 'nav-sidebar');
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: 'Giáo trình HSK 3.0', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});
+
 test('sidebar icons are all distinct', async ({ page }) => {
   const cls = deviceClass(page);
   test.skip(cls === 'phone', 'sidebar / rail only');
