@@ -66,6 +66,6 @@ describe('HSK 3.0 L1 study module', () => {
   it('does not claim an official word inventory until one is verified', () => {
     expect(OFFICIAL_WORD_INVENTORY.status).toBe('unverified');
     expect(OFFICIAL_WORD_INVENTORY.claimedCount).toBeNull();
-    expect(level1Coverage().lessons).toBe(10);
+    expect(level1Coverage().lessons).toBe(13);
   });
 });

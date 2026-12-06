@@ -305,6 +305,88 @@ export const HSK1_LESSONS: readonly HskLesson[] = [
       s('明天我去医院。', 'Míngtiān wǒ qù yīyuàn.', 'Mai tôi đi bệnh viện.'),
     ],
   },
+  {
+    id: 'phong-o',
+    title: 'Phòng ở và đồ vật',
+    intro: 'Gọi tên đồ vật quen thuộc và nói chúng ở đâu.',
+    words: [
+      w('房间', 'fángjiān', 'căn phòng'),
+      w('床', 'chuáng', 'giường'),
+      w('桌子', 'zhuōzi', 'cái bàn'),
+      w('椅子', 'yǐzi', 'cái ghế'),
+      w('电脑', 'diànnǎo', 'máy tính'),
+      w('手机', 'shǒujī', 'điện thoại di động'),
+      w('电话', 'diànhuà', 'điện thoại'),
+    ],
+    grammar: {
+      title: 'Vật + 在 + nơi chốn',
+      body: 'Dùng 在 để nói vật hoặc người ở đâu: 在 + nơi chốn (thường thêm 上, 里 sau danh từ).',
+      examples: [
+        s('我的手机在桌子上。', 'Wǒ de shǒujī zài zhuōzi shang.', 'Điện thoại của tôi ở trên bàn.'),
+        s('他在房间里。', 'Tā zài fángjiān li.', 'Anh ấy ở trong phòng.'),
+      ],
+    },
+    sentences: [
+      s('房间里有床。', 'Fángjiān li yǒu chuáng.', 'Trong phòng có giường.'),
+      s('我有一个电脑。', 'Wǒ yǒu yí gè diànnǎo.', 'Tôi có một chiếc máy tính.'),
+      s('请坐椅子。', 'Qǐng zuò yǐzi.', 'Mời ngồi ghế.'),
+      s('他在看电脑。', 'Tā zài kàn diànnǎo.', 'Anh ấy đang nhìn máy tính.'),
+    ],
+  },
+  {
+    id: 'anh-chi-em',
+    title: 'Anh chị em',
+    intro: 'Nói về anh, chị, em và trẻ nhỏ trong nhà.',
+    words: [
+      w('哥哥', 'gēge', 'anh trai'),
+      w('姐姐', 'jiějie', 'chị gái'),
+      w('弟弟', 'dìdi', 'em trai'),
+      w('妹妹', 'mèimei', 'em gái'),
+      w('孩子', 'háizi', 'đứa trẻ; con'),
+      w('男孩', 'nánhái', 'bé trai'),
+      w('女孩', 'nǚhái', 'bé gái'),
+    ],
+    grammar: {
+      title: 'Sở hữu với 的',
+      body: 'Đặt 的 giữa người sở hữu và vật/người thuộc về họ: 我的书. Với người thân gần gũi có thể bỏ 的: 我哥哥.',
+      examples: [
+        s('这是我的书。', 'Zhè shì wǒ de shū.', 'Đây là sách của tôi.'),
+        s('那是他的手机。', 'Nà shì tā de shǒujī.', 'Kia là điện thoại của anh ấy.'),
+      ],
+    },
+    sentences: [
+      s('我有一个姐姐。', 'Wǒ yǒu yí gè jiějie.', 'Tôi có một người chị gái.'),
+      s('他是我的弟弟。', 'Tā shì wǒ de dìdi.', 'Cậu ấy là em trai tôi.'),
+      s('你的妹妹几岁？', 'Nǐ de mèimei jǐ suì?', 'Em gái bạn mấy tuổi?'),
+      s('我哥哥有两个孩子。', 'Wǒ gēge yǒu liǎng gè háizi.', 'Anh trai tôi có hai đứa con.'),
+    ],
+  },
+  {
+    id: 'dong-vat-thoi-tiet',
+    title: 'Động vật và thời tiết',
+    intro: 'Vài con vật quen thuộc và cách nói về thời tiết.',
+    words: [
+      w('猫', 'māo', 'con mèo'),
+      w('狗', 'gǒu', 'con chó'),
+      w('鸡', 'jī', 'con gà'),
+      w('天气', 'tiānqì', 'thời tiết'),
+      w('下雨', 'xiàyǔ', 'trời mưa'),
+      w('下雪', 'xiàxuě', 'tuyết rơi'),
+    ],
+    grammar: {
+      title: '下 + hiện tượng thời tiết',
+      body: 'Nói trời mưa hoặc tuyết bằng 下 + 雨/雪, thường đặt sau từ chỉ thời gian: 今天下雨.',
+      examples: [
+        s('今天下雨。', 'Jīntiān xiàyǔ.', 'Hôm nay trời mưa.'),
+        s('明天下雪吗？', 'Míngtiān xiàxuě ma?', 'Mai có tuyết rơi không?'),
+      ],
+    },
+    sentences: [
+      s('我有一只猫。', 'Wǒ yǒu yì zhī māo.', 'Tôi có một con mèo.'),
+      s('他的狗很大。', 'Tā de gǒu hěn dà.', 'Con chó của anh ấy rất to.'),
+      s('今天天气很好。', 'Jīntiān tiānqì hěn hǎo.', 'Hôm nay thời tiết rất đẹp.'),
+    ],
+  },
 ];
 
 const CHAR_RE = /\p{Script=Han}/gu;
