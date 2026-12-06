@@ -9,7 +9,7 @@ export interface PasswordAuthClient {
   signInWithPassword(params: {
     email: string;
     password: string;
-  }): Promise<{ error: { status?: number; code?: string; message: string } | null }>;
+  }): Promise<{ error: { status?: number; code?: string; name?: string; message: string } | null }>;
 }
 
 export const INVALID_LOGIN = 'Email hoặc mật khẩu không đúng.';
@@ -39,7 +39,7 @@ export async function signInWithEmailPassword(
   // No minimum-length check here: the policy applies when a password is SET (Supabase enforces
   // it); refusing short input at login would only tell an attacker about the policy.
   if (!password) return { ok: false, message: MISSING_PASSWORD };
-  let error: { status?: number; code?: string; message: string } | null;
+  let error: { status?: number; code?: string; name?: string; message: string } | null;
   try {
     ({ error } = await auth.signInWithPassword({ email, password }));
   } catch {
@@ -49,7 +49,14 @@ export async function signInWithEmailPassword(
   if (error.status === 429 || /rate_limit/i.test(error.code ?? '')) {
     return { ok: false, message: RATE_LIMITED };
   }
-  if (error.status !== undefined && error.status >= 500) return { ok: false, message: UNAVAILABLE };
+  // supabase-js RETURNS (does not throw) network failures as AuthRetryableFetchError, status 0:
+  // that is a connectivity/service problem, not a wrong password.
+  if (
+    error.name === 'AuthRetryableFetchError' ||
+    error.status === 0 ||
+    (error.status !== undefined && error.status >= 500)
+  )
+    return { ok: false, message: UNAVAILABLE };
   // invalid_credentials, email_not_confirmed, user_banned, … all look the same.
   return { ok: false, message: INVALID_LOGIN };
 }

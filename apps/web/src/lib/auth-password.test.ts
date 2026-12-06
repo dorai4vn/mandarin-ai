@@ -10,7 +10,7 @@ import {
   type PasswordAuthClient,
 } from './auth-password';
 
-function client(error: { status?: number; code?: string; message: string } | null) {
+function client(error: { status?: number; code?: string; name?: string; message: string } | null) {
   const signInWithPassword = vi.fn<PasswordAuthClient['signInWithPassword']>(async () => ({
     error,
   }));
@@ -57,6 +57,21 @@ describe('signInWithEmailPassword (D-038)', () => {
         'x',
       ),
     ).toEqual({ ok: false, message: UNAVAILABLE });
+    // Returned (not thrown) network failure must not read as "wrong password".
+    expect(
+      await signInWithEmailPassword(
+        client({ status: 0, name: 'AuthRetryableFetchError', message: 'Failed to fetch' }).auth,
+        'a@example.com',
+        'x',
+      ),
+    ).toEqual({ ok: false, message: UNAVAILABLE });
+    expect(
+      await signInWithEmailPassword(
+        client({ status: 400, code: 'invalid_credentials', message: 'x' }).auth,
+        'a@example.com',
+        'x',
+      ),
+    ).toEqual({ ok: false, message: INVALID_LOGIN });
     const throwing: PasswordAuthClient = {
       signInWithPassword: () => Promise.reject(new Error('network')),
     };
