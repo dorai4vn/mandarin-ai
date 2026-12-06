@@ -68,21 +68,37 @@ test('screenshots: overview and lesson, light and dark', async ({ page }, info) 
 test('last content stays reachable above the phone bottom bar', async ({ page }) => {
   await open(page, '/library/hsk?lesson=chao-hoi');
   const bar = page.getByTestId('nav-bottom');
-  for (const url of ['/library/hsk?lesson=chao-hoi', '/library/hsk']) {
+  const targets = [
+    { url: '/library/hsk?lesson=chao-hoi', ready: 'hsk1-lesson' },
+    { url: '/library/hsk', ready: 'hsk1-overview' },
+  ];
+  for (const { url, ready } of targets) {
     await page.goto(url);
-    await expect(page.locator('main')).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const lastBottom = await page.evaluate(() => {
-      const main = document.querySelector('main');
-      let last: Element | null = main;
-      while (last?.lastElementChild) last = last.lastElementChild;
-      return last ? last.getBoundingClientRect().bottom : 0;
-    });
-    if (await bar.isVisible()) {
-      const barTop = await bar.evaluate((el) => el.getBoundingClientRect().top);
-      expect(lastBottom).toBeLessThanOrEqual(barTop);
-    } else {
-      expect(lastBottom).toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight));
-    }
+    await expect(page.getByTestId(ready)).toBeVisible();
+    // Condition-based: scroll to the end and measure in one step, retried until
+    // layout (lazy content, fonts, bottom-bar padding) has settled and the last
+    // element sits fully above the bar / viewport bottom.
+    await expect
+      .poll(
+        async () => {
+          const limit = (await bar.isVisible())
+            ? await bar.evaluate((el) => el.getBoundingClientRect().top)
+            : await page.evaluate(() => window.innerHeight);
+          const m = await page.evaluate(() => {
+            window.scrollTo(0, document.documentElement.scrollHeight);
+            const main = document.querySelector('main');
+            let last: Element | null = main;
+            while (last?.lastElementChild) last = last.lastElementChild;
+            const maxY = document.documentElement.scrollHeight - window.innerHeight;
+            return {
+              bottom: last ? last.getBoundingClientRect().bottom : 0,
+              atEnd: Math.abs(window.scrollY - maxY) <= 1,
+            };
+          });
+          return m.atEnd && m.bottom <= limit;
+        },
+        { message: `last content of ${url} reachable above bottom bar` },
+      )
+      .toBe(true);
   }
 });
