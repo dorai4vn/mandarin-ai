@@ -154,3 +154,41 @@ export function nextQueue(
   if (last && !last.correct && out.filter((w) => w === last.word).length === 1) out.push(last.word);
   return out;
 }
+
+/**
+ * Ordered, loss-free write-behind for lesson answers. Answers wait here until `recordAttempt`
+ * has durably resolved for them: with no store yet (still opening), or after a failed write, they
+ * stay queued in order and a later `drain()` resumes. Drains are serialised, so a late success
+ * can never overtake or erase an earlier unsaved answer. `recordAttempt` is idempotent by id.
+ */
+export class AttemptBacklog {
+  private items: QuizAttemptPayload[] = [];
+  private tail: Promise<unknown> = Promise.resolve();
+  private store: { recordAttempt(a: QuizAttemptPayload): Promise<unknown> } | null = null;
+  setStore(store: { recordAttempt(a: QuizAttemptPayload): Promise<unknown> } | null) {
+    this.store = store;
+  }
+  get unsaved(): QuizAttemptPayload[] {
+    return [...this.items];
+  }
+  push(list: readonly QuizAttemptPayload[]) {
+    for (const a of list) if (!this.items.some((b) => b.id === a.id)) this.items.push(a);
+  }
+  /** Resolves with the answers still unsaved once everything queued before it has been tried. */
+  drain(): Promise<QuizAttemptPayload[]> {
+    const run = this.tail.then(async () => {
+      const store = this.store;
+      while (store && this.items.length > 0) {
+        try {
+          await store.recordAttempt(this.items[0]!);
+        } catch {
+          break;
+        }
+        this.items.shift();
+      }
+      return this.unsaved;
+    });
+    this.tail = run;
+    return run;
+  }
+}

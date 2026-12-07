@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MemoryStore } from '@/offline/store';
 import { HSK1_LESSONS } from './level1';
 import {
+  AttemptBacklog,
   curriculumItemId,
   dueHskCount,
   dueHskWords,
@@ -241,5 +242,79 @@ describe('R2-D: automatic progress for words that are not saved', () => {
     const b = new MemoryStore();
     await answer(a, practiceItemId(words[0]!.zh, none), 0, true);
     expect(lessonProgress(lesson, none, await b.listCards()).status).toBe('new');
+  });
+});
+
+describe('AttemptBacklog (R2-D: no answer is lost before completion is shown)', () => {
+  const att = (i: number, correct = true) =>
+    lessonAttempt({
+      roundId: 'hsk1-chao-hoi-abc123',
+      index: i,
+      vocabularyItemId: curriculumItemId(lesson.words[i]!.zh),
+      correct,
+      studyDate: '2026-12-07',
+      responseMs: 10,
+    });
+
+  it('keeps answers given before the store opened and writes them once it is available', async () => {
+    const store = new MemoryStore();
+    const b = new AttemptBacklog();
+    b.push([att(0)]);
+    expect((await b.drain()).map((a) => a.id)).toEqual([att(0).id]); // not lost, not saved
+    expect(await store.listCards()).toHaveLength(0);
+    b.setStore(store);
+    b.push([att(1)]);
+    expect(await b.drain()).toEqual([]);
+    expect((await store.listCards()).length).toBe(2);
+  });
+
+  it('a delayed earlier write is never overtaken, and the last answer is durable when drain resolves', async () => {
+    const store = new MemoryStore();
+    const order: string[] = [];
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = {
+      async recordAttempt(a: ReturnType<typeof att>) {
+        if (a.id.endsWith('-0')) await gate;
+        order.push(a.id);
+        return store.recordAttempt(a);
+      },
+    };
+    const b = new AttemptBacklog();
+    b.setStore(slow);
+    b.push([att(0)]);
+    const d0 = b.drain();
+    b.push([att(1)]);
+    const d1 = b.drain();
+    release();
+    await d0;
+    expect(await d1).toEqual([]);
+    expect(order).toEqual([att(0).id, att(1).id]);
+    expect((await store.listCards()).every((c) => c.lastCorrect)).toBe(true);
+  });
+
+  it('a failed write stays queued; a later success cannot erase or jump it; retry recovers', async () => {
+    const store = new MemoryStore();
+    let failFirst = true;
+    const flaky = {
+      async recordAttempt(a: ReturnType<typeof att>) {
+        if (failFirst && a.id.endsWith('-0')) throw new Error('quota');
+        return store.recordAttempt(a);
+      },
+    };
+    const b = new AttemptBacklog();
+    b.setStore(flaky);
+    b.push([att(0)]);
+    expect((await b.drain()).length).toBe(1);
+    b.push([att(1)]);
+    expect((await b.drain()).map((a) => a.id)).toEqual([att(0).id, att(1).id]);
+    expect(await store.listCards()).toHaveLength(0); // nothing overtook the unsaved answer
+    failFirst = false;
+    expect(await b.drain()).toEqual([]);
+    expect(await store.listCards()).toHaveLength(2);
+    // replaying (reload / double drain) never duplicates
+    b.push([att(0), att(1)]);
+    await b.drain();
+    expect(await store.listCards()).toHaveLength(2);
   });
 });

@@ -34,6 +34,7 @@ import {
   localDay,
   nextQueue,
   practiceItemId,
+  AttemptBacklog,
   resumeLesson,
   vocabIdByHan,
 } from './practice-progress';
@@ -243,34 +244,40 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
   const [picked, setPicked] = useState<number | null>(null);
   const [failed, setFailed] = useState<QuizAttemptPayload[]>([]);
   const shownAt = useRef(0);
-  const chain = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     shownAt.current = performance.now();
   }, [answers.length]);
 
-  const write = useCallback(
-    (list: QuizAttemptPayload[]) => {
-      if (!store) return;
-      chain.current = chain.current.then(async () => {
-        const left: QuizAttemptPayload[] = [];
-        for (const a of list) {
-          // After a failure keep order: nothing later jumps ahead of an unsaved answer.
-          if (left.length > 0) {
-            left.push(a);
-            continue;
-          }
-          try {
-            await store.recordAttempt(a);
-          } catch {
-            left.push(a);
-          }
-        }
+  // Ordered backlog of answers not yet durably committed. Nothing is dropped: with no store yet
+  // (IndexedDB still opening) or after a failed write, answers stay here, in order, until saved.
+  const [backlog] = useState(() => new AttemptBacklog());
+  useEffect(() => backlog.setStore(store), [backlog, store]);
+  const [saving, setSaving] = useState(0);
+  const drain = useCallback(() => {
+    setSaving((n) => n + 1);
+    void backlog
+      .drain()
+      .then((left) => {
         setFailed(left);
         onSaved();
-      });
+      })
+      .finally(() => setSaving((n) => n - 1));
+  }, [backlog, onSaved]);
+  const write = useCallback(
+    (list: QuizAttemptPayload[]) => {
+      backlog.push(list);
+      drain();
     },
-    [store, onSaved],
+    [backlog, drain],
   );
+  // answers given before the local store opened are written as soon as it is available
+  useEffect(() => {
+    if (!store || backlog.unsaved.length === 0) return;
+    void backlog.drain().then((left) => {
+      setFailed(left);
+      onSaved();
+    });
+  }, [store, backlog, onSaved]);
 
   const pos = picked === null ? answers.length : answers.length - 1;
   const done = picked === null && answers.length >= queue.length;
@@ -294,7 +301,7 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
           <span data-testid="hsk1-practice-unsaved">
             {failed.length} câu trả lời chưa được lưu trên thiết bị.
           </span>
-          <Button size="sm" variant="secondary" onClick={() => write(failed)}>
+          <Button size="sm" variant="secondary" onClick={drain}>
             Thử lưu lại
           </Button>
         </div>
@@ -312,9 +319,15 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
             Từ cần xem lại: {[...missed].map((k) => lesson.words[k]!.zh).join(' · ')}
           </p>
         )}
+        {saving > 0 && (
+          <p role="status" className="text-xs text-fg-muted" data-testid="hsk1-practice-saving">
+            Đang lưu kết quả…
+          </p>
+        )}
         {notice}
         <Button
           variant="secondary"
+          disabled={saving > 0}
           onClick={() => {
             setRoundId(newRound(lesson.id));
             setQueue(lesson.words.map((_, k) => k));
@@ -340,7 +353,7 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
           <Button
             key={o}
             variant={picked === null ? 'secondary' : k === q.answer ? 'primary' : 'secondary'}
-            disabled={picked !== null}
+            disabled={picked !== null || !store}
             data-testid="hsk1-option"
             data-correct={k === q.answer ? 'true' : 'false'}
             onClick={() => {
