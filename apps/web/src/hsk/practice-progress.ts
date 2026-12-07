@@ -165,7 +165,12 @@ export class AttemptBacklog {
   private items: QuizAttemptPayload[] = [];
   private tail: Promise<unknown> = Promise.resolve();
   private store: { recordAttempt(a: QuizAttemptPayload): Promise<unknown> } | null = null;
+  private bound: object | null = null;
   setStore(store: { recordAttempt(a: QuizAttemptPayload): Promise<unknown> } | null) {
+    // Account switch on a still-mounted screen: unsaved answers belong to the account whose store
+    // they were first bound to and must never be written into another account's store.
+    if (store && this.bound && store !== this.bound) this.items = [];
+    if (store) this.bound = store;
     this.store = store;
   }
   get unsaved(): QuizAttemptPayload[] {

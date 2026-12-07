@@ -318,3 +318,85 @@ describe('AttemptBacklog (R2-D: no answer is lost before completion is shown)', 
     expect(await store.listCards()).toHaveLength(2);
   });
 });
+
+describe('R2-E regressions', () => {
+  const att = (i: number) =>
+    lessonAttempt({
+      roundId: 'hsk1-chao-hoi-r2e000',
+      index: i,
+      vocabularyItemId: curriculumItemId(lesson.words[i]!.zh),
+      correct: true,
+      studyDate: '2026-12-07',
+      responseMs: 10,
+    });
+
+  it('unsaved answers are never written into another account store after an account switch', async () => {
+    const a = new MemoryStore();
+    const b = new MemoryStore();
+    const bl = new AttemptBacklog();
+    bl.setStore(a);
+    bl.push([att(0)]);
+    bl.setStore(null);
+    bl.setStore(b);
+    await bl.drain();
+    expect(await b.listCards()).toHaveLength(0);
+    expect(bl.unsaved).toHaveLength(0);
+  });
+
+  it('answers queued before the first store opens still reach that store', async () => {
+    const a = new MemoryStore();
+    const bl = new AttemptBacklog();
+    bl.push([att(0)]);
+    bl.setStore(a);
+    await bl.drain();
+    expect(await a.listCards()).toHaveLength(1);
+  });
+
+  it('a curriculum word saved then deleted then re-saved keeps one fresh progress; due is merged across ids', async () => {
+    const store = new MemoryStore();
+    const han = lesson.words[0]!.zh;
+    const fields = {
+      simplified: han,
+      traditional: null,
+      pinyin: 'x',
+      meaningVi: 'y',
+      example: null,
+      notes: null,
+      tags: ['hsk3-l1'],
+    };
+    const addition = {
+      key: 'lesson:t',
+      studyDate: '2026-12-06',
+      method: 'lesson' as const,
+      lessonId: null,
+      courseId: null,
+    };
+    await store.recordVocabulary('create', {
+      id: curriculumItemId(han),
+      lexemeId: null,
+      fields,
+      addition,
+    });
+    await answer(store, curriculumItemId(han), 0, true, '2026-12-01');
+    await store.recordVocabulary('delete', { id: curriculumItemId(han) });
+    // tombstoned: not a live saved word any more
+    expect(vocabIdByHan(await store.listVocabulary()).has(han)).toBe(false);
+    // re-save under a random id (the tombstoned id cannot be reused)
+    await store.recordVocabulary('create', {
+      id: 'vocab-random-r2e',
+      lexemeId: null,
+      fields,
+      addition,
+    });
+    const saved = vocabIdByHan(await store.listVocabulary());
+    expect(saved.get(han)).toBe('vocab-random-r2e');
+    await answer(store, 'vocab-random-r2e', 1, false, '2026-12-05');
+    const cards = await store.listCards();
+    expect(wordCard(han, saved, cards)).toMatchObject({ lastCorrect: false });
+    // due once its card's date has arrived, across both identities
+    const due = dueHskWords([lesson.words[0]!], saved, cards, '2026-12-31');
+    expect(due).toHaveLength(1);
+    expect(wordCard(han, saved, cards)!.due).toBe('2026-12-05'); // first miss: relearn same day (domain schedule)
+    expect(dueHskWords([lesson.words[0]!], saved, cards, '2026-12-04')).toHaveLength(0);
+  });
+});
