@@ -279,7 +279,9 @@ export function Hsk1Overview() {
                             </span>
                           </span>
                         </span>
-                        <span className="block font-semibold">{l.title}</span>
+                        <span className="block font-semibold">
+                          <Mixed text={l.title} />
+                        </span>
                         <HanziText className="mt-2 block truncate text-2xl">
                           {l.words
                             .slice(0, 4)
@@ -287,7 +289,7 @@ export function Hsk1Overview() {
                             .join(' ')}
                         </HanziText>
                         <span className="mt-1 block text-sm text-fg-muted line-clamp-2">
-                          {l.intro}
+                          <Mixed text={l.intro} />
                         </span>
                         <span className="mt-3 block text-xs tabular-nums text-fg-muted">
                           Đã lưu {done}/{l.words.length} từ · Trả lời đúng {p.learned}/{p.total}
@@ -626,9 +628,11 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           HSK 3.0 · Cấp 1 · Bài {idx + 1}/{HSK1_LESSONS.length}
         </p>
         <h2 className="text-[22px] font-semibold leading-[30px]" data-testid="hsk1-lesson-title">
-          {lesson.title}
+          <Mixed text={lesson.title} />
         </h2>
-        <p className="text-sm text-fg-muted">{lesson.intro}</p>
+        <p className="text-sm text-fg-muted">
+          <Mixed text={lesson.intro} />
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button
