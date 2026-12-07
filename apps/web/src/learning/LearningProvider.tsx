@@ -34,6 +34,8 @@ export interface LessonRef {
 }
 
 export interface NewWord {
+  /** Optional deterministic id (HSK words reuse their curriculum id so existing cards carry over). */
+  id?: string;
   lexemeId: string | null;
   fields: VocabularyFields;
   method: EntryMethod;
@@ -180,7 +182,7 @@ export function LearningProvider({ children }: { children: ReactNode }) {
         return { item: item ?? dup, duplicate: true };
       }
       const item = await store.recordVocabulary('create', {
-        id: newId(),
+        id: word.id && !current.some((v) => v.id === word.id) ? word.id : newId(),
         lexemeId: word.lexemeId,
         fields: word.fields,
         addition,

@@ -6,8 +6,8 @@ import type { HskLesson } from './level1';
  * Learner progress for HSK 3.0 L1 lessons (R2-C). Nothing new is stored: progress is a projection of
  * the existing M3 review cards (which are themselves folds of synced `quiz_attempt` operations), so
  * it follows the account, syncs across devices and never leaks between accounts. A lesson counts as
- * complete only when every word of it is in the learner's dictionary AND its card's latest answer
- * was correct — merely opening a lesson or answering questions about words not saved does not count.
+ * complete when every word's latest answer was correct (saving to the dictionary is NOT required;
+ * R2-D) — merely opening a lesson does not count. Pronunciation/writing are not tracked here.
  */
 export type LessonStatus = 'new' | 'learning' | 'complete';
 
@@ -33,28 +33,66 @@ export function vocabIdByHan(vocabulary: readonly VocabRef[]): Map<string, strin
   return m;
 }
 
+/**
+ * Curriculum learning identity (R2-D). A curriculum word is practised under a deterministic id so
+ * its review card exists WITHOUT the word being in the learner's visible dictionary (the cards are
+ * ordinary M3 cards; the personal quiz ignores them because the word is not a dictionary entry).
+ * When the learner later saves the word from the HSK module it is created with this SAME id, so the
+ * existing card simply becomes a dictionary word's card: no duplicate, no lost attempt.
+ */
+export const curriculumItemId = (han: string): string =>
+  `hsk3l1-${[...han].map((c) => c.codePointAt(0)!.toString(16)).join('-')}`;
+
+/** Id to record an attempt under: the saved word if any (any origin), else the curriculum id. */
+export const practiceItemId = (han: string, saved: ReadonlyMap<string, string>): string =>
+  saved.get(han) ?? curriculumItemId(han);
+
+/**
+ * The word's current card across both identities (saved id and curriculum id — they differ only
+ * when the word was saved elsewhere with a random id after being practised). The freshest answer
+ * wins; on the same day a miss wins, so progress is never overstated.
+ */
+export function wordCard(
+  han: string,
+  saved: ReadonlyMap<string, string>,
+  cards: readonly ReviewCard[],
+): ReviewCard | undefined {
+  const keys = new Set([curriculumItemId(han), saved.get(han)]);
+  return cards
+    .filter((c) => c.skill === QUIZ_SKILL_MEANING && keys.has(c.vocabularyItemId))
+    .sort(
+      (a, b) =>
+        b.lastStudyDate.localeCompare(a.lastStudyDate) ||
+        Number(a.lastCorrect) - Number(b.lastCorrect),
+    )[0];
+}
+
+/** Words of the curriculum whose card is due on/before `today` (the HSK review queue). */
+export function dueHskWords<W extends { zh: string }>(
+  words: readonly W[],
+  saved: ReadonlyMap<string, string>,
+  cards: readonly ReviewCard[],
+  today: string,
+): W[] {
+  return words.filter((w) => {
+    const c = wordCard(w.zh, saved, cards);
+    return !!c && c.due <= today;
+  });
+}
+
 export function lessonProgress(
   lesson: HskLesson,
   ids: ReadonlyMap<string, string>,
   cards: readonly ReviewCard[],
 ): LessonProgress {
-  const good = new Set(
-    cards
-      .filter((c) => c.skill === QUIZ_SKILL_MEANING && c.lastCorrect)
-      .map((c) => c.vocabularyItemId),
-  );
-  const seen = new Set(
-    cards.filter((c) => c.skill === QUIZ_SKILL_MEANING).map((c) => c.vocabularyItemId),
-  );
   let saved = 0;
   let learned = 0;
   let touched = 0;
   for (const w of lesson.words) {
-    const id = ids.get(w.zh);
-    if (!id) continue;
-    saved += 1;
-    if (good.has(id)) learned += 1;
-    if (seen.has(id)) touched += 1;
+    if (ids.has(w.zh)) saved += 1;
+    const c = wordCard(w.zh, ids, cards);
+    if (c) touched += 1;
+    if (c?.lastCorrect) learned += 1;
   }
   const total = lesson.words.length;
   const status: LessonStatus =

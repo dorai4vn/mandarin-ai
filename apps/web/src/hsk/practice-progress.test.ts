@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { MemoryStore } from '@/offline/store';
 import { HSK1_LESSONS } from './level1';
 import {
+  curriculumItemId,
   dueHskCount,
+  dueHskWords,
+  practiceItemId,
+  wordCard,
   lessonAttempt,
   lessonProgress,
   nextQueue,
@@ -141,5 +145,101 @@ describe('retry queue', () => {
     ]);
     expect(q2).toEqual([0, 1, 2, 0]);
     expect(nextQueue(q0, [{ word: 1, correct: true }])).toEqual(q0);
+  });
+});
+
+describe('R2-D: automatic progress for words that are not saved', () => {
+  const words = lesson.words;
+  const none = new Map<string, string>();
+
+  it('curriculum ids are deterministic, valid and unique', () => {
+    const all = HSK1_LESSONS.flatMap((l) => l.words.map((w) => curriculumItemId(w.zh)));
+    expect(curriculumItemId('你好')).toBe(curriculumItemId('你好'));
+    expect(new Set(all).size).toBe(
+      new Set(HSK1_LESSONS.flatMap((l) => l.words.map((w) => w.zh))).size,
+    );
+    for (const id of all) expect(id.length >= 8 && id.length <= 64).toBe(true);
+  });
+
+  it('practice of unsaved words completes the lesson and schedules cards, with no dictionary entry', async () => {
+    const store = new MemoryStore();
+    for (const [i, w] of words.entries()) await answer(store, practiceItemId(w.zh, none), i, true);
+    const cards = await store.listCards();
+    expect(lessonProgress(lesson, none, cards)).toMatchObject({
+      saved: 0,
+      learned: words.length,
+      status: 'complete',
+    });
+    expect(await store.listVocabulary()).toHaveLength(0);
+    // personal quiz never sees them (not dictionary words) …
+    expect(await store.dueCards('2027-01-01', 'meaning', 100)).toHaveLength(0);
+    // … the HSK review does, once due (box 1 → next day)
+    expect(dueHskWords(words, none, cards, '2026-12-06')).toHaveLength(0);
+    expect(dueHskWords(words, none, cards, '2026-12-07').length).toBe(words.length);
+  });
+
+  it('a wrong answer on an unsaved word reopens it and makes it due the next day', async () => {
+    const store = new MemoryStore();
+    const id = practiceItemId(words[0]!.zh, none);
+    await answer(store, id, 0, true);
+    await answer(store, id, 1, false, '2026-12-07');
+    const cards = await store.listCards();
+    expect(wordCard(words[0]!.zh, none, cards)).toMatchObject({ lastCorrect: false, lapses: 1 });
+    expect(lessonProgress(lesson, none, cards).status).toBe('learning');
+  });
+
+  it('saving with the curriculum id keeps the same card: no duplicate, no lost attempts', async () => {
+    const store = new MemoryStore();
+    const han = words[0]!.zh;
+    await answer(store, practiceItemId(han, none), 0, true);
+    await store.recordVocabulary('create', {
+      id: curriculumItemId(han),
+      lexemeId: null,
+      fields: {
+        simplified: han,
+        traditional: null,
+        pinyin: 'x',
+        meaningVi: 'y',
+        example: null,
+        notes: null,
+        tags: ['hsk3-l1'],
+      },
+      addition: {
+        key: 'lesson:t',
+        studyDate: '2026-12-06',
+        method: 'lesson',
+        lessonId: null,
+        courseId: null,
+      },
+    });
+    const saved = vocabIdByHan(await store.listVocabulary());
+    expect(practiceItemId(han, saved)).toBe(curriculumItemId(han));
+    await answer(store, practiceItemId(han, saved), 1, true, '2026-12-07');
+    const cards = await store.listCards();
+    expect(cards).toHaveLength(1);
+    expect(cards[0]!.reps).toBe(2);
+    // now a dictionary word: the personal quiz can schedule it
+    expect(await store.cardedItemIds('meaning')).toContain(curriculumItemId(han));
+  });
+
+  it('a word saved elsewhere with a random id: both identities are merged, freshest answer wins', async () => {
+    const store = new MemoryStore();
+    const han = words[0]!.zh;
+    await answer(store, curriculumItemId(han), 0, true, '2026-12-01');
+    const saved = new Map([[han, 'vocab-random-0001']]);
+    await answer(store, 'vocab-random-0001', 1, false, '2026-12-05');
+    const cards = await store.listCards();
+    expect(wordCard(han, saved, cards)).toMatchObject({
+      vocabularyItemId: 'vocab-random-0001',
+      lastCorrect: false,
+    });
+    expect(lessonProgress(lesson, saved, cards).learned).toBe(0);
+  });
+
+  it('two accounts do not share curriculum progress', async () => {
+    const a = new MemoryStore();
+    const b = new MemoryStore();
+    await answer(a, practiceItemId(words[0]!.zh, none), 0, true);
+    expect(lessonProgress(lesson, none, await b.listCards()).status).toBe('new');
   });
 });

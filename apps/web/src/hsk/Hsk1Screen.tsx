@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { QuizAttemptPayload } from '@mandarin/contracts';
-import { QUIZ_SKILL_MEANING, type ReviewCard } from '@mandarin/domain';
+import type { ReviewCard } from '@mandarin/domain';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOffline } from '@/components/OfflineProvider';
 import { HanziText, Pinyin } from '@/components/Hanzi';
@@ -27,11 +27,13 @@ import {
 } from './level1';
 import { curriculumAlignment } from './curriculum';
 import {
-  dueHskCount,
+  curriculumItemId,
+  dueHskWords,
   lessonAttempt,
   lessonProgress,
   localDay,
   nextQueue,
+  practiceItemId,
   resumeLesson,
   vocabIdByHan,
 } from './practice-progress';
@@ -40,18 +42,16 @@ import {
 function useCards() {
   const { store } = useOffline();
   const [cards, setCards] = useState<ReviewCard[]>([]);
-  const [due, setDue] = useState<ReviewCard[]>([]);
   const reload = useCallback(() => {
     if (!store) return;
-    void Promise.all([store.listCards(), store.dueCards(localDay(), QUIZ_SKILL_MEANING, 500)])
-      .then(([c, d]) => {
-        setCards(c);
-        setDue(d);
-      })
+    // Curriculum cards of words not in the dictionary live in the same M3 card table.
+    void store
+      .listCards()
+      .then(setCards)
       .catch(() => undefined);
   }, [store]);
   useEffect(reload, [reload]);
-  return { cards, due, reload };
+  return { cards, reload };
 }
 
 const STATUS_LABEL = {
@@ -92,13 +92,11 @@ export function Hsk1Overview() {
   const cov = useMemo(() => level1Coverage(), []);
   const align = useMemo(() => curriculumAlignment(), []);
   const mine = new Set(vocabulary.map((v) => v.simplified));
-  const { cards, due } = useCards();
+  const { cards, reload } = useCards();
   const ids = useMemo(() => vocabIdByHan(vocabulary), [vocabulary]);
-  const hskIds = useMemo(
-    () => new Set(vocabulary.filter((v) => v.tags.includes('hsk3-l1')).map((v) => v.id)),
-    [vocabulary],
-  );
-  const dueN = dueHskCount(due, hskIds);
+  const dueWords = dueHskWords(ALL_WORDS, ids, cards, localDay());
+  const dueN = dueWords.length;
+  const [reviewing, setReviewing] = useState(false);
   const resume = resumeLesson(HSK1_LESSONS, ids, cards);
   const doneN = HSK1_LESSONS.filter(
     (l) => lessonProgress(l, ids, cards).status === 'complete',
@@ -110,7 +108,8 @@ export function Hsk1Overview() {
           {doneN}/{HSK1_LESSONS.length} bài hoàn thành · {dueN} từ HSK đến hạn ôn
         </p>
         <p className="mt-1 text-xs text-fg-muted">
-          Một bài hoàn thành khi mọi từ đã có trong từ của tôi và câu trả lời gần nhất đều đúng.
+          Một bài hoàn thành khi câu trả lời gần nhất của mọi từ đều đúng. Luyện tập từ vựng được
+          tính và lên lịch ôn dù bạn chưa lưu từ; bài nghe-nói và tập viết chưa được theo dõi.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
           {resume ? (
@@ -121,11 +120,31 @@ export function Hsk1Overview() {
             <span className="text-sm">Bạn đã hoàn thành mọi bài hiện có.</span>
           )}
           {dueN > 0 && (
-            <ButtonLink href="/practice" variant="secondary" data-testid="hsk1-review-due">
-              Ôn {dueN} từ đến hạn
-            </ButtonLink>
+            <Button
+              variant="secondary"
+              data-testid="hsk1-review-due"
+              onClick={() => setReviewing((v) => !v)}
+            >
+              {reviewing ? 'Đóng ôn tập' : `Ôn ${dueN} từ đến hạn`}
+            </Button>
           )}
         </div>
+        {reviewing && dueN > 0 && (
+          <div className="mt-4" data-testid="hsk1-review">
+            <Practice
+              key={dueN}
+              lesson={{
+                id: 'on-tap',
+                title: 'Ôn tập',
+                intro: '',
+                words: dueWords.slice(0, 10),
+                grammar: { title: '', body: '', examples: [] },
+                sentences: [],
+              }}
+              onSaved={reload}
+            />
+          </div>
+        )}
       </Card>
       <Card title="HSK 3.0 · Cấp 1" headingLevel="h2">
         <p className="text-sm text-fg-muted">
@@ -203,9 +222,9 @@ const newRound = (lessonId: string) =>
 
 /**
  * Lesson practice with feedback and one retry of each missed word. Answers about words that are in
- * the learner's dictionary are recorded through the existing M3 attempt pipeline (idempotent by
- * attempt id), so they feed the same review schedule as the Luyện tập quiz. Answers about words not
- * yet saved are not persisted — and the UI says so instead of pretending.
+ * are recorded through the existing M3 attempt pipeline (idempotent by attempt id), so they feed
+ * the same review schedule as the Luyện tập quiz. Words not saved by the learner are recorded under
+ * their curriculum id (never added to the visible dictionary; R2-D).
  */
 function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void }) {
   const { store } = useOffline();
@@ -260,8 +279,8 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
     <>
       {unsavedWords > 0 && (
         <p className="text-xs text-fg-muted" data-testid="hsk1-practice-unsaved-note">
-          {unsavedWords} từ chưa có trong từ của tôi nên chưa được tính vào lịch ôn. Hãy thêm bài để
-          lưu tiến độ.
+          {unsavedWords} từ chưa nằm trong từ của tôi vẫn được tính vào tiến độ và lịch ôn; chúng
+          chỉ hiện trong từ của tôi khi bạn chủ động thêm.
         </p>
       )}
       {failed.length > 0 && (
@@ -322,18 +341,16 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
               const correct = k === q.answer;
               setPicked(k);
               setAnswers((a) => [...a, { word: wi, correct }]);
-              const vid = ids.get(q.word.zh);
-              if (vid)
-                write([
-                  lessonAttempt({
-                    roundId,
-                    index: pos,
-                    vocabularyItemId: vid,
-                    correct,
-                    studyDate: localDay(),
-                    responseMs: performance.now() - shownAt.current,
-                  }),
-                ]);
+              write([
+                lessonAttempt({
+                  roundId,
+                  index: pos,
+                  vocabularyItemId: practiceItemId(q.word.zh, ids),
+                  correct,
+                  studyDate: localDay(),
+                  responseMs: performance.now() - shownAt.current,
+                }),
+              ]);
             }}
           >
             {o}
@@ -516,6 +533,7 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
             let added = 0;
             for (const x of missing) {
               const r = await addWord({
+                id: curriculumItemId(x.zh),
                 lexemeId: null,
                 method: 'lesson',
                 lessonId: lessonRef(lesson),
