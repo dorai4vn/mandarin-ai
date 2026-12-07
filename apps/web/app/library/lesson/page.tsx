@@ -11,8 +11,8 @@ export default function LessonPage() {
       <PageHeader
         title="Bài học"
         aside={
-          <ButtonLink href="/library" variant="secondary" size="sm">
-            ‹ Thư viện
+          <ButtonLink href="/library/hsk" variant="secondary" size="sm">
+            ‹ Giáo trình
           </ButtonLink>
         }
       />

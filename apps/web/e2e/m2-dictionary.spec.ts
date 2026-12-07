@@ -123,7 +123,7 @@ test('manual entry: numbered pinyin, suggests the shared lexeme, duplicates link
 test('lessons: add a whole lesson; a word shared by two lessons stays one entry', async ({
   page,
 }) => {
-  await open(page, '/library');
+  await open(page, '/library/hsk');
   await expect(page.getByTestId('course-list')).toContainText('Khởi động tiếng Trung');
   await page.getByTestId('lesson-link').filter({ hasText: 'Ngày tháng, giờ giấc' }).click();
   await expect(page.getByTestId('lesson-title')).toHaveText('Ngày tháng, giờ giấc');

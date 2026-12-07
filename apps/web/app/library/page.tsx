@@ -3,16 +3,13 @@ import { PageHeader } from '@/components/ui';
 
 export const metadata = { title: 'Thư viện' };
 
-/**
- * Library — honest M0 version (SCREEN_BLUEPRINTS_V2 §5). "Thư viện" (courses + your documents)
- * is a different feature from a future "Học bài" (lessons); nothing here pretends to be a lesson.
- */
+/** Library — supplementary/personal documents only; curriculum is /library/hsk (no duplicate tab). */
 export default function Library() {
   return (
     <>
       <PageHeader
         title="Thư viện"
-        lead="Giáo trình (khóa học → chương → bài) và tài liệu PDF bạn nhập."
+        lead="Tài liệu bổ trợ và tài liệu PDF bạn nhập. Giáo trình HSK 3.0 nằm ở mục riêng."
       />
       <LibraryTabs />
     </>

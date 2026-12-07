@@ -10,11 +10,13 @@ async function open(page: Page, path: string) {
   );
 }
 
-test('library tab leads to a lesson, practice works and words reach the dictionary', async ({
+test('curriculum module leads to a lesson, practice works and words reach the dictionary', async ({
   page,
 }) => {
-  await open(page, '/library');
-  await page.getByRole('tab', { name: 'HSK 3.0 · Cấp 1' }).click();
+  await open(page, '/library/hsk');
+  await expect(
+    page.getByRole('link', { name: /Thư viện/ }).and(page.locator('main a')),
+  ).toHaveCount(0);
   await expect(page.getByTestId('hsk1-coverage')).toContainText('/246 chữ');
   await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
   await expect(page.getByTestId('hsk1-alignment-unit')).toHaveCount(4);

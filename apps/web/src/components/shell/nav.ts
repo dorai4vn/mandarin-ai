@@ -65,8 +65,13 @@ export const SIDEBAR_SECONDARY: NavItem[] = SECONDARY.filter(
   (i) => !SIDEBAR_PRIMARY.some((p) => p.href === i.href),
 );
 
+/** Old course-lesson deep links (/library/lesson?id=…) belong to the curriculum module. */
+const ALIAS: Record<string, string[]> = { '/library/hsk': ['/library/lesson'] };
+
 const matches = (path: string, href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+  href === '/'
+    ? path === '/'
+    : [href, ...(ALIAS[href] ?? [])].some((h) => path === h || path.startsWith(`${h}/`));
 
 /**
  * Most specific route wins: /lab/visual-mnemonic must not also mark /lab (Phòng thử M0) active.
@@ -74,7 +79,11 @@ const matches = (path: string, href: string) =>
  * specifically.
  */
 export const isActive = (path: string, href: string, items: NavItem[] = []) =>
-  matches(path, href) && !items.some((o) => o.href.length > href.length && matches(path, o.href));
+  matches(path, href) &&
+  !items.some(
+    (o) =>
+      o.href !== href && (o.href.length > href.length || o.href in ALIAS) && matches(path, o.href),
+  );
 
 /** Phone: bottom bar and "Thêm" sheet compete together, so /library/hsk never also marks Thư viện. */
 export const PHONE_ALL: NavItem[] = [...PRIMARY, ...SECONDARY];

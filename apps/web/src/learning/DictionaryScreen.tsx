@@ -110,7 +110,7 @@ export function DictionaryScreen() {
                   description="Bấm “Thêm từ” để lưu từ bạn vừa học, hoặc thêm cả bài từ giáo trình."
                   primaryAction={<Button onClick={() => setAdding(true)}>Thêm từ</Button>}
                   secondaryAction={
-                    <ButtonLink href="/library" variant="secondary">
+                    <ButtonLink href="/library/hsk" variant="secondary">
                       Xem giáo trình
                     </ButtonLink>
                   }

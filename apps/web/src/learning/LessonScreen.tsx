@@ -16,7 +16,7 @@ export function LessonScreen() {
     return content ? (
       <EmptyState
         title="Không tìm thấy bài học"
-        primaryAction={<ButtonLink href="/library">Về Thư viện</ButtonLink>}
+        primaryAction={<ButtonLink href="/library/hsk">Về Giáo trình</ButtonLink>}
       />
     ) : null;
   const mine = new Map(vocabulary.filter((v) => v.lexemeId).map((v) => [v.lexemeId!, v]));

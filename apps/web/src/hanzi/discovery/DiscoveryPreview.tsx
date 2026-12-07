@@ -216,13 +216,23 @@ function GlyphTile({ stop, size }: { stop: DiscoveryStop; size: 'sm' | 'lg' }) {
       {kind === 'image' && (
         // eslint-disable-next-line @next/next/no-img-element -- reviewed local SVG, intrinsic size unknown
         <img
+          // A fresh element per source: a reused <img> whose src changes can miss the error event
+          // (seen in Firefox), which left a missing file showing as an image instead of "pending".
+          key={stop.asset}
           src={stop.asset}
           alt=""
           className="h-full w-full object-contain p-3 dark:invert"
           onError={() => setFailedSrc(stop.asset)}
-          // A 404 can fire before hydration attaches onError (SSR <img>); catch an already-failed load.
+          // A 404 can fire before hydration attaches onError (SSR <img>); catch an already-failed load,
+          // and use decode() as an event-independent signal that the file is not a usable image.
           ref={(el) => {
-            if (el && el.complete && el.naturalWidth === 0) setFailedSrc(stop.asset);
+            if (!el) return;
+            const src = stop.asset;
+            if (el.complete && el.naturalWidth === 0) setFailedSrc(src);
+            else if (typeof el.decode === 'function')
+              el.decode().catch(() => {
+                if (el.isConnected && el.getAttribute('src') === src) setFailedSrc(src);
+              });
           }}
         />
       )}
