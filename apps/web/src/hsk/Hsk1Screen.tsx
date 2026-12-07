@@ -42,12 +42,18 @@ import {
 function useCards() {
   const { store } = useOffline();
   const [cards, setCards] = useState<ReviewCard[]>([]);
+  // Every practice write triggers a reload; reads can resolve out of order, so only the newest
+  // request may update state (a stale, earlier read must never overwrite the latest progress).
+  const latest = useRef(0);
   const reload = useCallback(() => {
     if (!store) return;
+    const mine = ++latest.current;
     // Curriculum cards of words not in the dictionary live in the same M3 card table.
     void store
       .listCards()
-      .then(setCards)
+      .then((list) => {
+        if (mine === latest.current) setCards(list);
+      })
       .catch(() => undefined);
   }, [store]);
   useEffect(reload, [reload]);
