@@ -129,7 +129,8 @@ test('one at a time, toggle stops, navigation stops, accessible labels', async (
   const before = (await calls(page)).cancels;
   await page.getByTestId('hsk1-next-lesson').click();
   await expect(page.getByTestId('hsk1-lesson-title')).not.toHaveText('Chào hỏi');
-  expect((await calls(page)).cancels).toBeGreaterThan(before);
+  // React effect cleanup may complete just after the new lesson title renders.
+  await expect.poll(async () => (await calls(page)).cancels).toBeGreaterThan(before);
   await expect(page.getByTestId('tts-play').first()).toHaveAttribute('aria-pressed', 'false');
 });
 

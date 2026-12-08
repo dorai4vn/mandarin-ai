@@ -115,6 +115,8 @@ test('collapsed sidebar shows the sync status as a dot; text stays accessible', 
     synced: /^Đã đồng bộ/,
     'local-only': /^Lưu trên thiết bị — Dữ liệu đã lưu trên thiết bị/,
   };
+  // The dev session is restored asynchronously after hydration.
+  await expect(c).toHaveAttribute('data-sync-state', /^(synced|local-only)$/);
   const state = (await c.getAttribute('data-sync-state'))!;
   expect(Object.keys(TEXT)).toContain(state);
   await expect(c).toHaveAccessibleName(TEXT[state]!);
