@@ -125,7 +125,7 @@ export function SpeakButton({
 }
 
 /** One status line per lesson: voice disclosure and Vietnamese error/unavailable states. */
-export function SpeechNotice() {
+export function SpeechNotice({ testId = 'tts-notice' }: { testId?: string } = {}) {
   const s = useTtsState();
   const mounted = useHydrated();
   if (!mounted) return null;
@@ -140,7 +140,7 @@ export function SpeechNotice() {
   else if (s.otherLocale) msg = OTHER_LOCALE_NOTE;
   if (!msg) return null;
   return (
-    <p role="status" data-testid="tts-notice" className="mb-2 text-xs text-fg-muted">
+    <p role="status" data-testid={testId} className="mb-2 text-xs text-fg-muted">
       {msg}
     </p>
   );

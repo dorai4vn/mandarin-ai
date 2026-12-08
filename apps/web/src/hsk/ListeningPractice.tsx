@@ -64,7 +64,7 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
             Nghe từ trong bài (đọc 2 lần), rồi chọn đáp án. Kết quả chỉ trong phiên này, chưa được
             lưu. Đây là bài luyện nghe của ứng dụng, không phải đề thi chính thức.
           </p>
-          <SpeechNotice />
+          <SpeechNotice testId="listen-notice" />
           <div role="group" aria-label="Kiểu bài nghe" className="flex flex-wrap gap-2">
             {(Object.keys(MODE_LABEL) as (ListenMode | 'mix')[]).map((m) => (
               <button
@@ -181,7 +181,7 @@ function Round({
         <p className="font-medium" data-testid="listen-prompt">
           {PROMPT[q.mode]}
         </p>
-        <SpeechNotice />
+        <SpeechNotice testId="listen-notice" />
         <SpeakButton
           key={`${s.phase}-${q.key}`}
           text={q.word.zh}
