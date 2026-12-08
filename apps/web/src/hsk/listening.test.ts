@@ -55,6 +55,20 @@ describe('listening generation', () => {
       }
     },
   );
+  it('excludes distractors sharing one of several Vietnamese meanings', () => {
+    const target = { zh: '请', pinyin: 'qǐng', vi: 'mời; xin' };
+    const overlap = { zh: '求', pinyin: 'qiú', vi: 'xin' };
+    const unrelated = { zh: '茶', pinyin: 'chá', vi: 'trà' };
+    const lesson = { ...HSK1_LESSONS[0]!, words: [target] };
+    for (const mode of ['hanzi', 'meaning', 'pinyin'] as const) {
+      const r = buildListeningRound(lesson, [target, overlap, unrelated], {
+        seed: 'overlap',
+        modes: [mode],
+      });
+      expect(r.questions).toHaveLength(1);
+      expect(r.questions[0]!.options).toHaveLength(2);
+    }
+  });
   it('picks distinct words (no repeats) and caps a round at 10', () => {
     const l = HSK1_LESSONS.find((x) => x.words.length > 10) ?? HSK1_LESSONS[0]!;
     const r = buildListeningRound(l, POOL, { seed: 'x' });

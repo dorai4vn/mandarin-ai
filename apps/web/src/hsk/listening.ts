@@ -76,9 +76,9 @@ const normVi = (s: string) =>
 
 /** Meaning parts split on ';' / ',' so "mời; xin" overlaps "xin". */
 function viParts(s: string): string[] {
-  return normVi(s.replace(/[;,/]/g, ';'))
-    .split(';')
-    .map((x) => x.trim())
+  return s
+    .split(/[;,/]/)
+    .map(normVi)
     .filter(Boolean);
 }
 const viOverlap = (a: string, b: string) => {
