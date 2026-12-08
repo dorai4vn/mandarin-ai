@@ -27,6 +27,7 @@ import {
   buildChoices,
   HSK1_LESSONS,
   level1Coverage,
+  SYLLABUS_CHARS,
   type HskDrill,
   type HskGuide,
   type HskLesson,
@@ -199,14 +200,21 @@ export function Hsk1Overview() {
       <section
         aria-labelledby="hsk1-hero-h"
         data-testid="hsk1-hero"
-        className="relative overflow-hidden rounded-panel border border-[#1d4a5c] bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] p-5 text-white md:p-8"
+        className="relative overflow-hidden rounded-panel border border-[#1d4a5c] bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] px-5 py-5 text-white md:px-7 md:py-6"
       >
-        <div
+        {/* Approved Mandarin AI mark (D-041): decorative watermark, intrinsic aspect, desktop only. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed approved asset, intrinsic size */}
+        <img
+          src="/brand/mark-dark.webp"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#2fc9a1]/20 blur-3xl"
+          width={119}
+          height={120}
+          className="pointer-events-none absolute right-6 top-4 hidden h-auto w-[200px] select-none opacity-[0.12] md:block"
+          data-testid="hsk1-hero-mark"
         />
-        <div className="relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="relative">
+          <div className="flex min-w-0 flex-col gap-3.5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7ae8c8]">
                 Hành trình học
@@ -218,8 +226,8 @@ export function Hsk1Overview() {
                 Học từ vựng, ngữ pháp và luyện tập theo từng bài
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#d6e3f2]">
-                Bài học gốc của Mandarin AI theo bốn chủ đề giáo trình, học kèm bảng 246 chữ nhận
-                mặt.
+                {HSK1_LESSONS.length} bài học theo {align.units.length} chủ đề giáo trình, học kèm
+                bảng {SYLLABUS_CHARS.length} chữ nhận mặt.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -245,66 +253,54 @@ export function Hsk1Overview() {
                 icon={<UndoIcon width={20} height={20} />}
               />
             </div>
-            <div data-testid="hsk1-progress" className="max-w-md">
-              <div className="mb-1 flex justify-between text-xs text-[#c5d6ea]">
-                <span>Tiến độ bài học</span>
-                <span className="tabular-nums">
-                  {doneN}/{HSK1_LESSONS.length} bài
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Tiến độ hoàn thành bài học"
-                aria-valuemin={0}
-                aria-valuemax={HSK1_LESSONS.length}
-                aria-valuenow={doneN}
-                className="h-2 overflow-hidden rounded-full bg-white/15"
-              >
-                <div
-                  className="h-full rounded-full bg-[#4fd9b3]"
-                  style={{ width: `${(doneN / HSK1_LESSONS.length) * 100}%` }}
-                />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              {resume ? (
-                <Link
-                  href={`/library/hsk?lesson=${resume.id}`}
-                  data-testid="hsk1-resume"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control bg-[#4fd9b3] px-5 py-2.5 text-sm font-semibold text-[#062a22] hover:bg-[#7ae8c8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <span>
-                    {started ? 'Tiếp tục' : 'Bắt đầu'}: {resume.title}
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
+              <div data-testid="hsk1-progress" className="min-w-0 md:flex-1">
+                <div className="mb-1 flex justify-between text-xs text-[#c5d6ea]">
+                  <span>Tiến độ bài học</span>
+                  <span className="tabular-nums">
+                    {doneN}/{HSK1_LESSONS.length} bài
                   </span>
-                  <ArrowRightIcon width={18} height={18} />
-                </Link>
-              ) : (
-                <span className="text-sm">Bạn đã hoàn thành mọi bài hiện có.</span>
-              )}
-              {dueN > 0 && (
-                <button
-                  type="button"
-                  data-testid="hsk1-review-due"
-                  onClick={() => setReviewing((v) => !v)}
-                  className="inline-flex min-h-11 items-center rounded-control border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Tiến độ hoàn thành bài học"
+                  aria-valuemin={0}
+                  aria-valuemax={HSK1_LESSONS.length}
+                  aria-valuenow={doneN}
+                  className="h-2 overflow-hidden rounded-full bg-white/15"
                 >
-                  {reviewing ? 'Đóng ôn tập' : `Ôn ${dueN} từ đến hạn`}
-                </button>
-              )}
-            </div>
-          </div>
-          {/* Approved Mandarin AI mark (D-041): translucent watermark directly on the gradient, intrinsic aspect. */}
-          <div className="hidden items-center justify-center md:flex md:px-4" aria-hidden="true">
-            <div className="flex h-44 w-44 items-center justify-center lg:h-52 lg:w-52">
-              {/* eslint-disable-next-line @next/next/no-img-element -- fixed approved asset, intrinsic size */}
-              <img
-                src="/brand/mark-dark.webp"
-                alt=""
-                width={119}
-                height={120}
-                className="h-auto w-28 opacity-30 lg:w-32"
-                data-testid="hsk1-hero-mark"
-              />
+                  <div
+                    className="h-full rounded-full bg-[#4fd9b3]"
+                    style={{ width: `${(doneN / HSK1_LESSONS.length) * 100}%` }}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 md:shrink-0">
+                {resume ? (
+                  <Link
+                    href={`/library/hsk?lesson=${resume.id}`}
+                    data-testid="hsk1-resume"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control bg-[#4fd9b3] px-5 py-2.5 text-sm font-semibold text-[#062a22] hover:bg-[#7ae8c8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <span>
+                      {started ? 'Tiếp tục' : 'Bắt đầu'}: {resume.title}
+                    </span>
+                    <ArrowRightIcon width={18} height={18} />
+                  </Link>
+                ) : (
+                  <span className="text-sm">Bạn đã hoàn thành mọi bài hiện có.</span>
+                )}
+                {dueN > 0 && (
+                  <button
+                    type="button"
+                    data-testid="hsk1-review-due"
+                    onClick={() => setReviewing((v) => !v)}
+                    className="inline-flex min-h-11 items-center rounded-control border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {reviewing ? 'Đóng ôn tập' : `Ôn ${dueN} từ đến hạn`}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
