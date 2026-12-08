@@ -23,6 +23,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { useLearning } from '@/learning/LearningProvider';
+import { SpeakButton, SpeechNotice } from '@/speech/SpeakButton';
 import {
   buildChoices,
   HSK1_LESSONS,
@@ -102,6 +103,7 @@ function SentenceBubble({ x }: { x: HskSentence }) {
       <HanziText className="block text-2xl leading-9">{x.zh}</HanziText>
       <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
       <span className="mt-1 block text-sm">{x.vi}</span>
+      <SpeakButton text={x.zh} className="mt-2" />
     </li>
   );
 }
@@ -906,6 +908,7 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
         <h3 id="hsk1-words-h" className="mb-2 font-semibold">
           Từ mới
         </h3>
+        <SpeechNotice />
         <ul
           className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3"
           data-testid="hsk1-words"
@@ -923,6 +926,7 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
                 <span className="mt-1 rounded-control bg-surface-sunken px-3 py-1 text-sm font-medium">
                   {x.vi}
                 </span>
+                <SpeakButton text={x.zh} className="mt-2" />
               </Card>
             </li>
           ))}
@@ -951,6 +955,7 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
               <HanziText className="block text-xl">{x.zh}</HanziText>
               <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
               <span className="block text-sm">{x.vi}</span>
+              <SpeakButton text={x.zh} className="mt-1" />
             </li>
           ))}
         </ul>
