@@ -43,6 +43,19 @@ for (const scheme of ['light', 'dark'] as const) {
       }));
       expect(m.nw).toBeGreaterThan(0);
       expect(Math.abs(m.w / m.h - m.nw / m.nh)).toBeLessThan(0.02);
+      // R2.3.2: decorative watermark — 180–220px, 10–15% opacity, absolute, non-interactive.
+      expect(m.w).toBeGreaterThanOrEqual(180);
+      expect(m.w).toBeLessThanOrEqual(220);
+      const w = await mark.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { o: Number(cs.opacity), pos: cs.position, pe: cs.pointerEvents };
+      });
+      expect(w.o).toBeGreaterThanOrEqual(0.1);
+      expect(w.o).toBeLessThanOrEqual(0.15);
+      expect(w.pos).toBe('absolute');
+      expect(w.pe).toBe('none');
+      const box = await hero.boundingBox();
+      if (box && box.width > 900) expect(box.height).toBeLessThan(340);
     }
 
     // Contrast of hero text over its dark gradient (measured against the darkest/lightest stops).
