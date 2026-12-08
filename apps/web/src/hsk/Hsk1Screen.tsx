@@ -7,6 +7,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useOffline } from '@/components/OfflineProvider';
 import { HanziText, Pinyin } from '@/components/Hanzi';
 import {
+  ArrowRightIcon,
+  CurriculumIcon,
+  DictionaryIcon,
+  PracticeIcon,
+  UndoIcon,
+} from '@/components/icons';
+import {
   Badge,
   Button,
   ButtonLink,
@@ -94,24 +101,72 @@ function Sentence({ x }: { x: HskSentence }) {
   );
 }
 
-const UNIT_TONE = [
-  'bg-[var(--study-blue-bg)] text-[var(--study-blue-icon)]',
-  'bg-[var(--study-lavender-bg)] text-[var(--study-lavender-icon)]',
-  'bg-[var(--study-mint-bg)] text-[var(--study-mint-icon)]',
-  'bg-accent-subtle text-accent-text',
-  'bg-surface-sunken text-fg-muted',
+/** One colour family per roadmap unit: header band, accent bar and lesson-card detail. */
+const UNIT_STYLE = [
+  {
+    band: 'bg-[var(--study-blue-bg)] text-[var(--study-blue-icon)]',
+    bar: 'bg-[var(--study-blue-icon)]',
+    glyph: 'text-[var(--study-blue-icon)]',
+  },
+  {
+    band: 'bg-[var(--study-lavender-bg)] text-[var(--study-lavender-icon)]',
+    bar: 'bg-[var(--study-lavender-icon)]',
+    glyph: 'text-[var(--study-lavender-icon)]',
+  },
+  {
+    band: 'bg-[var(--study-mint-bg)] text-[var(--study-mint-icon)]',
+    bar: 'bg-[var(--study-mint-icon)]',
+    glyph: 'text-[var(--study-mint-icon)]',
+  },
+  {
+    band: 'bg-accent-subtle text-accent-text',
+    bar: 'bg-accent-base',
+    glyph: 'text-accent-text',
+  },
+  {
+    band: 'bg-surface-sunken text-fg-muted',
+    bar: 'bg-border-strong',
+    glyph: 'text-fg-muted',
+  },
 ] as const;
 const STATUS_DOT = {
   new: 'bg-border-strong',
   learning: 'bg-warning',
   complete: 'bg-success',
 } as const;
+const STATUS_PILL = {
+  new: 'bg-surface-sunken text-fg-muted',
+  learning: 'bg-warning-subtle text-warning-text',
+  complete: 'bg-success-subtle text-success-text',
+} as const;
 
-function Metric({ value, label, testId }: { value: string; label: string; testId?: string }) {
+/** The hero is always a dark navy/jade surface (also in the light theme), so its colours are fixed. */
+function Metric({
+  value,
+  label,
+  icon,
+  testId,
+}: {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+  testId?: string;
+}) {
   return (
-    <div className="rounded-control bg-surface-sunken px-3 py-2" data-testid={testId}>
-      <p className="text-xl font-semibold tabular-nums leading-7">{value}</p>
-      <p className="text-xs text-fg-muted">{label}</p>
+    <div
+      className="flex items-center gap-3 rounded-card border border-white/10 bg-white/[0.07] px-3 py-3"
+      data-testid={testId}
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4fd9b3]/20 text-[#7ae8c8]"
+      >
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-xl font-bold tabular-nums leading-6 text-white">{value}</span>
+        <span className="block text-xs leading-4 text-[#c5d6ea]">{label}</span>
+      </span>
     </div>
   );
 }
@@ -139,64 +194,121 @@ export function Hsk1Overview() {
     <div className="flex flex-col gap-5" data-testid="hsk1-overview">
       <section
         aria-labelledby="hsk1-hero-h"
-        className="relative overflow-hidden rounded-panel border border-line bg-gradient-to-br from-[var(--study-blue-bg)] via-surface to-[var(--study-lavender-bg)] p-5 md:p-7"
+        data-testid="hsk1-hero"
+        className="relative overflow-hidden rounded-panel border border-[#1d4a5c] bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] p-5 text-white md:p-8"
       >
-        <HanziText
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-2 -top-4 select-none text-[8rem] font-bold leading-none text-[var(--study-blue-icon)] opacity-10 md:text-[11rem]"
-        >
-          学
-        </HanziText>
-        <div className="relative flex flex-col gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
-              Hành trình học
-            </p>
-            <h2 id="hsk1-hero-h" className="text-[26px] font-bold leading-9">
-              HSK 3.0 · Cấp 1
-            </h2>
-            <p className="mt-1 max-w-xl text-sm text-fg-muted">
-              Bài học gốc của Mandarin AI theo bốn chủ đề giáo trình, học kèm bảng 246 chữ nhận mặt.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Metric
-              value={`${doneN}/${HSK1_LESSONS.length}`}
-              label="bài hoàn thành"
-              testId="hsk1-metric-lessons"
-            />
-            <Metric value={String(learnedWords)} label="từ trả lời đúng gần nhất" />
-            <Metric value={String(savedWords)} label="từ đã lưu vào từ của tôi" />
-            <Metric value={String(dueN)} label="từ đến hạn ôn" />
-          </div>
-          <p className="text-sm" data-testid="hsk1-progress">
-            {doneN}/{HSK1_LESSONS.length} bài hoàn thành · {dueN} từ HSK đến hạn ôn
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {resume ? (
-              <ButtonLink href={`/library/hsk?lesson=${resume.id}`} data-testid="hsk1-resume">
-                {started ? 'Tiếp tục' : 'Bắt đầu'}: {resume.title}
-              </ButtonLink>
-            ) : (
-              <span className="text-sm">Bạn đã hoàn thành mọi bài hiện có.</span>
-            )}
-            {dueN > 0 && (
-              <Button
-                variant="secondary"
-                data-testid="hsk1-review-due"
-                onClick={() => setReviewing((v) => !v)}
+          className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#2fc9a1]/20 blur-3xl"
+        />
+        <div className="relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7ae8c8]">
+                Hành trình học
+              </p>
+              <h2
+                id="hsk1-hero-h"
+                className="mt-1 text-[28px] font-bold leading-9 md:text-[34px] md:leading-[42px]"
               >
-                {reviewing ? 'Đóng ôn tập' : `Ôn ${dueN} từ đến hạn`}
-              </Button>
-            )}
+                Học từ vựng, ngữ pháp và luyện tập theo từng bài
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#d6e3f2]">
+                Bài học gốc của Mandarin AI theo bốn chủ đề giáo trình, học kèm bảng 246 chữ nhận
+                mặt.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              <Metric
+                value={`${doneN}/${HSK1_LESSONS.length}`}
+                label="bài hoàn thành"
+                icon={<CurriculumIcon width={20} height={20} />}
+                testId="hsk1-metric-lessons"
+              />
+              <Metric
+                value={String(learnedWords)}
+                label="từ trả lời đúng gần nhất"
+                icon={<PracticeIcon width={20} height={20} />}
+              />
+              <Metric
+                value={String(savedWords)}
+                label="từ đã lưu vào từ của tôi"
+                icon={<DictionaryIcon width={20} height={20} />}
+              />
+              <Metric
+                value={String(dueN)}
+                label="từ đến hạn ôn"
+                icon={<UndoIcon width={20} height={20} />}
+              />
+            </div>
+            <div data-testid="hsk1-progress" className="max-w-md">
+              <div className="mb-1 flex justify-between text-xs text-[#c5d6ea]">
+                <span>Tiến độ bài học</span>
+                <span className="tabular-nums">
+                  {doneN}/{HSK1_LESSONS.length} bài
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Tiến độ hoàn thành bài học"
+                aria-valuemin={0}
+                aria-valuemax={HSK1_LESSONS.length}
+                aria-valuenow={doneN}
+                className="h-2 overflow-hidden rounded-full bg-white/15"
+              >
+                <div
+                  className="h-full rounded-full bg-[#4fd9b3]"
+                  style={{ width: `${(doneN / HSK1_LESSONS.length) * 100}%` }}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {resume ? (
+                <Link
+                  href={`/library/hsk?lesson=${resume.id}`}
+                  data-testid="hsk1-resume"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control bg-[#4fd9b3] px-5 py-2.5 text-sm font-semibold text-[#062a22] hover:bg-[#7ae8c8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span>
+                    {started ? 'Tiếp tục' : 'Bắt đầu'}: {resume.title}
+                  </span>
+                  <ArrowRightIcon width={18} height={18} />
+                </Link>
+              ) : (
+                <span className="text-sm">Bạn đã hoàn thành mọi bài hiện có.</span>
+              )}
+              {dueN > 0 && (
+                <button
+                  type="button"
+                  data-testid="hsk1-review-due"
+                  onClick={() => setReviewing((v) => !v)}
+                  className="inline-flex min-h-11 items-center rounded-control border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  {reviewing ? 'Đóng ôn tập' : `Ôn ${dueN} từ đến hạn`}
+                </button>
+              )}
+            </div>
           </div>
-          <p className="text-xs text-fg-muted">
-            Một bài hoàn thành khi câu trả lời gần nhất của mọi từ đều đúng. Luyện tập từ vựng được
-            tính và lên lịch ôn dù bạn chưa lưu từ; bài nghe-nói và tập viết chưa được theo dõi.
-          </p>
+          {/* Approved Mandarin AI mark (D-041): dark variant on this dark surface, intrinsic aspect. */}
+          <div className="hidden items-center justify-center md:flex md:px-4" aria-hidden="true">
+            <div className="flex h-44 w-44 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] lg:h-52 lg:w-52">
+              {/* eslint-disable-next-line @next/next/no-img-element -- fixed approved asset, intrinsic size */}
+              <img
+                src="/brand/mark-dark.webp"
+                alt=""
+                width={119}
+                height={120}
+                className="h-auto w-28 lg:w-32"
+                data-testid="hsk1-hero-mark"
+              />
+            </div>
+          </div>
         </div>
         {reviewing && dueN > 0 && (
-          <div className="relative mt-4 rounded-card bg-surface p-4" data-testid="hsk1-review">
+          <div
+            className="relative mt-4 rounded-card bg-surface p-4 text-fg"
+            data-testid="hsk1-review"
+          >
             <Practice
               key={dueN}
               lesson={{
@@ -212,6 +324,94 @@ export function Hsk1Overview() {
           </div>
         )}
       </section>
+      <div className="flex flex-col gap-6" data-testid="hsk1-alignment">
+        {roadmap.map((g, gi) => {
+          const unit = align.units.find((u) => u.id === g.id);
+          const tone = UNIT_STYLE[Math.min(gi, UNIT_STYLE.length - 1)]!;
+          return (
+            <section
+              key={g.id}
+              aria-labelledby={`hsk1-unit-${g.id}`}
+              className="flex flex-col gap-3"
+            >
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-card px-4 py-3 ${tone.band}`}
+              >
+                <h3 id={`hsk1-unit-${g.id}`} className="text-lg font-bold leading-7 md:text-xl">
+                  {g.title}
+                </h3>
+                {unit ? (
+                  <span
+                    className="rounded-full bg-surface/70 px-2.5 py-0.5 text-xs font-medium tabular-nums text-fg"
+                    data-testid="hsk1-alignment-unit"
+                  >
+                    {unit.covered}/{unit.total} mục tiêu
+                  </span>
+                ) : (
+                  <span className="text-xs font-medium">Ngoài bốn chủ đề giáo trình</span>
+                )}
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {g.lessons.map((l) => {
+                  const p = lessonProgress(l, ids, cards);
+                  const done = l.words.filter((x) => mine.has(x.zh)).length;
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        href={`/library/hsk?lesson=${l.id}`}
+                        data-testid="hsk1-lesson-link"
+                        className="group relative block h-full overflow-hidden rounded-card border border-line bg-surface p-4 pt-5 shadow-xs motion-safe:transition motion-safe:duration-200 hover:border-primary-base hover:bg-[var(--state-hover)] motion-safe:hover:-translate-y-0.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`}
+                        />
+                        <HanziText
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute -bottom-3 -right-1 select-none text-[5.5rem] font-bold leading-none opacity-[0.07] ${tone.glyph}`}
+                        >
+                          {l.words[0]?.zh}
+                        </HanziText>
+                        <span className="relative flex items-center justify-between gap-2 text-xs text-fg-muted">
+                          <span className="font-medium">Bài {orderOf.get(l.id)}</span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium ${STATUS_PILL[p.status]}`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-2 w-2 rounded-full ${STATUS_DOT[p.status]}`}
+                            />
+                            <span data-testid="hsk1-lesson-link-status">
+                              {STATUS_LABEL[p.status]}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="relative mt-2 block text-base font-bold leading-6">
+                          <Mixed text={l.title} />
+                        </span>
+                        <HanziText
+                          className={`relative mt-2 block truncate text-4xl leading-tight ${tone.glyph}`}
+                        >
+                          {l.words
+                            .slice(0, 3)
+                            .map((x) => x.zh)
+                            .join(' ')}
+                        </HanziText>
+                        <span className="relative mt-1 block text-sm text-fg-muted line-clamp-2">
+                          <Mixed text={l.intro} />
+                        </span>
+                        <span className="relative mt-3 block text-xs tabular-nums text-fg-muted">
+                          Đã lưu {done}/{l.words.length} từ · Trả lời đúng {p.learned}/{p.total}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
       <Card title="Độ phủ chữ nhận mặt" headingLevel="h2">
         <div data-testid="hsk1-coverage">
           <ProgressBar
@@ -228,81 +428,10 @@ export function Hsk1Overview() {
           </p>
         </div>
       </Card>
-      <div className="flex flex-col gap-6" data-testid="hsk1-alignment">
-        {roadmap.map((g, gi) => {
-          const unit = align.units.find((u) => u.id === g.id);
-          const tone = UNIT_TONE[Math.min(gi, UNIT_TONE.length - 1)];
-          return (
-            <section
-              key={g.id}
-              aria-labelledby={`hsk1-unit-${g.id}`}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3
-                  id={`hsk1-unit-${g.id}`}
-                  className={`rounded-full px-3 py-1 text-sm font-semibold ${tone}`}
-                >
-                  {g.title}
-                </h3>
-                {unit ? (
-                  <span
-                    className="text-xs tabular-nums text-fg-muted"
-                    data-testid="hsk1-alignment-unit"
-                  >
-                    {unit.covered}/{unit.total} mục tiêu
-                  </span>
-                ) : (
-                  <span className="text-xs text-fg-muted">Ngoài bốn chủ đề giáo trình</span>
-                )}
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {g.lessons.map((l) => {
-                  const p = lessonProgress(l, ids, cards);
-                  const done = l.words.filter((x) => mine.has(x.zh)).length;
-                  return (
-                    <li key={l.id}>
-                      <Link
-                        href={`/library/hsk?lesson=${l.id}`}
-                        data-testid="hsk1-lesson-link"
-                        className="group block h-full rounded-card border border-line bg-surface p-4 shadow-xs motion-safe:transition motion-safe:duration-200 hover:border-primary-base hover:bg-[var(--state-hover)] motion-safe:hover:-translate-y-0.5"
-                      >
-                        <span className="flex items-center justify-between text-xs text-fg-muted">
-                          <span>Bài {orderOf.get(l.id)}</span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              aria-hidden="true"
-                              className={`h-2 w-2 rounded-full ${STATUS_DOT[p.status]}`}
-                            />
-                            <span data-testid="hsk1-lesson-link-status">
-                              {STATUS_LABEL[p.status]}
-                            </span>
-                          </span>
-                        </span>
-                        <span className="block font-semibold">
-                          <Mixed text={l.title} />
-                        </span>
-                        <HanziText className="mt-2 block truncate text-2xl">
-                          {l.words
-                            .slice(0, 4)
-                            .map((x) => x.zh)
-                            .join(' ')}
-                        </HanziText>
-                        <span className="mt-1 block text-sm text-fg-muted line-clamp-2">
-                          <Mixed text={l.intro} />
-                        </span>
-                        <span className="mt-3 block text-xs tabular-nums text-fg-muted">
-                          Đã lưu {done}/{l.words.length} từ · Trả lời đúng {p.learned}/{p.total}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+      <p className="text-xs text-fg-muted">
+        Một bài hoàn thành khi câu trả lời gần nhất của mọi từ đều đúng. Luyện tập từ vựng được tính
+        và lên lịch ôn dù bạn chưa lưu từ; bài nghe-nói và tập viết chưa được theo dõi.
+      </p>
       {align.pending.length > 0 && (
         <p className="text-xs text-fg-muted">Còn thiếu: {align.pending.join('; ')}.</p>
       )}
