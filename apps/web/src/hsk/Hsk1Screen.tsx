@@ -293,16 +293,16 @@ export function Hsk1Overview() {
               )}
             </div>
           </div>
-          {/* Approved Mandarin AI mark (D-041): dark variant on this dark surface, intrinsic aspect. */}
+          {/* Approved Mandarin AI mark (D-041): translucent watermark directly on the gradient, intrinsic aspect. */}
           <div className="hidden items-center justify-center md:flex md:px-4" aria-hidden="true">
-            <div className="flex h-44 w-44 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] lg:h-52 lg:w-52">
+            <div className="flex h-44 w-44 items-center justify-center lg:h-52 lg:w-52">
               {/* eslint-disable-next-line @next/next/no-img-element -- fixed approved asset, intrinsic size */}
               <img
                 src="/brand/mark-dark.webp"
                 alt=""
                 width={119}
                 height={120}
-                className="h-auto w-28 lg:w-32"
+                className="h-auto w-28 opacity-30 lg:w-32"
                 data-testid="hsk1-hero-mark"
               />
             </div>
