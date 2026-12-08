@@ -36,13 +36,14 @@ function useHydrated(): boolean {
 }
 
 const btn =
-  'inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-control border border-line bg-surface-raised px-2 text-xs font-medium text-fg-muted hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] disabled:opacity-50 aria-pressed:border-[var(--study-blue-icon)] aria-pressed:text-[var(--study-blue-icon)]';
+  'inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-control border border-line bg-surface-raised px-3 py-1 text-center text-xs font-medium leading-tight text-fg-muted hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] disabled:opacity-50 aria-pressed:border-[var(--study-blue-icon)] aria-pressed:text-[var(--study-blue-icon)]';
 
 function Speaker() {
   return (
     <svg
       width="18"
       height="18"
+      className="shrink-0"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -68,7 +69,10 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
   const tts = getTts();
   const playing = (rate: number) => s.activeId === id && s.activeRate === rate;
   return (
-    <span className={`inline-flex items-center gap-1 ${className}`} data-testid="tts-controls">
+    <span
+      className={`inline-flex flex-wrap items-center gap-2 ${className}`}
+      data-testid="tts-controls"
+    >
       <button
         type="button"
         data-testid="tts-play"
@@ -79,6 +83,7 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         onClick={() => tts.speak(id, text, RATE_NORMAL)}
       >
         <Speaker />
+        <span>Nghe</span>
       </button>
       <button
         type="button"
@@ -89,7 +94,8 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         disabled={unavailable}
         onClick={() => tts.speak(id, text, RATE_SLOW)}
       >
-        Chậm
+        <Speaker />
+        <span>Nghe chậm</span>
       </button>
     </span>
   );
