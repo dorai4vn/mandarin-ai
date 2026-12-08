@@ -36,7 +36,7 @@ function useHydrated(): boolean {
 }
 
 const btn =
-  'inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-control border border-line bg-surface-raised px-2 text-xs font-medium text-fg-muted hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring,currentColor)] disabled:opacity-50 aria-pressed:border-[var(--study-blue-icon)] aria-pressed:text-[var(--study-blue-icon)]';
+  'inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-control border border-line bg-surface-raised px-2 text-xs font-medium text-fg-muted hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] disabled:opacity-50 aria-pressed:border-[var(--study-blue-icon)] aria-pressed:text-[var(--study-blue-icon)]';
 
 function Speaker() {
   return (
