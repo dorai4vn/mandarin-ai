@@ -10,3 +10,4 @@ docs/*.md
 **/test-results
 apps/web/public/sw.js
 docs/design/brand/source/fonts
+.claude/skills/gemini-frontend-design
