@@ -35,6 +35,7 @@ import {
   type HskSentence,
 } from './level1';
 import { curriculumAlignment } from './curriculum';
+import { ListeningPractice } from './ListeningPractice';
 import { buildRoadmap } from './roadmap';
 import {
   curriculumItemId,
@@ -978,6 +979,12 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           <Drills key={lesson.id} drills={lesson.guide.drills} />
         </section>
       )}
+      <section aria-labelledby="hsk1-listen-h" data-testid="hsk1-listen-section">
+        <h3 id="hsk1-listen-h" className="mb-2 font-semibold">
+          Luyện nghe
+        </h3>
+        <ListeningPractice key={lesson.id} lesson={lesson} />
+      </section>
       <section aria-labelledby="hsk1-prac-h">
         <h3 id="hsk1-prac-h" className="mb-2 font-semibold">
           Luyện tập

@@ -28,9 +28,12 @@ test('curriculum module leads to a lesson, practice works and words reach the di
   await expectNoHorizontalScroll(page);
 
   // practice: answer every question correctly via the data-correct marker
-  for (;;) {
-    if (await page.getByTestId('hsk1-practice-done').isVisible()) break;
-    await page.locator('[data-testid="hsk1-option"][data-correct="true"]').click();
+  for (let n = 1; n <= 6; n++) {
+    await expect(page.getByTestId('hsk1-practice')).toContainText(`Câu ${n}/6`);
+    const option = page.locator('[data-testid="hsk1-option"][data-correct="true"]');
+    await expect(option).toBeEnabled();
+    await option.click();
+    await expect(page.getByTestId('hsk1-next')).toBeVisible();
     await page.getByTestId('hsk1-next').click();
   }
   await expect(page.getByTestId('hsk1-practice-done')).toContainText('6/6');
@@ -42,7 +45,13 @@ test('curriculum module leads to a lesson, practice works and words reach the di
   // learner UI shows no review metadata
   await page.goto('/library/hsk?lesson=chao-hoi');
   await expect(page.locator('main')).not.toContainText(/candidate|draft|pending|owner/i);
+  await expect(page.getByTestId('hsk1-add-all')).toHaveText('Đã thêm cả bài');
+  await expect(page.getByTestId('hsk1-next-lesson')).toHaveAttribute(
+    'href',
+    '/library/hsk?lesson=nguoi-gia-dinh',
+  );
   await page.getByTestId('hsk1-next-lesson').click();
+  await expect(page).toHaveURL(/lesson=nguoi-gia-dinh/);
   await expect(page.getByTestId('hsk1-lesson-title')).toHaveText('Người và gia đình');
 });
 

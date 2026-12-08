@@ -60,7 +60,21 @@ function Speaker() {
 }
 
 /** Explicit-gesture listen controls (normal + slow) for one exact Chinese string. */
-export function SpeakButton({ text, className = '' }: { text: string; className?: string }) {
+export function SpeakButton({
+  text,
+  className = '',
+  labelNormal,
+  labelSlow,
+  onCompleted,
+}: {
+  text: string;
+  className?: string;
+  /** Optional non-revealing accessible labels (listening drills must not expose the answer). */
+  labelNormal?: string;
+  labelSlow?: string;
+  /** Called only after every utterance of a click finished successfully. */
+  onCompleted?: () => void;
+}) {
   const id = useId();
   const s = useTtsState();
   const mounted = useHydrated();
@@ -79,9 +93,13 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         data-testid="tts-play"
         className={btn}
         aria-pressed={playing(RATE_NORMAL)}
-        aria-label={playing(RATE_NORMAL) ? `Dừng đọc: ${text}` : `Nghe: ${text}`}
+        aria-label={
+          playing(RATE_NORMAL)
+            ? `Dừng đọc${labelNormal ? '' : `: ${text}`}`
+            : (labelNormal ?? `Nghe: ${text}`)
+        }
         disabled={unavailable}
-        onClick={() => tts.speak(id, text, RATE_NORMAL, LISTEN_PLAYS)}
+        onClick={() => tts.speak(id, text, RATE_NORMAL, LISTEN_PLAYS, onCompleted)}
       >
         <Speaker />
         <span>Nghe</span>
@@ -91,9 +109,13 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         data-testid="tts-slow"
         className={btn}
         aria-pressed={playing(RATE_SLOW)}
-        aria-label={playing(RATE_SLOW) ? `Dừng đọc chậm: ${text}` : `Nghe chậm: ${text}`}
+        aria-label={
+          playing(RATE_SLOW)
+            ? `Dừng đọc chậm${labelSlow ? '' : `: ${text}`}`
+            : (labelSlow ?? `Nghe chậm: ${text}`)
+        }
         disabled={unavailable}
-        onClick={() => tts.speak(id, text, RATE_SLOW, LISTEN_PLAYS)}
+        onClick={() => tts.speak(id, text, RATE_SLOW, LISTEN_PLAYS, onCompleted)}
       >
         <Speaker />
         <span>Nghe chậm</span>
@@ -103,7 +125,7 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
 }
 
 /** One status line per lesson: voice disclosure and Vietnamese error/unavailable states. */
-export function SpeechNotice() {
+export function SpeechNotice({ testId = 'tts-notice' }: { testId?: string } = {}) {
   const s = useTtsState();
   const mounted = useHydrated();
   if (!mounted) return null;
@@ -118,7 +140,7 @@ export function SpeechNotice() {
   else if (s.otherLocale) msg = OTHER_LOCALE_NOTE;
   if (!msg) return null;
   return (
-    <p role="status" data-testid="tts-notice" className="mb-2 text-xs text-fg-muted">
+    <p role="status" data-testid={testId} className="mb-2 text-xs text-fg-muted">
       {msg}
     </p>
   );
