@@ -91,12 +91,16 @@ function Mixed({ text }: { text: string }) {
   );
 }
 
-function Sentence({ x }: { x: HskSentence }) {
+/** Conversational-style bubble: purely visual; sentences are independent (no speakers implied). */
+function SentenceBubble({ x }: { x: HskSentence }) {
   return (
-    <li className="rounded-control border border-line px-3 py-2">
-      <HanziText className="block text-xl">{x.zh}</HanziText>
+    <li
+      data-testid="hsk1-sentence"
+      className="rounded-card rounded-tl-sm border border-line bg-[var(--study-blue-bg)] px-4 py-3"
+    >
+      <HanziText className="block text-2xl leading-9">{x.zh}</HanziText>
       <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
-      <span className="block text-sm">{x.vi}</span>
+      <span className="mt-1 block text-sm">{x.vi}</span>
     </li>
   );
 }
@@ -529,8 +533,11 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
   );
   if (done)
     return (
-      <div data-testid="hsk1-practice-done" className="flex flex-col gap-3">
-        <p className="font-semibold">
+      <div
+        data-testid="hsk1-practice-done"
+        className="flex flex-col gap-3 rounded-panel border border-line bg-surface-raised p-4 md:p-6"
+      >
+        <p className="text-2xl font-bold tabular-nums">
           Kết quả: {firstTry.size}/{lesson.words.length}
         </p>
         {missed.size > 0 && (
@@ -561,43 +568,88 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
   const wi = queue[pos]!;
   const q = choices[wi]!;
   return (
-    <div className="flex flex-col gap-3" data-testid="hsk1-practice">
-      <p className="text-sm text-fg-muted tabular-nums">
-        Câu {pos + 1}/{queue.length}
-      </p>
-      <HanziText className="text-4xl">{q.word.zh}</HanziText>
-      <Pinyin className="text-sm text-fg-muted">{q.word.pinyin}</Pinyin>
+    <div
+      className="flex flex-col gap-4 rounded-panel border border-line bg-surface-raised p-4 md:p-6"
+      data-testid="hsk1-practice"
+    >
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-fg-muted tabular-nums">
+          Câu {pos + 1}/{queue.length}
+        </p>
+        <div
+          role="progressbar"
+          aria-label="Tiến độ luyện tập"
+          aria-valuemin={0}
+          aria-valuemax={queue.length}
+          aria-valuenow={pos + 1}
+          className="h-2 overflow-hidden rounded-full bg-surface-sunken"
+        >
+          <div
+            className="h-full rounded-full bg-accent-base"
+            style={{ width: `${((pos + 1) / queue.length) * 100}%` }}
+          />
+        </div>
+      </div>
+      <div className="flex flex-col items-center gap-1 py-2 text-center">
+        <HanziText className="text-6xl leading-tight">{q.word.zh}</HanziText>
+        <Pinyin className="text-lg text-fg-muted">{q.word.pinyin}</Pinyin>
+      </div>
       <div role="group" aria-label="Chọn nghĩa đúng" className="grid gap-2 sm:grid-cols-2">
-        {q.options.map((o, k) => (
-          <Button
-            key={o}
-            variant={picked === null ? 'secondary' : k === q.answer ? 'primary' : 'secondary'}
-            disabled={picked !== null || !store}
-            data-testid="hsk1-option"
-            data-correct={k === q.answer ? 'true' : 'false'}
-            onClick={() => {
-              const correct = k === q.answer;
-              setPicked(k);
-              setAnswers((a) => [...a, { word: wi, correct }]);
-              write([
-                lessonAttempt({
-                  roundId,
-                  index: pos,
-                  vocabularyItemId: practiceItemId(q.word.zh, ids),
-                  correct,
-                  studyDate: localDay(),
-                  responseMs: performance.now() - shownAt.current,
-                }),
-              ]);
-            }}
-          >
-            {o}
-          </Button>
-        ))}
+        {q.options.map((o, k) => {
+          const reveal = picked !== null;
+          const right = k === q.answer;
+          const tone = !reveal
+            ? ''
+            : right
+              ? '!border-success !bg-success-subtle !text-success-text'
+              : k === picked
+                ? '!border-error-base !text-error-text'
+                : 'opacity-70';
+          return (
+            <Button
+              key={o}
+              variant={picked === null ? 'secondary' : right ? 'primary' : 'secondary'}
+              className={`!h-auto min-h-12 !justify-start gap-3 !py-3 text-left ${tone}`}
+              disabled={picked !== null || !store}
+              data-testid="hsk1-option"
+              data-correct={right ? 'true' : 'false'}
+              onClick={() => {
+                const correct = k === q.answer;
+                setPicked(k);
+                setAnswers((a) => [...a, { word: wi, correct }]);
+                write([
+                  lessonAttempt({
+                    roundId,
+                    index: pos,
+                    vocabularyItemId: practiceItemId(q.word.zh, ids),
+                    correct,
+                    studyDate: localDay(),
+                    responseMs: performance.now() - shownAt.current,
+                  }),
+                ]);
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold"
+              >
+                {String.fromCharCode(65 + k)}
+              </span>
+              <span className="min-w-0 whitespace-normal">{o}</span>
+            </Button>
+          );
+        })}
       </div>
       {picked !== null && (
-        <div className="flex items-center gap-3" role="status">
-          <span>
+        <div
+          className={`flex flex-wrap items-center gap-3 rounded-control px-3 py-2 ${
+            picked === q.answer
+              ? 'bg-success-subtle text-success-text'
+              : 'bg-error-subtle text-error-text'
+          }`}
+          role="status"
+        >
+          <span className="font-medium">
             {picked === q.answer
               ? 'Chính xác!'
               : `Đáp án: ${q.options[q.answer]}. Từ này sẽ hỏi lại ở cuối.`}
@@ -748,94 +800,162 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
   const [busy, setBusy] = useState(false);
   const mine = new Set(vocabulary.map((v) => v.simplified));
   const missing = lesson.words.filter((x) => !mine.has(x.zh));
-  const idx = HSK1_LESSONS.findIndex((l) => l.id === lesson.id);
-  const next = HSK1_LESSONS[idx + 1];
+  // Same curriculum order as the overview roadmap.
+  const order = useMemo(() => buildRoadmap(HSK1_LESSONS).flatMap((g) => g.lessons), []);
+  const idx = order.findIndex((l) => l.id === lesson.id);
+  const prev = order[idx - 1];
+  const next = order[idx + 1];
+  const savedN = lesson.words.length - missing.length;
   return (
     <div className="flex flex-col gap-4" data-testid="hsk1-lesson">
-      <div>
-        <p className="text-sm text-fg-muted">
-          HSK 3.0 · Cấp 1 · Bài {idx + 1}/{HSK1_LESSONS.length}
-        </p>
-        <h2 className="text-[22px] font-semibold leading-[30px]" data-testid="hsk1-lesson-title">
-          <Mixed text={lesson.title} />
-        </h2>
-        <p className="text-sm text-fg-muted">
-          <Mixed text={lesson.intro} />
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          loading={busy}
-          disabled={!storeReady || missing.length === 0}
-          data-testid="hsk1-add-all"
-          onClick={async () => {
-            setBusy(true);
-            let added = 0;
-            for (const x of missing) {
-              const r = await addWord({
-                id: curriculumItemId(x.zh),
-                lexemeId: null,
-                method: 'lesson',
-                lessonId: lessonRef(lesson),
-                courseId: 'hsk1',
-                fields: {
-                  simplified: x.zh,
-                  traditional: null,
-                  pinyin: x.pinyin,
-                  meaningVi: x.vi,
-                  example: null,
-                  notes: null,
-                  tags: ['hsk3-l1'],
-                },
-              });
-              if (!r.duplicate) added += 1;
-            }
-            setBusy(false);
-            toast({ message: `Đã thêm ${added} từ vào từ của tôi.`, tone: 'success' });
-          }}
-        >
-          {missing.length === 0 ? 'Đã thêm cả bài' : 'Thêm vào từ của tôi'}
-        </Button>
-        <span className="text-sm text-fg-muted tabular-nums">
-          {lesson.words.length - missing.length}/{lesson.words.length} từ đã có
-        </span>
-        <Badge variant={prog.status === 'complete' ? 'primary' : 'neutral'}>
-          <span data-testid="hsk1-lesson-status">{STATUS_LABEL[prog.status]}</span>
-        </Badge>
-        <span className="text-sm text-fg-muted tabular-nums" data-testid="hsk1-lesson-learned">
-          {prog.learned}/{prog.total} từ trả lời đúng gần nhất
-        </span>
-      </div>
+      <section
+        aria-labelledby="hsk1-lesson-h"
+        data-testid="hsk1-lesson-hero"
+        className="relative overflow-hidden rounded-panel border border-[#1d4a5c] bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] p-5 text-white md:p-8"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#2fc9a1]/20 blur-3xl"
+        />
+        <div className="relative grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7ae8c8]">
+                HSK 3.0 · Cấp 1 · Bài {idx + 1}/{order.length}
+              </p>
+              <h2
+                id="hsk1-lesson-h"
+                className="mt-1 text-[26px] font-bold leading-9 md:text-[32px] md:leading-10"
+                data-testid="hsk1-lesson-title"
+              >
+                <Mixed text={lesson.title} />
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#d6e3f2]">
+                <Mixed text={lesson.intro} />
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span
+                className="rounded-full bg-white/15 px-3 py-1 font-medium text-white"
+                data-testid="hsk1-lesson-status"
+              >
+                {STATUS_LABEL[prog.status]}
+              </span>
+              <span className="tabular-nums text-[#d6e3f2]" data-testid="hsk1-lesson-learned">
+                {prog.learned}/{prog.total} từ trả lời đúng gần nhất
+              </span>
+              <span className="tabular-nums text-[#d6e3f2]" data-testid="lesson-saved">
+                · {savedN}/{lesson.words.length} từ đã có
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Từ trả lời đúng gần nhất"
+              aria-valuemin={0}
+              aria-valuemax={prog.total}
+              aria-valuenow={prog.learned}
+              className="h-2 max-w-md overflow-hidden rounded-full bg-white/15"
+            >
+              <div
+                className="h-full rounded-full bg-[#4fd9b3]"
+                style={{ width: `${prog.total ? (prog.learned / prog.total) * 100 : 0}%` }}
+              />
+            </div>
+            <div>
+              <Button
+                loading={busy}
+                disabled={!storeReady || missing.length === 0}
+                data-testid="hsk1-add-all"
+                onClick={async () => {
+                  setBusy(true);
+                  let added = 0;
+                  for (const x of missing) {
+                    const r = await addWord({
+                      id: curriculumItemId(x.zh),
+                      lexemeId: null,
+                      method: 'lesson',
+                      lessonId: lessonRef(lesson),
+                      courseId: 'hsk1',
+                      fields: {
+                        simplified: x.zh,
+                        traditional: null,
+                        pinyin: x.pinyin,
+                        meaningVi: x.vi,
+                        example: null,
+                        notes: null,
+                        tags: ['hsk3-l1'],
+                      },
+                    });
+                    if (!r.duplicate) added += 1;
+                  }
+                  setBusy(false);
+                  toast({ message: `Đã thêm ${added} từ vào từ của tôi.`, tone: 'success' });
+                }}
+              >
+                {missing.length === 0 ? 'Đã thêm cả bài' : 'Thêm vào từ của tôi'}
+              </Button>
+            </div>
+          </div>
+          <HanziText
+            aria-hidden="true"
+            data-testid="hsk1-lesson-glyph"
+            className="hidden select-none text-[120px] leading-none text-[#7ae8c8]/90 md:block"
+          >
+            {lesson.words[0]?.zh}
+          </HanziText>
+        </div>
+      </section>
       {lesson.guide && <Guide guide={lesson.guide} />}
       <section aria-labelledby="hsk1-words-h">
         <h3 id="hsk1-words-h" className="mb-2 font-semibold">
           Từ mới
         </h3>
-        <ul className="grid gap-2 md:grid-cols-2" data-testid="hsk1-words">
+        <ul
+          className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3"
+          data-testid="hsk1-words"
+        >
           {lesson.words.map((x) => (
             <li key={x.zh}>
-              <Card className="flex items-center gap-3 !p-4">
-                <HanziText className="shrink-0 text-3xl">{x.zh}</HanziText>
-                <span className="min-w-0 flex-1">
-                  <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
-                  <span className="block">{x.vi}</span>
+              <Card className="relative flex h-full flex-col items-center gap-1 !p-4 text-center">
+                {mine.has(x.zh) && (
+                  <span className="absolute right-3 top-3">
+                    <Badge variant="primary">Đã có</Badge>
+                  </span>
+                )}
+                <HanziText className="text-5xl leading-tight">{x.zh}</HanziText>
+                <Pinyin className="text-base text-fg-muted">{x.pinyin}</Pinyin>
+                <span className="mt-1 rounded-control bg-surface-sunken px-3 py-1 text-sm font-medium">
+                  {x.vi}
                 </span>
-                {mine.has(x.zh) && <Badge variant="primary">Đã có</Badge>}
               </Card>
             </li>
           ))}
         </ul>
       </section>
-      <section aria-labelledby="hsk1-gram-h">
-        <h3 id="hsk1-gram-h" className="mb-1 font-semibold">
-          Ngữ pháp: <Mixed text={lesson.grammar.title} />
+      <section
+        aria-labelledby="hsk1-gram-h"
+        data-testid="hsk1-grammar"
+        className="rounded-panel border border-line bg-[var(--study-lavender-bg)] p-4 md:p-6"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--study-lavender-icon)]">
+          Ngữ pháp
+        </p>
+        <h3 id="hsk1-gram-h" className="mt-1 text-lg font-bold">
+          <Mixed text={lesson.grammar.title} />
         </h3>
-        <p className="mb-2 text-sm">
+        <p className="mt-2 text-sm leading-6">
           <Mixed text={lesson.grammar.body} />
         </p>
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {lesson.grammar.examples.map((x) => (
-            <Sentence key={x.zh} x={x} />
+            <li
+              key={x.zh}
+              className="rounded-control border border-line bg-surface-raised px-3 py-2"
+            >
+              <HanziText className="block text-xl">{x.zh}</HanziText>
+              <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
+              <span className="block text-sm">{x.vi}</span>
+            </li>
           ))}
         </ul>
       </section>
@@ -843,9 +963,9 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
         <h3 id="hsk1-sent-h" className="mb-2 font-semibold">
           Câu mẫu
         </h3>
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {lesson.sentences.map((x) => (
-            <Sentence key={x.zh} x={x} />
+            <SentenceBubble key={x.zh} x={x} />
           ))}
         </ul>
       </section>
@@ -863,16 +983,26 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
         </h3>
         <Practice key={lesson.id} lesson={lesson} onSaved={reload} />
       </section>
-      <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/library/hsk" variant="secondary">
+      <nav aria-label="Điều hướng bài học" className="flex flex-wrap items-center gap-3">
+        <ButtonLink href="/library/hsk" variant="secondary" data-testid="hsk1-back-list">
           Danh sách bài
         </ButtonLink>
+        {prev && (
+          <ButtonLink
+            href={`/library/hsk?lesson=${prev.id}`}
+            variant="secondary"
+            data-testid="hsk1-prev-lesson"
+          >
+            <ArrowRightIcon aria-hidden="true" className="rotate-180" width={16} height={16} />
+            Bài trước: {prev.title}
+          </ButtonLink>
+        )}
         {next && (
           <ButtonLink href={`/library/hsk?lesson=${next.id}`} data-testid="hsk1-next-lesson">
             Bài tiếp: {next.title}
           </ButtonLink>
         )}
-      </div>
+      </nav>
     </div>
   );
 }
