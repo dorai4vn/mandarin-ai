@@ -25,6 +25,10 @@ export type TtsEnv = { synth: SynthLike; Utterance: new (text: string) => Uttera
 
 export const RATE_NORMAL = 1;
 export const RATE_SLOW = 0.75;
+/** Pause between the end of one utterance and the start of its repeat. */
+export const REPEAT_GAP_MS = 800;
+/** Total reads per click of a SpeakButton control. */
+export const LISTEN_PLAYS = 2;
 
 export type Availability =
   | 'checking' // voices not reported yet (asynchronous discovery)
@@ -98,12 +102,14 @@ export class TtsController {
   private listeners = new Set<() => void>();
   private token = 0;
   private choice: VoiceChoice = null;
+  private gapTimer: ReturnType<typeof setTimeout> | null = null;
   private discoveryTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onVoices = () => this.refresh(true);
 
   constructor(
     private readonly env: TtsEnv | null,
     private readonly discoveryMs = 1500,
+    private readonly repeatGapMs = REPEAT_GAP_MS,
   ) {
     this.state = {
       availability: env ? 'checking' : 'unsupported',
@@ -148,24 +154,63 @@ export class TtsController {
     }
   }
 
-  /** Toggle: pressing the control that is already playing at the same rate stops it. */
-  speak(id: string, text: string, rate: number): void {
+  /**
+   * Toggle: pressing the control that is already playing at the same rate stops it.
+   * `plays` = total number of separate utterances of the exact same text (default 1). Each extra
+   * utterance starts only after the previous one ended successfully plus `repeatGapMs`.
+   */
+  speak(id: string, text: string, rate: number, plays = 1): void {
     const env = this.env;
     if (!env) return this.set({ error: MSG.unsupported });
     if (this.state.activeId === id && this.state.activeRate === rate) return this.stop();
     this.refresh(true);
-    if (!this.choice) return this.set({ error: MSG.none, activeId: null, activeRate: null });
+    const choice = this.choice;
+    if (!choice) {
+      this.stop();
+      return this.set({ error: MSG.none });
+    }
     const my = ++this.token;
+    this.clearGap();
     env.synth.cancel();
+    this.set({ activeId: id, activeRate: rate, error: null });
+    this.playOnce(env, choice, my, text, rate, Math.max(1, Math.floor(plays)));
+  }
+
+  private clearGap() {
+    if (this.gapTimer) clearTimeout(this.gapTimer);
+    this.gapTimer = null;
+  }
+
+  private playOnce(
+    env: TtsEnv,
+    choice: NonNullable<VoiceChoice>,
+    my: number,
+    text: string,
+    rate: number,
+    remaining: number,
+  ) {
+    if (my !== this.token) return;
     const u = new env.Utterance(text);
-    u.voice = this.choice.voice;
-    u.lang = this.choice.voice.lang || 'zh-CN';
+    u.voice = choice.voice;
+    u.lang = choice.voice.lang || 'zh-CN';
     u.rate = rate;
+    let settled = false; // guards duplicate end/error callbacks of this utterance
     u.onend = () => {
-      if (my === this.token) this.set({ activeId: null, activeRate: null });
+      if (settled || my !== this.token) return;
+      settled = true;
+      if (remaining > 1) {
+        // Keep active/pressed state through the gap; stop()/speak() clear this timer.
+        this.gapTimer = setTimeout(() => {
+          this.gapTimer = null;
+          this.playOnce(env, choice, my, text, rate, remaining - 1);
+        }, this.repeatGapMs);
+        return;
+      }
+      this.set({ activeId: null, activeRate: null });
     };
     u.onerror = (e) => {
-      if (my !== this.token) return; // stale callback of a cancelled utterance
+      if (settled || my !== this.token) return; // stale callback of a cancelled utterance
+      settled = true;
       const code = e?.error;
       if (code === 'canceled' || code === 'interrupted') {
         this.set({ activeId: null, activeRate: null });
@@ -177,16 +222,19 @@ export class TtsController {
         error: code === 'not-allowed' ? MSG.blocked : MSG.failed,
       });
     };
-    this.set({ activeId: id, activeRate: rate, error: null });
     try {
       env.synth.speak(u);
     } catch {
-      if (my === this.token) this.set({ activeId: null, activeRate: null, error: MSG.failed });
+      if (my === this.token && !settled) {
+        settled = true;
+        this.set({ activeId: null, activeRate: null, error: MSG.failed });
+      }
     }
   }
 
   stop(): void {
     this.token++; // invalidate callbacks of the utterance being cancelled
+    this.clearGap();
     this.env?.synth.cancel();
     if (this.state.activeId !== null) this.set({ activeId: null, activeRate: null });
   }

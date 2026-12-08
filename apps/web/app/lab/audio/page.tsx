@@ -37,6 +37,7 @@ export default function AudioLab() {
   // Real elapsed time while recording (no simulated level meter: M0 has no analyser output).
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef(0);
+  const permissionRequest = useRef(0);
   const recorder = useRef<PcmRecorder | null>(null);
   const audioUrl = useRef<string | null>(null);
   const audioEl = useRef<HTMLAudioElement>(null);
@@ -45,13 +46,20 @@ export default function AudioLab() {
     // Capability + permission state are read once from the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(Boolean(navigator.mediaDevices?.getUserMedia) && window.isSecureContext);
-    void queryMicPermission().then(setPermission);
+    const request = permissionRequest.current;
+    let mounted = true;
+    void queryMicPermission().then((state) => {
+      // A late initial query must not overwrite a more recent recording permission result.
+      if (mounted && request === permissionRequest.current) setPermission(state);
+    });
     return () => {
+      mounted = false;
       if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
     };
   }, []);
 
   const start = async () => {
+    permissionRequest.current++;
     setError(null);
     setAssessment(null);
     try {

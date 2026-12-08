@@ -146,3 +146,169 @@ describe('TtsController', () => {
     expect(t.getState().activeId).toBeNull();
   });
 });
+
+describe('TtsController repeat (plays = 2)', () => {
+  const setup = () => {
+    const m = makeEnv([v('Ting', 'zh-CN')]);
+    const t = new TtsController(m.env, 1500, 800);
+    return { ...m, t };
+  };
+
+  it.each([RATE_NORMAL, RATE_SLOW])(
+    'reads exactly twice at rate %s, 800ms after first end',
+    (rate) => {
+      vi.useFakeTimers();
+      const { t, spoken } = setup();
+      t.speak('a', '你好', rate, 2);
+      expect(spoken).toHaveLength(1);
+      spoken[0]!.onend?.();
+      expect(spoken).toHaveLength(1);
+      expect(t.getState().activeId).toBe('a'); // pressed during gap
+      vi.advanceTimersByTime(799);
+      expect(spoken).toHaveLength(1);
+      vi.advanceTimersByTime(1);
+      expect(spoken).toHaveLength(2);
+      expect(spoken[1]).not.toBe(spoken[0]);
+      expect(spoken.map((u) => [u.text, u.rate, u.voice])).toEqual([
+        ['你好', rate, spoken[0]!.voice],
+        ['你好', rate, spoken[0]!.voice],
+      ]);
+      expect(t.getState().activeId).toBe('a');
+      spoken[1]!.onend?.();
+      spoken[1]!.onend?.(); // duplicate
+      expect(t.getState().activeId).toBeNull();
+      vi.advanceTimersByTime(5000);
+      expect(spoken).toHaveLength(2); // no third read
+      t.dispose();
+      vi.useRealTimers();
+    },
+  );
+
+  it('keeps the original voice if the voice list changes during the gap', () => {
+    vi.useFakeTimers();
+    const { t, synth, spoken, fire } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    synth.voices = [v('Other', 'zh-CN')];
+    fire();
+    vi.advanceTimersByTime(800);
+    expect(spoken).toHaveLength(2);
+    expect(spoken[1]!.voice).toBe(spoken[0]!.voice);
+    spoken[1]!.onend?.();
+    expect(t.getState().activeId).toBeNull();
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('a new request without a suitable voice cancels the pending repeat', () => {
+    vi.useFakeTimers();
+    const { t, synth, spoken, fire } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    synth.voices = [];
+    fire();
+    t.speak('b', '好', 1, 2);
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(1);
+    expect(t.getState().activeId).toBeNull();
+    expect(t.getState().error).toBe(MSG.none);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('duplicate onend of first utterance schedules only one repeat', () => {
+    vi.useFakeTimers();
+    const { t, spoken } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    spoken[0]!.onend?.();
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(2);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('toggle stops during first read, gap and second read', () => {
+    vi.useFakeTimers();
+    const { t, spoken } = setup();
+    t.speak('a', '你', 1, 2);
+    t.speak('a', '你', 1, 2); // stop during first
+    expect(t.getState().activeId).toBeNull();
+    spoken[0]!.onend?.(); // stale
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(1);
+
+    t.speak('a', '你', 1, 2);
+    spoken[1]!.onend?.();
+    t.speak('a', '你', 1, 2); // stop during gap
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(2);
+    expect(t.getState().activeId).toBeNull();
+
+    t.speak('a', '你', 1, 2);
+    spoken[2]!.onend?.();
+    vi.advanceTimersByTime(800);
+    expect(spoken).toHaveLength(4);
+    t.speak('a', '你', 1, 2); // stop during second
+    expect(t.getState().activeId).toBeNull();
+    spoken[3]!.onend?.(); // stale
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(4);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('switching speed/item or stopIf during the gap cancels pending repeat', () => {
+    vi.useFakeTimers();
+    const { t, spoken } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    t.speak('a', '你', RATE_SLOW, 2); // switch speed in gap
+    vi.advanceTimersByTime(800);
+    expect(spoken.map((u) => u.rate)).toEqual([1, RATE_SLOW]);
+    spoken[1]!.onend?.();
+    t.stopIf('a'); // unmount in gap
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(2);
+    t.speak('b', '好', 1, 2);
+    spoken[2]!.onend?.();
+    t.speak('c', '吗', 1, 2); // other item
+    vi.advanceTimersByTime(800);
+    expect(spoken.map((u) => u.text)).toEqual(['你', '你', '好', '吗']);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('no repeat after error or cancel; default plays is a single read', () => {
+    vi.useFakeTimers();
+    const { t, spoken } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onerror?.({ error: 'synthesis-failed' });
+    expect(t.getState().error).toBe(MSG.failed);
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(1);
+    t.speak('a', '你', 1, 2);
+    spoken[1]!.onerror?.({ error: 'canceled' });
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(2);
+    t.speak('a', '你', 1);
+    spoken[2]!.onend?.();
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(3);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('error on the second read surfaces and ends playback', () => {
+    vi.useFakeTimers();
+    const { t, spoken } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    vi.advanceTimersByTime(800);
+    spoken[1]!.onerror?.({ error: 'not-allowed' });
+    expect(t.getState().error).toBe(MSG.blocked);
+    expect(t.getState().activeId).toBeNull();
+    t.dispose();
+    vi.useRealTimers();
+  });
+});
