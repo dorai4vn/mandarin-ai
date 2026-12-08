@@ -53,6 +53,8 @@ test.beforeEach(async ({ page }) => {
   await mockSpeech(page);
   await signIn(page);
   await page.goto('/library/hsk?lesson=chao-hoi');
+  // R3.2.1.1: meaning and listening share one workspace; open the listening tab first.
+  await page.getByTestId('hsk1-tab-listen').click();
   await expect(page.getByTestId('hsk1-listen-section')).toBeVisible();
 });
 
