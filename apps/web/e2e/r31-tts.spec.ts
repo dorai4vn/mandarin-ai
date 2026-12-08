@@ -95,6 +95,8 @@ test('no autoplay; word, grammar example and sentence speak exact Chinese at 1 a
 
   const wordCard = page.getByTestId('hsk1-words').locator('li').first();
   const zh = (await wordCard.locator('.hanzi').first().innerText()).trim();
+  await expect(wordCard.getByTestId('tts-play')).toHaveText('Nghe');
+  await expect(wordCard.getByTestId('tts-slow')).toHaveText('Nghe chậm');
   await wordCard.getByTestId('tts-play').click();
   await wordCard.getByTestId('tts-slow').click();
   await page.getByTestId('hsk1-grammar').getByTestId('tts-play').first().click();
