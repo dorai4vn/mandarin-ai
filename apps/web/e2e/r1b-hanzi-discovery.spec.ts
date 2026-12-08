@@ -11,6 +11,7 @@ test('R1-A13 home entry links to the discovery lab', async ({ page }) => {
 
 test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
   test('4 cards, 5 selectable stops, source collapsed, real variant glyphs', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/lab/hanzi-discovery');
     for (const g of ['天', '地', '日', '月']) {
       await page.getByTestId(`discovery-card-${g}`).click();
@@ -19,12 +20,14 @@ test.describe('R1-B Hanzi Discovery preview — chương 01', () => {
       await expect(page.getByTestId('discovery-story')).toBeVisible();
     }
     await page.getByTestId('discovery-card-地').click();
+    await expect(page.getByTestId('discovery-detail')).toHaveAttribute('data-glyph', '地');
     // 埊/坔 render as real characters with the bundled local variant font (code point = metadata only).
     for (const [stop, ch, cp] of [
       ['discovery-stop-3', '埊', 'U+57CA'],
       ['discovery-stop-4', '坔', 'U+5754'],
     ] as const) {
       await page.getByTestId(stop).click();
+      await expect(page.getByTestId(stop)).toHaveAttribute('aria-selected', 'true');
       const glyph = page.getByTestId('discovery-stop-panel').getByTestId('discovery-glyph-text');
       await expect(glyph).toHaveText(ch);
       await expect(glyph).toHaveAttribute('data-codepoint', cp);

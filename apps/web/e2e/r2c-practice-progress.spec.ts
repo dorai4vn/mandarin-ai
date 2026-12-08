@@ -25,9 +25,12 @@ test('saved words + correct practice complete a lesson; overview resumes at the 
   await page.getByTestId('hsk1-next').click();
   await expect(page.getByTestId('hsk1-practice')).toContainText('/7');
 
-  for (;;) {
-    if (await page.getByTestId('hsk1-practice-done').isVisible()) break;
-    await page.locator('[data-testid="hsk1-option"][data-correct="true"]').click();
+  for (let n = 2; n <= 7; n++) {
+    await expect(page.getByTestId('hsk1-practice')).toContainText(`Câu ${n}/7`);
+    const option = page.locator('[data-testid="hsk1-option"][data-correct="true"]');
+    await expect(option).toBeEnabled();
+    await option.click();
+    await expect(page.getByTestId('hsk1-next')).toBeVisible();
     await page.getByTestId('hsk1-next').click();
   }
   await expect(page.getByTestId('hsk1-practice-done')).toContainText('5/6');
@@ -46,9 +49,12 @@ test('R2-D: practising without saving counts, schedules review and adds nothing 
 }) => {
   await open(page, '/library/hsk?lesson=chao-hoi');
   await expect(page.getByTestId('hsk1-lesson-status')).toHaveText('Chưa học');
-  for (;;) {
-    if (await page.getByTestId('hsk1-practice-done').isVisible()) break;
-    await page.locator('[data-testid="hsk1-option"][data-correct="true"]').click();
+  for (let n = 1; n <= 6; n++) {
+    await expect(page.getByTestId('hsk1-practice')).toContainText(`Câu ${n}/6`);
+    const option = page.locator('[data-testid="hsk1-option"][data-correct="true"]');
+    await expect(option).toBeEnabled();
+    await option.click();
+    await expect(page.getByTestId('hsk1-next')).toBeVisible();
     await page.getByTestId('hsk1-next').click();
   }
   await expect(page.getByTestId('hsk1-lesson-status')).toHaveText('Hoàn thành');

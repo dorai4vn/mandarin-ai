@@ -21,6 +21,7 @@
     "check:bundle-secrets": "node scripts/check-bundle-secrets.mjs apps/web/.next",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "preflight": "pnpm format:check && pnpm fetch:handwriting-data && pnpm lint && pnpm typecheck && pnpm test",
     "check:expo": "node scripts/check-expo-versions.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
