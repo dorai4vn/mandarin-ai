@@ -312,3 +312,38 @@ describe('TtsController repeat (plays = 2)', () => {
     vi.useRealTimers();
   });
 });
+
+describe('onDone completion callback', () => {
+  it('fires only after the last utterance ends successfully, not on cancel', () => {
+    vi.useFakeTimers();
+    const spoken: UtteranceLike[] = [];
+    const synth: SynthLike = {
+      getVoices: () => [v('Ting-Ting', 'zh-CN')],
+      speak: (u) => void spoken.push(u),
+      cancel: () => {},
+    };
+    class U {
+      onstart = null;
+      onend: (() => void) | null = null;
+      onerror = null;
+      voice: unknown = null;
+      lang = '';
+      rate = 1;
+      constructor(public text: string) {}
+    }
+    const c = new TtsController({ synth, Utterance: U as never }, 1500, 800);
+    const done = vi.fn();
+    c.speak('a', '你', 1, 2, done);
+    spoken[0]!.onend?.();
+    expect(done).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(800);
+    spoken[1]!.onend?.();
+    expect(done).toHaveBeenCalledTimes(1);
+    c.speak('b', '你', 1, 1, done);
+    c.stop();
+    spoken[2]!.onend?.();
+    expect(done).toHaveBeenCalledTimes(1);
+    c.dispose();
+    vi.useRealTimers();
+  });
+});

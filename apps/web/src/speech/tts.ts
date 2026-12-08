@@ -159,7 +159,7 @@ export class TtsController {
    * `plays` = total number of separate utterances of the exact same text (default 1). Each extra
    * utterance starts only after the previous one ended successfully plus `repeatGapMs`.
    */
-  speak(id: string, text: string, rate: number, plays = 1): void {
+  speak(id: string, text: string, rate: number, plays = 1, onDone?: () => void): void {
     const env = this.env;
     if (!env) return this.set({ error: MSG.unsupported });
     if (this.state.activeId === id && this.state.activeRate === rate) return this.stop();
@@ -173,7 +173,7 @@ export class TtsController {
     this.clearGap();
     env.synth.cancel();
     this.set({ activeId: id, activeRate: rate, error: null });
-    this.playOnce(env, choice, my, text, rate, Math.max(1, Math.floor(plays)));
+    this.playOnce(env, choice, my, text, rate, Math.max(1, Math.floor(plays)), onDone);
   }
 
   private clearGap() {
@@ -188,6 +188,7 @@ export class TtsController {
     text: string,
     rate: number,
     remaining: number,
+    onDone?: () => void,
   ) {
     if (my !== this.token) return;
     const u = new env.Utterance(text);
@@ -202,11 +203,12 @@ export class TtsController {
         // Keep active/pressed state through the gap; stop()/speak() clear this timer.
         this.gapTimer = setTimeout(() => {
           this.gapTimer = null;
-          this.playOnce(env, choice, my, text, rate, remaining - 1);
+          this.playOnce(env, choice, my, text, rate, remaining - 1, onDone);
         }, this.repeatGapMs);
         return;
       }
       this.set({ activeId: null, activeRate: null });
+      onDone?.(); // all plays finished successfully (never on error/cancel)
     };
     u.onerror = (e) => {
       if (settled || my !== this.token) return; // stale callback of a cancelled utterance
