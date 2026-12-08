@@ -48,6 +48,12 @@ async function mockSpeech(
         removeEventListener: (t: string, f: EventListener) => target.removeEventListener(t, f),
       };
       (window as unknown as { __ttsFinish: () => void }).__ttsFinish = () => current?.onend?.();
+      (window as unknown as { __ttsFail: () => void }).__ttsFail = () =>
+        (
+          current as unknown as { onerror: ((e: { error: string }) => void) | null } | null
+        )?.onerror?.({
+          error: 'synthesis-failed',
+        });
       (window as unknown as { __ttsVoices: () => void }).__ttsVoices = () => {
         list = voices;
         target.dispatchEvent(new Event('voiceschanged'));
@@ -73,6 +79,9 @@ async function mockSpeech(
     { voices, delayVoices },
   );
 }
+
+const finish = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __ttsFinish: () => void }).__ttsFinish());
 
 const calls = (page: Page) => page.evaluate(() => (window as unknown as { __tts: Mock }).__tts);
 
@@ -188,3 +197,85 @@ for (const size of [
     });
   }
 }
+
+test.describe('R3.1.2 each listen click reads the same text exactly twice', () => {
+  for (const [testid, rate] of [
+    ['tts-play', 1],
+    ['tts-slow', 0.75],
+  ] as const) {
+    test(`${testid}: two utterances, same text/voice/rate, 800ms gap, no third`, async ({
+      page,
+    }) => {
+      await mockSpeech(page, [ZH]);
+      await openLesson(page);
+      const b = page.getByTestId(testid).first();
+      await b.click();
+      expect((await calls(page)).calls).toHaveLength(1);
+      const t0 = Date.now();
+      await finish(page);
+      await expect(b).toHaveAttribute('aria-pressed', 'true'); // pressed through the gap
+      await page.waitForTimeout(400);
+      expect((await calls(page)).calls).toHaveLength(1); // still in the gap
+      await expect.poll(async () => (await calls(page)).calls.length).toBe(2);
+      expect(Date.now() - t0).toBeGreaterThanOrEqual(780);
+      await expect(b).toHaveAttribute('aria-pressed', 'true');
+      await finish(page);
+      await expect(b).toHaveAttribute('aria-pressed', 'false');
+      await page.waitForTimeout(1200);
+      const c = (await calls(page)).calls;
+      expect(c).toHaveLength(2);
+      expect(c[1]).toEqual(c[0]);
+      expect(c[0]).toMatchObject({ rate, voice: 'Ting-Ting', lang: 'zh-CN' });
+    });
+  }
+
+  test('stop during first read, gap and second read; no later read', async ({ page }) => {
+    await mockSpeech(page, [ZH]);
+    await openLesson(page);
+    const b = page.getByTestId('tts-play').first();
+    await b.click();
+    await b.click(); // stop during first
+    await finish(page);
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls).toHaveLength(1);
+
+    await b.click();
+    await finish(page);
+    await b.click(); // stop during gap
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls).toHaveLength(2);
+    await expect(b).toHaveAttribute('aria-pressed', 'false');
+
+    await b.click();
+    await finish(page);
+    await expect.poll(async () => (await calls(page)).calls.length).toBe(4);
+    await b.click(); // stop during second
+    await finish(page);
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls).toHaveLength(4);
+  });
+
+  test('switch speed in gap and navigation cancel pending repeat; error stops repeat', async ({
+    page,
+  }) => {
+    await mockSpeech(page, [ZH]);
+    await openLesson(page);
+    await page.getByTestId('tts-play').first().click();
+    await finish(page);
+    await page.getByTestId('tts-slow').first().click(); // switch during gap
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls.map((c) => c.rate)).toEqual([1, 0.75]);
+
+    await finish(page);
+    await page.getByTestId('hsk1-next-lesson').click();
+    await expect(page.getByTestId('hsk1-lesson-title')).not.toHaveText('Chào hỏi');
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls).toHaveLength(2);
+
+    await page.getByTestId('tts-play').first().click();
+    await page.evaluate(() => (window as unknown as { __ttsFail: () => void }).__ttsFail());
+    await page.waitForTimeout(1100);
+    expect((await calls(page)).calls).toHaveLength(3);
+    await expect(page.getByTestId('tts-notice')).toBeVisible();
+  });
+});

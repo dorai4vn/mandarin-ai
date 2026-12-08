@@ -2,6 +2,7 @@
 import { useEffect, useId, useSyncExternalStore } from 'react';
 import {
   getTts,
+  LISTEN_PLAYS,
   NETWORK_NOTE,
   OTHER_LOCALE_NOTE,
   RATE_NORMAL,
@@ -80,7 +81,7 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         aria-pressed={playing(RATE_NORMAL)}
         aria-label={playing(RATE_NORMAL) ? `Dừng đọc: ${text}` : `Nghe: ${text}`}
         disabled={unavailable}
-        onClick={() => tts.speak(id, text, RATE_NORMAL)}
+        onClick={() => tts.speak(id, text, RATE_NORMAL, LISTEN_PLAYS)}
       >
         <Speaker />
         <span>Nghe</span>
@@ -92,7 +93,7 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
         aria-pressed={playing(RATE_SLOW)}
         aria-label={playing(RATE_SLOW) ? `Dừng đọc chậm: ${text}` : `Nghe chậm: ${text}`}
         disabled={unavailable}
-        onClick={() => tts.speak(id, text, RATE_SLOW)}
+        onClick={() => tts.speak(id, text, RATE_SLOW, LISTEN_PLAYS)}
       >
         <Speaker />
         <span>Nghe chậm</span>
