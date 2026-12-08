@@ -164,12 +164,16 @@ export class TtsController {
     if (!env) return this.set({ error: MSG.unsupported });
     if (this.state.activeId === id && this.state.activeRate === rate) return this.stop();
     this.refresh(true);
-    if (!this.choice) return this.set({ error: MSG.none, activeId: null, activeRate: null });
+    const choice = this.choice;
+    if (!choice) {
+      this.stop();
+      return this.set({ error: MSG.none });
+    }
     const my = ++this.token;
     this.clearGap();
     env.synth.cancel();
     this.set({ activeId: id, activeRate: rate, error: null });
-    this.playOnce(env, my, text, rate, Math.max(1, Math.floor(plays)));
+    this.playOnce(env, choice, my, text, rate, Math.max(1, Math.floor(plays)));
   }
 
   private clearGap() {
@@ -177,9 +181,15 @@ export class TtsController {
     this.gapTimer = null;
   }
 
-  private playOnce(env: TtsEnv, my: number, text: string, rate: number, remaining: number) {
-    const choice = this.choice;
-    if (!choice || my !== this.token) return;
+  private playOnce(
+    env: TtsEnv,
+    choice: NonNullable<VoiceChoice>,
+    my: number,
+    text: string,
+    rate: number,
+    remaining: number,
+  ) {
+    if (my !== this.token) return;
     const u = new env.Utterance(text);
     u.voice = choice.voice;
     u.lang = choice.voice.lang || 'zh-CN';
@@ -192,7 +202,7 @@ export class TtsController {
         // Keep active/pressed state through the gap; stop()/speak() clear this timer.
         this.gapTimer = setTimeout(() => {
           this.gapTimer = null;
-          this.playOnce(env, my, text, rate, remaining - 1);
+          this.playOnce(env, choice, my, text, rate, remaining - 1);
         }, this.repeatGapMs);
         return;
       }
@@ -215,7 +225,10 @@ export class TtsController {
     try {
       env.synth.speak(u);
     } catch {
-      if (my === this.token) this.set({ activeId: null, activeRate: null, error: MSG.failed });
+      if (my === this.token && !settled) {
+        settled = true;
+        this.set({ activeId: null, activeRate: null, error: MSG.failed });
+      }
     }
   }
 

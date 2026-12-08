@@ -184,6 +184,38 @@ describe('TtsController repeat (plays = 2)', () => {
     },
   );
 
+  it('keeps the original voice if the voice list changes during the gap', () => {
+    vi.useFakeTimers();
+    const { t, synth, spoken, fire } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    synth.voices = [v('Other', 'zh-CN')];
+    fire();
+    vi.advanceTimersByTime(800);
+    expect(spoken).toHaveLength(2);
+    expect(spoken[1]!.voice).toBe(spoken[0]!.voice);
+    spoken[1]!.onend?.();
+    expect(t.getState().activeId).toBeNull();
+    t.dispose();
+    vi.useRealTimers();
+  });
+
+  it('a new request without a suitable voice cancels the pending repeat', () => {
+    vi.useFakeTimers();
+    const { t, synth, spoken, fire } = setup();
+    t.speak('a', '你', 1, 2);
+    spoken[0]!.onend?.();
+    synth.voices = [];
+    fire();
+    t.speak('b', '好', 1, 2);
+    vi.advanceTimersByTime(5000);
+    expect(spoken).toHaveLength(1);
+    expect(t.getState().activeId).toBeNull();
+    expect(t.getState().error).toBe(MSG.none);
+    t.dispose();
+    vi.useRealTimers();
+  });
+
   it('duplicate onend of first utterance schedules only one repeat', () => {
     vi.useFakeTimers();
     const { t, spoken } = setup();
