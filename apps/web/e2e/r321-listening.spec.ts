@@ -64,7 +64,7 @@ test('answers are locked until audio completes; no answer leaks; round completes
   await page.getByTestId('listen-start').click();
   const opts = page.getByTestId('listen-option');
   await expect(opts.first()).toBeDisabled();
-  await expect(page.getByTestId('listen').getByTestId('tts-play')).toHaveAttribute('aria-label', 'Nghe từ');
+  await expect(root.getByTestId('tts-play')).toHaveAttribute('aria-label', 'Nghe từ');
   expect(await root.locator('[data-correct]').count()).toBe(0);
 
   const total = Number((await page.getByTestId('listen-progress').innerText()).split('/')[1]);
