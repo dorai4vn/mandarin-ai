@@ -58,6 +58,38 @@ test('denied microphone permission shows recovery help, not a crash', async ({ p
   await expect(page.locator('main')).toContainText('cho phép Micro');
 });
 
+test('late initial microphone query cannot overwrite a denied recording request', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let resolvePermission: (status: PermissionStatus) => void = () => {};
+    const pending = new Promise<PermissionStatus>((resolve) => {
+      resolvePermission = resolve;
+    });
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (descriptor) =>
+      descriptor.name === 'microphone' ? pending : query(descriptor);
+    Object.defineProperty(window, '__resolveMicQuery', {
+      value: () => resolvePermission({ state: 'prompt' } as PermissionStatus),
+    });
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('denied', 'NotAllowedError'));
+  });
+  await page.goto('/lab/audio');
+  await page.getByTestId('rec-start').click();
+  await expect(page.getByTestId('mic-permission')).toContainText('bị từ chối');
+  await expect(page.locator('main')).toContainText('cho phép Micro');
+  await page.evaluate(async () => {
+    (window as unknown as { __resolveMicQuery: () => void }).__resolveMicQuery();
+    // Let the permission promise and the subsequent React render settle.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  await expect(page.getByTestId('mic-permission')).toContainText('bị từ chối');
+  await expect(page.locator('main')).toContainText('cho phép Micro');
+});
+
 test('browsers without getUserMedia get a compatibility message', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true });
