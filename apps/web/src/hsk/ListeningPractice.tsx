@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { HanziText, Pinyin } from '@/components/Hanzi';
-import { Button, Card, EmptyState } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
 import { SpeakButton, SpeechNotice, useTtsState } from '@/speech/SpeakButton';
 import { getTts } from '@/speech/tts';
 import { HSK1_LESSONS, type HskLesson } from './level1';
@@ -177,11 +177,27 @@ function Round({
           Thoát
         </button>
       </div>
-      <Card className="flex flex-col items-center gap-2 !p-4 text-center">
+      <div
+        role="progressbar"
+        aria-label="Tiến độ luyện nghe"
+        aria-valuemin={0}
+        aria-valuemax={s.queue.length}
+        aria-valuenow={s.pos + 1}
+        className="h-2 overflow-hidden rounded-full bg-surface-sunken"
+      >
+        <div
+          className="h-full rounded-full bg-accent-base"
+          style={{ width: `${((s.pos + 1) / s.queue.length) * 100}%` }}
+        />
+      </div>
+      <SpeechNotice testId="listen-notice" />
+      <div
+        data-testid="listen-panel"
+        className="flex flex-col items-center gap-2 rounded-card bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] p-4 text-center text-white"
+      >
         <p className="font-medium" data-testid="listen-prompt">
           {PROMPT[q.mode]}
         </p>
-        <SpeechNotice testId="listen-notice" />
         <SpeakButton
           key={`${s.phase}-${q.key}`}
           text={q.word.zh}
@@ -189,12 +205,12 @@ function Round({
           labelSlow="Nghe từ chậm"
           onCompleted={() => dispatch({ type: 'audio-done' })}
         />
-        <p data-testid="listen-audio-state" className="text-xs text-fg-muted" role="status">
+        <p data-testid="listen-audio-state" className="text-xs text-[#c5d6ea]" role="status">
           {s.audioReady
             ? 'Đã nghe xong. Chọn đáp án.'
             : 'Bấm “Nghe” và nghe hết 2 lần để chọn đáp án.'}
         </p>
-      </Card>
+      </div>
       <ul className="grid gap-2 sm:grid-cols-2" aria-label="Đáp án">
         {q.options.map((o) => {
           const isPicked = s.picked === o.id;

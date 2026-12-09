@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { QuizAttemptPayload } from '@mandarin/contracts';
 import type { ReviewCard } from '@mandarin/domain';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useOffline } from '@/components/OfflineProvider';
 import { HanziText, Pinyin } from '@/components/Hanzi';
 import {
@@ -24,6 +24,7 @@ import {
 } from '@/components/ui';
 import { useLearning } from '@/learning/LearningProvider';
 import { SpeakButton, SpeechNotice } from '@/speech/SpeakButton';
+import { getTts } from '@/speech/tts';
 import {
   buildChoices,
   HSK1_LESSONS,
@@ -33,6 +34,7 @@ import {
   type HskGuide,
   type HskLesson,
   type HskSentence,
+  type HskWord,
 } from './level1';
 import { curriculumAlignment } from './curriculum';
 import { ListeningPractice } from './ListeningPractice';
@@ -568,7 +570,7 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
   const q = choices[wi]!;
   return (
     <div
-      className="flex flex-col gap-4 rounded-panel border border-line bg-surface-raised p-4 md:p-6"
+      className="flex flex-col gap-3 rounded-panel border border-line bg-surface-raised p-4 md:p-5"
       data-testid="hsk1-practice"
     >
       <div className="flex flex-col gap-2">
@@ -589,9 +591,12 @@ function Practice({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void 
           />
         </div>
       </div>
-      <div className="flex flex-col items-center gap-1 py-2 text-center">
+      <div
+        data-testid="hsk1-question"
+        className="flex flex-col items-center gap-1 rounded-card bg-[linear-gradient(135deg,#0a1f37_0%,#0d3446_55%,#0f5a52_100%)] px-4 py-4 text-center text-white"
+      >
         <HanziText className="text-6xl leading-tight">{q.word.zh}</HanziText>
-        <Pinyin className="text-lg text-fg-muted">{q.word.pinyin}</Pinyin>
+        <Pinyin className="text-lg text-[#c5d6ea]">{q.word.pinyin}</Pinyin>
       </div>
       <div role="group" aria-label="Chọn nghĩa đúng" className="grid gap-2 sm:grid-cols-2">
         {q.options.map((o, k) => {
@@ -791,6 +796,185 @@ function Drills({ drills }: { drills: readonly HskDrill[] }) {
   );
 }
 
+const PREVIEW_MOBILE = 3;
+const PREVIEW_DESKTOP = 6;
+
+/** Compact vocabulary rows. Preview is CSS-only (same DOM on server and client): 3 words on mobile, 6 from md. */
+function VocabularySection({ words, mine }: { words: readonly HskWord[]; mine: Set<string> }) {
+  const [open, setOpen] = useState(false);
+  const n = words.length;
+  const listId = useId();
+  const hiddenCls = (i: number) =>
+    open ? '' : i >= PREVIEW_DESKTOP ? 'hidden' : i >= PREVIEW_MOBILE ? 'hidden md:block' : '';
+  return (
+    <section
+      id="hsk1-sec-words"
+      tabIndex={-1}
+      aria-labelledby="hsk1-words-h"
+      data-testid="hsk1-words-section"
+      className="scroll-mt-20 focus:outline-none"
+    >
+      <h3 id="hsk1-words-h" className="mb-2 font-semibold">
+        Từ mới
+      </h3>
+      <SpeechNotice />
+      <ul id={listId} className="grid grid-cols-1 gap-2 md:grid-cols-2" data-testid="hsk1-words">
+        {words.map((x, i) => (
+          <li key={x.zh} className={hiddenCls(i)}>
+            <div className="flex h-full flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-surface-raised px-3 py-2.5">
+              <HanziText className="min-w-14 shrink-0 text-center text-[2.5rem] leading-none">
+                {x.zh}
+              </HanziText>
+              <div className="min-w-0 flex-1 basis-28">
+                <Pinyin className="block text-sm text-fg-muted">{x.pinyin}</Pinyin>
+                <span className="block break-words text-sm font-medium leading-5">{x.vi}</span>
+                {mine.has(x.zh) && (
+                  <Badge variant="primary" className="mt-1">
+                    Đã có
+                  </Badge>
+                )}
+              </div>
+              <SpeakButton text={x.zh} className="shrink-0" />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {n > PREVIEW_MOBILE && (
+        <button
+          type="button"
+          data-testid="hsk1-words-toggle"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((v) => !v)}
+          className={`mt-2 min-h-11 rounded-control border border-line bg-surface-raised px-4 text-sm font-medium text-[var(--study-blue-icon)] hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] ${
+            n <= PREVIEW_DESKTOP ? 'md:hidden' : ''
+          }`}
+        >
+          {open ? (
+            'Thu gọn'
+          ) : (
+            <>
+              <span className="md:hidden">Xem thêm {n - PREVIEW_MOBILE} từ</span>
+              <span className="hidden md:inline">Xem thêm {n - PREVIEW_DESKTOP} từ</span>
+            </>
+          )}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function jumpTo(e: React.MouseEvent, id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
+}
+
+const QUICK_NAV = [
+  { id: 'hsk1-sec-words', label: 'Từ mới' },
+  { id: 'hsk1-sec-grammar', label: 'Ngữ pháp' },
+  { id: 'hsk1-sec-sent', label: 'Câu mẫu' },
+  { id: 'hsk1-sec-practice', label: 'Luyện tập' },
+] as const;
+
+function QuickNav() {
+  return (
+    <nav
+      aria-label="Các phần của bài"
+      data-testid="hsk1-quicknav"
+      className="flex gap-2 overflow-x-auto"
+    >
+      {QUICK_NAV.map((n) => (
+        <a
+          key={n.id}
+          href={`#${n.id}`}
+          onClick={(e) => jumpTo(e, n.id)}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-surface-raised px-4 text-sm font-medium hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)]"
+        >
+          {n.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+type PracticeTab = 'meaning' | 'listen';
+const TABS: { id: PracticeTab; label: string }[] = [
+  { id: 'meaning', label: 'Nhận diện nghĩa' },
+  { id: 'listen', label: 'Luyện nghe' },
+];
+
+/**
+ * One practice workspace. Both panels stay mounted (so each keeps its own round state); the inactive
+ * one uses the `hidden` attribute, which removes it from layout, focus order and the a11y tree.
+ */
+function PracticeWorkspace({ lesson, onSaved }: { lesson: HskLesson; onSaved: () => void }) {
+  const [tab, setTab] = useState<PracticeTab>('meaning');
+  const uid = useId();
+  const select = (t: PracticeTab) => {
+    if (t === tab) return;
+    getTts().stop();
+    setTab(t);
+  };
+  return (
+    <section
+      id="hsk1-sec-practice-ws"
+      aria-labelledby="hsk1-prac-h"
+      data-testid="hsk1-workspace"
+      className="flex flex-col gap-3"
+    >
+      <h3 id="hsk1-prac-h" className="font-semibold">
+        Luyện tập
+      </h3>
+      <div role="tablist" aria-label="Kiểu luyện tập" className="flex gap-2">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`${uid}-tab-${t.id}`}
+            data-testid={`hsk1-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`${uid}-panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            onClick={() => select(t.id)}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              e.preventDefault();
+              const o = TABS[(i + 1) % TABS.length]!;
+              select(o.id);
+              document.getElementById(`${uid}-tab-${o.id}`)?.focus();
+            }}
+            className="min-h-11 flex-1 rounded-control border border-line bg-surface-raised px-4 text-sm font-semibold text-fg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-focus)] aria-selected:border-[#0f5a52] aria-selected:bg-[#0d3446] aria-selected:text-white sm:flex-none sm:px-6"
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${uid}-panel-meaning`}
+        aria-labelledby={`${uid}-tab-meaning`}
+        hidden={tab !== 'meaning'}
+      >
+        <Practice lesson={lesson} onSaved={onSaved} />
+      </div>
+      <div
+        role="tabpanel"
+        id={`${uid}-panel-listen`}
+        aria-labelledby={`${uid}-tab-listen`}
+        data-testid="hsk1-listen-section"
+        hidden={tab !== 'listen'}
+      >
+        <ListeningPractice lesson={lesson} />
+      </div>
+    </section>
+  );
+}
+
 export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
   const { vocabulary, addWord, storeReady } = useLearning();
   const { cards, reload } = useCards();
@@ -904,39 +1088,15 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           </HanziText>
         </div>
       </section>
+      <QuickNav />
       {lesson.guide && <Guide guide={lesson.guide} />}
-      <section aria-labelledby="hsk1-words-h">
-        <h3 id="hsk1-words-h" className="mb-2 font-semibold">
-          Từ mới
-        </h3>
-        <SpeechNotice />
-        <ul
-          className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 xl:grid-cols-3"
-          data-testid="hsk1-words"
-        >
-          {lesson.words.map((x) => (
-            <li key={x.zh}>
-              <Card className="relative flex h-full flex-col items-center gap-1 !p-4 text-center">
-                {mine.has(x.zh) && (
-                  <span className="absolute right-3 top-3">
-                    <Badge variant="primary">Đã có</Badge>
-                  </span>
-                )}
-                <HanziText className="text-5xl leading-tight">{x.zh}</HanziText>
-                <Pinyin className="text-base text-fg-muted">{x.pinyin}</Pinyin>
-                <span className="mt-1 rounded-control bg-surface-sunken px-3 py-1 text-sm font-medium">
-                  {x.vi}
-                </span>
-                <SpeakButton text={x.zh} className="mt-2" />
-              </Card>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <VocabularySection key={lesson.id} words={lesson.words} mine={mine} />
       <section
+        id="hsk1-sec-grammar"
+        tabIndex={-1}
         aria-labelledby="hsk1-gram-h"
         data-testid="hsk1-grammar"
-        className="rounded-panel border border-line bg-[var(--study-lavender-bg)] p-4 md:p-6"
+        className="scroll-mt-20 rounded-panel focus:outline-none border border-line bg-[var(--study-lavender-bg)] p-4 md:p-6"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--study-lavender-icon)]">
           Ngữ pháp
@@ -961,7 +1121,12 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="hsk1-sent-h">
+      <section
+        id="hsk1-sec-sent"
+        tabIndex={-1}
+        aria-labelledby="hsk1-sent-h"
+        className="scroll-mt-20 focus:outline-none"
+      >
         <h3 id="hsk1-sent-h" className="mb-2 font-semibold">
           Câu mẫu
         </h3>
@@ -971,26 +1136,21 @@ export function Hsk1Lesson({ lesson }: { lesson: HskLesson }) {
           ))}
         </ul>
       </section>
-      {lesson.guide && (
-        <section aria-labelledby="hsk1-drill-h">
-          <h3 id="hsk1-drill-h" className="mb-2 font-semibold">
-            Bài tập thực hành
-          </h3>
-          <Drills key={lesson.id} drills={lesson.guide.drills} />
-        </section>
-      )}
-      <section aria-labelledby="hsk1-listen-h" data-testid="hsk1-listen-section">
-        <h3 id="hsk1-listen-h" className="mb-2 font-semibold">
-          Luyện nghe
-        </h3>
-        <ListeningPractice key={lesson.id} lesson={lesson} />
-      </section>
-      <section aria-labelledby="hsk1-prac-h">
-        <h3 id="hsk1-prac-h" className="mb-2 font-semibold">
-          Luyện tập
-        </h3>
-        <Practice key={lesson.id} lesson={lesson} onSaved={reload} />
-      </section>
+      <div
+        id="hsk1-sec-practice"
+        tabIndex={-1}
+        className="flex scroll-mt-20 flex-col gap-4 focus:outline-none"
+      >
+        {lesson.guide && (
+          <section aria-labelledby="hsk1-drill-h">
+            <h3 id="hsk1-drill-h" className="mb-2 font-semibold">
+              Bài tập thực hành
+            </h3>
+            <Drills key={lesson.id} drills={lesson.guide.drills} />
+          </section>
+        )}
+        <PracticeWorkspace key={lesson.id} lesson={lesson} onSaved={reload} />
+      </div>
       <nav aria-label="Điều hướng bài học" className="flex flex-wrap items-center gap-3">
         <ButtonLink href="/library/hsk" variant="secondary" data-testid="hsk1-back-list">
           Danh sách bài
