@@ -188,6 +188,7 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
         seed: 'due-preview',
         modes: mode === 'mix' ? LISTEN_MODES : [mode],
         targets: dueQueue,
+        max: dueQueue.length,
       }),
     [lesson, dueQueue, mode],
   );
