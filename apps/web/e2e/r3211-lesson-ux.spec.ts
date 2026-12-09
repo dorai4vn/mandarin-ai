@@ -58,7 +58,7 @@ test('vocabulary preview, expand and collapse keep every word and control', asyn
   }
   expect(await visibleCount()).toBe(preview);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(toggle).toHaveText(`Xem thêm ${total - preview} từ`);
+  await expect(toggle).toHaveText(`Xem thêm ${total - preview} từ`, { useInnerText: true });
   // hidden rows are not focusable: only visible rows expose Nghe / Nghe chậm
   const visibleButtons = await page
     .getByTestId('hsk1-words')
@@ -95,9 +95,21 @@ test('quick navigation jumps to the named sections and moves focus', async ({ pa
   ] as const) {
     await nav.getByRole('link', { name: label }).click();
     await expect(page.locator(`#${id}`)).toBeFocused();
+    // A section near the end cannot reach the top once the document is fully scrolled.
+    // Check the actual clamped scroll destination, not an arbitrary viewport coordinate.
     await expect
-      .poll(() => page.locator(`#${id}`).evaluate((e) => Math.round(e.getBoundingClientRect().top)))
-      .toBeLessThan(200);
+      .poll(() =>
+        page.locator(`#${id}`).evaluate((e) => {
+          const root = document.scrollingElement!;
+          const top = e.getBoundingClientRect().top;
+          const margin = parseFloat(getComputedStyle(e).scrollMarginTop) || 0;
+          const max = Math.max(0, root.scrollHeight - root.clientHeight);
+          const expected = Math.min(max, Math.max(0, root.scrollTop + top - margin));
+          return Math.abs(root.scrollTop - expected);
+        }),
+      )
+      .toBeLessThanOrEqual(2);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   }
   await expectNoHorizontalScroll(page);
 });
