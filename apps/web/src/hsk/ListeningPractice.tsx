@@ -175,6 +175,7 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
   );
   const status = saveStatus(unsaved, writes);
   const today = localDay();
+  const [mode, setMode] = useState<ListenMode | 'mix'>('mix');
   const dueCount = dueListeningWords(lesson.words, ids, cards, today).length;
   // Due words that can honestly become a question (unambiguous with a valid distractor).
   const dueQueue = useMemo(
@@ -182,13 +183,18 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
     [lesson, ids, cards, today],
   );
   const duePreview = useMemo(
-    () => buildListeningRound(lesson, POOL, { seed: 'due-preview', targets: dueQueue }),
-    [lesson, dueQueue],
+    () =>
+      buildListeningRound(lesson, POOL, {
+        seed: 'due-preview',
+        modes: mode === 'mix' ? LISTEN_MODES : [mode],
+        targets: dueQueue,
+        max: dueQueue.length,
+      }),
+    [lesson, dueQueue, mode],
   );
   const dueAvailable = duePreview.questions.length;
   const [sessionId, setSessionId] = useState(() => newSession(lesson.id));
 
-  const [mode, setMode] = useState<ListenMode | 'mix'>('mix');
   const [round, setRound] = useState<ListenQuestion[] | null>(null);
   const [roundId, setRoundId] = useState(0);
   const tts = useTtsState();

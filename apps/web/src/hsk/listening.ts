@@ -172,14 +172,15 @@ export function buildListeningRound(
   const widePool = eligibleWords(hskPool).filter((x) => !own.some((o) => o.zh === x.zh));
   const ownKeys = new Set(own.map((o) => o.zh));
   const targets = opts.targets
-    ? eligibleWords(opts.targets)
-        .filter((t) => ownKeys.has(t.zh))
-        .slice(0, opts.max ?? MAX_ROUND)
-    : shuffle(own, rand).slice(0, opts.max ?? MAX_ROUND);
+    ? eligibleWords(opts.targets).filter((t) => ownKeys.has(t.zh))
+    : shuffle(own, rand);
+  const max = opts.max ?? MAX_ROUND;
   const questions: ListenQuestion[] = [];
   let skipped = 0;
-  targets.forEach((word, i) => {
-    const mode = modes[i % modes.length]!;
+  for (const word of targets) {
+    // Targets without a valid distractor are skipped; later eligible ones backfill up to the cap.
+    if (questions.length >= max) break;
+    const mode = modes[questions.length % modes.length]!;
     const chosen: HskWord[] = [];
     const labels = new Set([normVi(label(word, mode))]);
     for (const pool of [lessonPool, widePool]) {
@@ -194,7 +195,7 @@ export function buildListeningRound(
     }
     if (chosen.length < 1) {
       skipped += 1;
-      return;
+      continue;
     }
     const opts2 = shuffle([word, ...chosen], rand);
     const options = opts2.map((x, k) => ({ id: `o${k}`, label: label(x, mode) }));
@@ -205,6 +206,6 @@ export function buildListeningRound(
       options,
       correctOptionId: options[opts2.indexOf(word)]!.id,
     });
-  });
+  }
   return { questions, skipped, eligible: own.length };
 }
