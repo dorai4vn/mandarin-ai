@@ -121,10 +121,17 @@ describe('due listening round (R3.2.3)', () => {
   });
 
   it('backfills past a skipped due target up to the cap (no silent shortfall)', () => {
-    // 11 due targets, the first has no valid distractor ⇒ still 10 questions from the other 10.
-    const targets = el.slice(0, 11);
-    const r = buildListeningRound(lesson, POOL, { seed: 'bf', targets });
-    expect(r.questions.length).toBe(Math.min(10, targets.length - r.skipped));
-    expect(new Set(r.questions.map((q) => q.word.zh)).size).toBe(r.questions.length);
+    // Synthetic fixture: the first target overlaps every other meaning, so it has no distractor.
+    const rest = ['猫', '狗', '鱼', '鸟', '马', '牛', '羊', '兔', '鸡', '鸭'].map((zh, i) => ({
+      zh,
+      pinyin: ['māo', 'gǒu', 'yú', 'niǎo', 'mǎ', 'niú', 'yáng', 'tù', 'jī', 'yā'][i]!,
+      vi: `fixture-${i}`,
+    }));
+    const blocked = { zh: '动物', pinyin: 'dòngwù', vi: rest.map((w) => w.vi).join('; ') };
+    const targets = [blocked, ...rest];
+    const fixture = { ...lesson, words: targets };
+    const r = buildListeningRound(fixture, targets, { seed: 'bf', modes: ['hanzi'], targets });
+    expect(r.skipped).toBe(1);
+    expect(r.questions.map((q) => q.word.zh)).toEqual(rest.map((w) => w.zh));
   });
 });
