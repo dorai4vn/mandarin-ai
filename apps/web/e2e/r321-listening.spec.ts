@@ -189,21 +189,27 @@ test('R3.2.3 due listening review: CTA, due-only round, save/reload and count re
 }) => {
   const root = page.getByTestId('listen');
   await expect(page.getByTestId('listen-start-due')).toHaveCount(0);
-  // answer one word on a past day so its listening card is overdue today
-  await page.clock.setFixedTime(new Date(Date.now() - 10 * 86_400_000));
+  const today = new Date();
+  // Seed a known missed word on a past day, then restore the real date.
+  await page.clock.setFixedTime(new Date(today.getTime() - 10 * 86_400_000));
+  await page.getByTestId('listen-mode-hanzi').click();
   await page.getByTestId('listen-start').click();
   await listenAudio(page);
   const first = await page.evaluate(() => {
     const spoken = (window as unknown as { __spoken: string[] }).__spoken;
     return spoken[spoken.length - 1]!;
   });
-  await page.getByTestId('listen-option').first().click();
-  await expect(page.getByTestId('listen-feedback')).toBeVisible();
+  const options = page.getByTestId('listen-option');
+  const labels = await options.allTextContents();
+  const correctIndex = labels.findIndex((label) => label.trim() === first);
+  expect(correctIndex).toBeGreaterThanOrEqual(0);
+  await options.nth(correctIndex === 0 ? 1 : 0).click();
+  await expect(page.getByTestId('listen-feedback')).toContainText('Chưa đúng');
   await page.getByTestId('listen-close').click();
 
   await expect(page.getByTestId('listen-saving')).toHaveCount(0);
   await expect(page.getByTestId('listen-unsaved')).toHaveCount(0);
-  await page.clock.setFixedTime(new Date());
+  await page.clock.setFixedTime(today);
   await page.reload();
   await page.getByTestId('hsk1-tab-listen').click();
   const due = page.getByTestId('listen-start-due');
@@ -212,6 +218,7 @@ test('R3.2.3 due listening review: CTA, due-only round, save/reload and count re
   // normal practice is still offered
   await expect(page.getByTestId('listen-start')).toBeVisible();
 
+  await page.getByTestId('listen-mode-hanzi').click();
   await due.click();
   await expect(page.getByTestId('listen-progress')).toContainText('1/1');
   await listenAudio(page);
@@ -220,19 +227,15 @@ test('R3.2.3 due listening review: CTA, due-only round, save/reload and count re
     return s[s.length - 1]!;
   });
   expect(spoken).toBe(first); // only the due word is a target
-  await page.getByTestId('listen-option').first().click();
+  const dueLabels = await options.allTextContents();
+  const dueCorrectIndex = dueLabels.findIndex((label) => label.trim() === spoken);
+  expect(dueCorrectIndex).toBeGreaterThanOrEqual(0);
+  await options.nth(dueCorrectIndex).click();
+  await expect(page.getByTestId('listen-feedback')).toContainText('Chính xác');
   await page.getByTestId('listen-next').click();
-  await (async () => {
-    const progress = page.getByTestId('listen-progress');
-    const result = page.getByTestId('listen-result');
-    await expect(progress.or(result)).toBeVisible();
-    if (await progress.isVisible()) {
-      await listenAudio(page);
-      await page.getByTestId('listen-option').first().click();
-      await page.getByTestId('listen-next').click();
-    }
-  })();
   await expect(page.getByTestId('listen-result')).toBeVisible();
+  await expect(page.getByTestId('listen-score')).toContainText('Lần đầu đúng 1/1');
+  await expect(page.getByTestId('listen-saved-note')).toBeVisible();
   await page.getByTestId('listen-close').click();
   // counts refresh after the round: the word is no longer due
   await expect(page.getByTestId('listen-start-due')).toHaveCount(0);
