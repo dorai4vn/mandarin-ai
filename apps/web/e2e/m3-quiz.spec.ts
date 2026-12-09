@@ -17,8 +17,8 @@ async function open(page: Page, path: string, user: string) {
 
 /** Adds the 7 words of "Ngày tháng, giờ giấc" to the personal dictionary. */
 async function addLesson(page: Page, user: string) {
-  await open(page, '/library/hsk', user);
-  await page.getByTestId('lesson-link').filter({ hasText: 'Ngày tháng, giờ giấc' }).click();
+  await open(page, '/library/lesson?id=ls-2-2', user);
+  await expect(page.getByTestId('lesson-title')).toHaveText('Ngày tháng, giờ giấc');
   await page.getByTestId('lesson-add-all').click();
   await expect(page.getByTestId('lesson-progress')).toHaveText('7/7 từ đã có');
 }
