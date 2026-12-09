@@ -82,11 +82,11 @@ test('P4: quiz answer feedback p95 < 100 ms offline on D-L (12 000 cards), CPU 4
   test.slow();
   const user = crypto.randomUUID();
   await signIn(page, user);
-  await page.goto('/library/hsk');
+  await page.goto('/library/lesson?id=ls-2-2');
   await page.waitForFunction(() =>
     Object.keys(document.querySelector('main') ?? {}).some((k) => k.startsWith('__react')),
   );
-  await page.getByTestId('lesson-link').filter({ hasText: 'Ngày tháng, giờ giấc' }).click();
+  await expect(page.getByTestId('lesson-title')).toHaveText('Ngày tháng, giờ giấc');
   await page.getByTestId('lesson-add-all').click();
   await expect(page.getByTestId('lesson-progress')).toHaveText('7/7 từ đã có');
 

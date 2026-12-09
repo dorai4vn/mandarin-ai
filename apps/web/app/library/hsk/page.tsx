@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { PageHeader } from '@/components/ui';
 import { Hsk1Screen } from '@/hsk/Hsk1Screen';
-import { OtherCourses } from './other-courses';
 
 export const metadata = { title: 'Giáo trình HSK 3.0' };
 
@@ -14,7 +13,6 @@ export default function HskLevel1Page() {
       <RequireAuth>
         <Suspense>
           <Hsk1Screen />
-          <OtherCourses />
         </Suspense>
       </RequireAuth>
     </>
