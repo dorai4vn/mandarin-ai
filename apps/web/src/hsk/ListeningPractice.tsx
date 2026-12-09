@@ -13,6 +13,7 @@ import { HSK1_LESSONS, type HskLesson } from './level1';
 import {
   buildListeningRound,
   LISTEN_MODES,
+  MAX_ROUND,
   type ListenMode,
   type ListenQuestion,
 } from './listening';
@@ -23,6 +24,7 @@ import {
   listeningAttempt,
   localDay,
   practiceItemId,
+  prioritizeDueListening,
   type SaveStatus,
   saveStatus,
   vocabIdByHan,
@@ -174,6 +176,16 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
   const status = saveStatus(unsaved, writes);
   const today = localDay();
   const dueCount = dueListeningWords(lesson.words, ids, cards, today).length;
+  // Due words that can honestly become a question (unambiguous with a valid distractor).
+  const dueQueue = useMemo(
+    () => prioritizeDueListening(lesson.words, ids, cards, today),
+    [lesson, ids, cards, today],
+  );
+  const duePreview = useMemo(
+    () => buildListeningRound(lesson, POOL, { seed: 'due-preview', targets: dueQueue }),
+    [lesson, dueQueue],
+  );
+  const dueAvailable = duePreview.questions.length;
   const [sessionId, setSessionId] = useState(() => newSession(lesson.id));
 
   const [mode, setMode] = useState<ListenMode | 'mix'>('mix');
@@ -183,11 +195,18 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
   const preview = useMemo(() => buildListeningRound(lesson, POOL, { seed: 'preview' }), [lesson]);
   const unsupported = tts.availability === 'unsupported';
 
-  const start = () => {
+  const start = (dueOnly = false) => {
     getTts().stop();
     const seed = `${Date.now()}-${Math.random()}`;
     const modes = mode === 'mix' ? LISTEN_MODES : [mode];
-    setRound(buildListeningRound(lesson, POOL, { seed, modes }).questions);
+    // Due mode snapshots the queue now; later sync/reloads never change the active questions.
+    const questions = buildListeningRound(lesson, POOL, {
+      seed,
+      modes,
+      ...(dueOnly ? { targets: dueQueue } : {}),
+    }).questions;
+    if (dueOnly && questions.length === 0) return;
+    setRound(questions);
     setSessionId(newSession(lesson.id));
     setRoundId((n) => n + 1);
   };
@@ -211,7 +230,8 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
           </p>
           {dueCount > 0 && (
             <p data-testid="listen-due" className="text-sm font-medium">
-              {dueCount} từ trong bài đến hạn ôn nghe.
+              {dueCount} từ trong bài đến hạn ôn nghe
+              {dueAvailable < dueCount ? ` (${dueAvailable} từ có thể ra đề nghe).` : '.'}
             </p>
           )}
           {status !== 'saved' && (
@@ -248,8 +268,17 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
               description="Bài này chưa có đủ từ không gây nhầm lẫn về cách đọc để tạo câu hỏi."
             />
           ) : (
-            <div>
-              <Button data-testid="listen-start" onClick={start}>
+            <div className="flex flex-wrap gap-2">
+              {dueAvailable > 0 && (
+                <Button data-testid="listen-start-due" onClick={() => start(true)}>
+                  Ôn nghe đến hạn ({Math.min(dueAvailable, MAX_ROUND)})
+                </Button>
+              )}
+              <Button
+                data-testid="listen-start"
+                variant={dueAvailable > 0 ? 'secondary' : 'primary'}
+                onClick={() => start(false)}
+              >
                 Bắt đầu luyện nghe
               </Button>
             </div>
@@ -267,7 +296,7 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
           onRecord={record}
           onRetrySave={drain}
           onClose={close}
-          onRestart={start}
+          onRestart={() => start(false)}
         />
       )}
     </div>
