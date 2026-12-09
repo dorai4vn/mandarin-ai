@@ -71,7 +71,7 @@ test('dictionary and courses are personal: sign-in required, no fake content', a
   await expect(page.locator('main')).not.toContainText('shān');
 });
 
-test('library is documents-only; curriculum and starter course live under /library/hsk', async ({
+test('library is documents-only; HSK curriculum excludes legacy starter course', async ({
   page,
 }) => {
   const { signIn } = await import('./helpers');
@@ -92,7 +92,7 @@ test('library is documents-only; curriculum and starter course live under /libra
   ).toHaveAttribute('href', '/lab/upload');
   await expect(page.locator('main')).not.toContainText('Học bài');
 
-  // Curriculum module: HSK overview, no back-to-Library button, starter course kept separate.
+  // Curriculum module: HSK overview only, no back-to-Library button or legacy starter course.
   await page.goto('/library/hsk');
   await ready();
   await expect(page.getByTestId('hsk1-coverage')).toContainText('Chưa phải toàn bộ');
@@ -101,9 +101,9 @@ test('library is documents-only; curriculum and starter course live under /libra
     /\/library\/hsk\?lesson=/,
   );
   await expect(page.locator('main').getByRole('link', { name: '‹ Thư viện' })).toHaveCount(0);
-  const other = page.getByTestId('other-courses');
-  await expect(other).toContainText('ngoài HSK 3.0');
-  await expect(other.getByTestId('course-list')).toContainText('Khởi động tiếng Trung');
+  await expect(page.getByTestId('other-courses')).toHaveCount(0);
+  await expect(page.getByTestId('course-list')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('Khóa học khởi động');
   await expect(page.getByTestId('hsk1-overview')).not.toContainText('Khởi động tiếng Trung');
 
   // Old course-lesson deep link still works and stays inside the curriculum module.
