@@ -184,6 +184,27 @@ export function dueListeningWords<W extends { zh: string }>(
 }
 
 /**
+ * R3.2.3 — due listening targets in priority order: earliest due date first (most overdue), then
+ * words last answered wrongly, then lesson order (deterministic). Only words whose LISTENING card
+ * is due; meaning cards and not-due words never qualify.
+ */
+export function prioritizeDueListening<W extends { zh: string }>(
+  words: readonly W[],
+  saved: ReadonlyMap<string, string>,
+  cards: readonly ReviewCard[],
+  today: string,
+): W[] {
+  const rows = words.flatMap((w, order) => {
+    const c = wordCard(w.zh, saved, cards, 'listening');
+    return c && c.due <= today ? [{ w, order, due: c.due, ok: c.lastCorrect }] : [];
+  });
+  rows.sort(
+    (a, b) => a.due.localeCompare(b.due) || Number(a.ok) - Number(b.ok) || a.order - b.order,
+  );
+  return rows.map((r) => r.w);
+}
+
+/**
  * Practice queue: the lesson's words in order; a word answered wrongly is queued ONCE more at the
  * end (feedback + retry). Pure, so the session can be rebuilt from its answers.
  */

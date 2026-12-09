@@ -146,6 +146,11 @@ export interface BuildOptions {
   /** Modes in use; questions rotate through them deterministically. */
   modes?: readonly ListenMode[];
   max?: number;
+  /**
+   * R3.2.3 due mode: ONLY these (lesson) words may be targets, kept in the given order (no shuffle).
+   * Not-due lesson words and the wider pool can still serve as distractors.
+   */
+  targets?: readonly HskWord[];
 }
 export interface BuildResult {
   questions: ListenQuestion[];
@@ -165,7 +170,12 @@ export function buildListeningRound(
   const own = eligibleWords(lesson.words);
   const lessonPool = own;
   const widePool = eligibleWords(hskPool).filter((x) => !own.some((o) => o.zh === x.zh));
-  const targets = shuffle(own, rand).slice(0, opts.max ?? MAX_ROUND);
+  const ownKeys = new Set(own.map((o) => o.zh));
+  const targets = opts.targets
+    ? eligibleWords(opts.targets)
+        .filter((t) => ownKeys.has(t.zh))
+        .slice(0, opts.max ?? MAX_ROUND)
+    : shuffle(own, rand).slice(0, opts.max ?? MAX_ROUND);
   const questions: ListenQuestion[] = [];
   let skipped = 0;
   targets.forEach((word, i) => {
