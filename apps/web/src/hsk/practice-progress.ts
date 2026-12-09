@@ -1,4 +1,5 @@
 import type { QuizAttemptPayload } from '@mandarin/contracts';
+import type { Skill } from '@mandarin/contracts';
 import { QUIZ_SKILL_MEANING, type ReviewCard } from '@mandarin/domain';
 import type { HskLesson } from './level1';
 
@@ -56,10 +57,11 @@ export function wordCard(
   han: string,
   saved: ReadonlyMap<string, string>,
   cards: readonly ReviewCard[],
+  skill: Skill = QUIZ_SKILL_MEANING,
 ): ReviewCard | undefined {
   const keys = new Set([curriculumItemId(han), saved.get(han)]);
   return cards
-    .filter((c) => c.skill === QUIZ_SKILL_MEANING && keys.has(c.vocabularyItemId))
+    .filter((c) => c.skill === skill && keys.has(c.vocabularyItemId))
     .sort(
       (a, b) =>
         b.lastStudyDate.localeCompare(a.lastStudyDate) ||
@@ -142,6 +144,46 @@ export function lessonAttempt(i: {
 }
 
 /**
+ * R3.2.2 — a retry-safe LISTENING attempt (skill `listening`, quiz type `audio_recognition`). It is
+ * stored and synced through the same attempt pipeline as meaning answers but folds into the word's
+ * separate listening card (D-007); it never touches the meaning card or lesson progress.
+ */
+export function listeningAttempt(i: {
+  sessionId: string;
+  index: number;
+  vocabularyItemId: string;
+  correct: boolean;
+  studyDate: string;
+  responseMs: number;
+}): QuizAttemptPayload {
+  return {
+    id: `att-${i.sessionId}-${i.index}`,
+    sessionId: i.sessionId,
+    vocabularyItemId: i.vocabularyItemId,
+    skill: 'listening',
+    quizType: 'audio_recognition',
+    quizTypeVersion: 1,
+    correct: i.correct,
+    reason: i.correct ? 'match' : 'wrong_option',
+    studyDate: i.studyDate,
+    responseMs: Math.min(Math.max(0, Math.round(i.responseMs)), 3_600_000),
+  };
+}
+
+/** Words of `words` whose LISTENING card is due on/before `today` (never meaning cards). */
+export function dueListeningWords<W extends { zh: string }>(
+  words: readonly W[],
+  saved: ReadonlyMap<string, string>,
+  cards: readonly ReviewCard[],
+  today: string,
+): W[] {
+  return words.filter((w) => {
+    const c = wordCard(w.zh, saved, cards, 'listening');
+    return !!c && c.due <= today;
+  });
+}
+
+/**
  * Practice queue: the lesson's words in order; a word answered wrongly is queued ONCE more at the
  * end (feedback + retry). Pure, so the session can be rebuilt from its answers.
  */
@@ -153,6 +195,14 @@ export function nextQueue(
   const last = answered[answered.length - 1];
   if (last && !last.correct && out.filter((w) => w === last.word).length === 1) out.push(last.word);
   return out;
+}
+
+export type SaveStatus = 'saved' | 'saving' | 'failed';
+
+/** Truthful local-save state: only `saved` when nothing is waiting and no write is in flight. */
+export function saveStatus(unsaved: number, writes: number): SaveStatus {
+  if (unsaved === 0 && writes === 0) return 'saved';
+  return writes > 0 ? 'saving' : 'failed';
 }
 
 /**
@@ -184,11 +234,15 @@ export class AttemptBacklog {
     const run = this.tail.then(async () => {
       const store = this.store;
       while (store && this.items.length > 0) {
+        const head = this.items[0]!;
         try {
-          await store.recordAttempt(this.items[0]!);
+          await store.recordAttempt(head);
         } catch {
           break;
         }
+        // The account may have changed while the write was in flight (backlog cleared/rebound):
+        // only drop the answer this write was for, never an unrelated one.
+        if (this.store !== store || this.items[0] !== head) break;
         this.items.shift();
       }
       return this.unsaved;
