@@ -1,4 +1,5 @@
 import type { QuizAttemptPayload } from '@mandarin/contracts';
+import type { Skill } from '@mandarin/contracts';
 import { QUIZ_SKILL_MEANING, type ReviewCard } from '@mandarin/domain';
 import type { HskLesson } from './level1';
 
@@ -56,10 +57,11 @@ export function wordCard(
   han: string,
   saved: ReadonlyMap<string, string>,
   cards: readonly ReviewCard[],
+  skill: Skill = QUIZ_SKILL_MEANING,
 ): ReviewCard | undefined {
   const keys = new Set([curriculumItemId(han), saved.get(han)]);
   return cards
-    .filter((c) => c.skill === QUIZ_SKILL_MEANING && keys.has(c.vocabularyItemId))
+    .filter((c) => c.skill === skill && keys.has(c.vocabularyItemId))
     .sort(
       (a, b) =>
         b.lastStudyDate.localeCompare(a.lastStudyDate) ||
@@ -139,6 +141,46 @@ export function lessonAttempt(i: {
     studyDate: i.studyDate,
     responseMs: Math.min(Math.max(0, Math.round(i.responseMs)), 3_600_000),
   };
+}
+
+/**
+ * R3.2.2 — a retry-safe LISTENING attempt (skill `listening`, quiz type `audio_recognition`). It is
+ * stored and synced through the same attempt pipeline as meaning answers but folds into the word's
+ * separate listening card (D-007); it never touches the meaning card or lesson progress.
+ */
+export function listeningAttempt(i: {
+  sessionId: string;
+  index: number;
+  vocabularyItemId: string;
+  correct: boolean;
+  studyDate: string;
+  responseMs: number;
+}): QuizAttemptPayload {
+  return {
+    id: `att-${i.sessionId}-${i.index}`,
+    sessionId: i.sessionId,
+    vocabularyItemId: i.vocabularyItemId,
+    skill: 'listening',
+    quizType: 'audio_recognition',
+    quizTypeVersion: 1,
+    correct: i.correct,
+    reason: i.correct ? 'match' : 'wrong_option',
+    studyDate: i.studyDate,
+    responseMs: Math.min(Math.max(0, Math.round(i.responseMs)), 3_600_000),
+  };
+}
+
+/** Words of `words` whose LISTENING card is due on/before `today` (never meaning cards). */
+export function dueListeningWords<W extends { zh: string }>(
+  words: readonly W[],
+  saved: ReadonlyMap<string, string>,
+  cards: readonly ReviewCard[],
+  today: string,
+): W[] {
+  return words.filter((w) => {
+    const c = wordCard(w.zh, saved, cards, 'listening');
+    return !!c && c.due <= today;
+  });
 }
 
 /**

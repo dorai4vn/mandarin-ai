@@ -160,3 +160,26 @@ test('a missed Hanzi word returns once; retry score is separate', async ({ page 
     'Lần đầu đúng ' + (total - 1) + '/' + total + ' · làm lại đúng 1/1',
   );
 });
+
+test('R3.2.2: a graded answer is saved to the listening schedule and survives reload', async ({
+  page,
+}) => {
+  await expect(page.getByTestId('listen-due')).toHaveCount(0);
+  await page.getByTestId('listen-mode-hanzi').click();
+  await page.getByTestId('listen-start').click();
+  await listenAudio(page);
+  const word = await page.evaluate(() => {
+    const spoken = (window as unknown as { __spoken: string[] }).__spoken;
+    return spoken[spoken.length - 1]!;
+  });
+  const options = page.getByTestId('listen-option');
+  const labels = await options.allTextContents();
+  const correctIndex = labels.findIndex((l) => l.trim() === word);
+  await options.nth(correctIndex === 0 ? 1 : 0).click(); // a miss is due again the same day
+  await expect(page.getByTestId('listen-feedback')).toContainText('Chưa đúng');
+  await page.getByTestId('listen-close').click();
+  await expect(page.getByTestId('listen-due')).toContainText('1 từ');
+  await page.reload();
+  await page.getByTestId('hsk1-tab-listen').click();
+  await expect(page.getByTestId('listen-due')).toContainText('1 từ');
+});
