@@ -33,10 +33,10 @@ import {
 const NO_CARDS: ReviewCard[] = [];
 const POOL = HSK1_LESSONS.flatMap((l) => l.words);
 const MODE_LABEL: Record<ListenMode | 'mix', string> = {
-  mix: 'Trộn 3 kiểu',
-  hanzi: 'Nghe → chữ Hán',
-  meaning: 'Nghe → nghĩa',
-  pinyin: 'Nghe → pinyin',
+  mix: 'Mix',
+  hanzi: 'Nghe → Hanzi',
+  meaning: 'Nghe → Nghĩa',
+  pinyin: 'Nghe → Pinyin',
 };
 const PROMPT: Record<ListenMode, string> = {
   hanzi: 'Bạn nghe thấy chữ Hán nào?',
