@@ -10,6 +10,7 @@ import {
   lessonAttempt,
   listeningAttempt,
   practiceItemId,
+  saveStatus,
   wordCard,
 } from './practice-progress';
 
@@ -142,5 +143,73 @@ describe('dueListeningWords', () => {
     await s.recordAttempt(listen(0, false));
     expect(dueListeningWords(lesson.words, none, await s.listCards(), '2026-12-09')).toEqual([w]);
     expect(practiceItemId(w.zh, none)).toBe(item);
+  });
+});
+
+describe('truthful save state', () => {
+  it('is saved only when nothing is queued or in flight', () => {
+    expect(saveStatus(0, 0)).toBe('saved');
+    expect(saveStatus(1, 1)).toBe('saving');
+    expect(saveStatus(1, 0)).toBe('failed');
+  });
+
+  it('a delayed write stays unsaved until it resolves, then retry keeps ids and order', async () => {
+    const real = new MemoryStore();
+    let release!: () => void;
+    let mode: 'delay' | 'fail' | 'ok' = 'delay';
+    const store = {
+      recordAttempt: async (a: Parameters<MemoryStore['recordAttempt']>[0]) => {
+        if (mode === 'delay') await new Promise<void>((r) => (release = r));
+        if (mode === 'fail') throw new Error('quota');
+        return real.recordAttempt(a);
+      },
+    };
+    const b = new AttemptBacklog();
+    b.setStore(store);
+    b.push([listen(0, true)]);
+    const d = b.drain();
+    expect(b.unsaved).toHaveLength(1); // in flight is not saved
+    await new Promise((r) => setTimeout(r, 0));
+    mode = 'fail';
+    release();
+    expect(await d).toHaveLength(1); // failed → still unsaved
+    mode = 'ok';
+    expect(await b.drain()).toHaveLength(0);
+    expect((await real.listCards())[0]).toMatchObject({ skill: 'listening', reps: 1 });
+  });
+
+  it('an account switch during an in-flight write does not drop or leak answers', async () => {
+    const a = new MemoryStore();
+    const c = new MemoryStore();
+    let release!: () => void;
+    const slow = {
+      recordAttempt: async (x: Parameters<MemoryStore['recordAttempt']>[0]) => {
+        await new Promise<void>((r) => (release = r));
+        return a.recordAttempt(x);
+      },
+    };
+    const b = new AttemptBacklog();
+    b.setStore(slow);
+    b.push([listen(0, true)]);
+    const d = b.drain();
+    await new Promise((r) => setTimeout(r, 0));
+    b.setStore(c); // other account
+    b.push([listen(1, false)]);
+    release();
+    await d;
+    expect(b.unsaved.map((x) => x.id)).toEqual([listen(1, false).id]);
+    await b.drain();
+    expect(await c.listCards()).toHaveLength(1);
+  });
+
+  it('pulled listening operations produce a due listening card on re-read', async () => {
+    const a = new MemoryStore();
+    await a.recordAttempt(listen(0, false));
+    const ops = (await a.listOutbox()).map((e, i) => ({ ...e.op, serverSeq: i + 1 }));
+    const b = new MemoryStore();
+    const none = new Map<string, string>();
+    expect(dueListeningWords(lesson.words, none, await b.listCards(), '2026-12-09')).toEqual([]);
+    await b.applyPulled(ops, ops.length);
+    expect(dueListeningWords(lesson.words, none, await b.listCards(), '2026-12-09')).toEqual([w]);
   });
 });

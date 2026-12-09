@@ -1,6 +1,7 @@
 'use client';
 import type { QuizAttemptPayload } from '@mandarin/contracts';
 import type { ReviewCard } from '@mandarin/domain';
+import type { LocalStore } from '@/offline/store';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useOffline } from '@/components/OfflineProvider';
 import { useLearning } from '@/learning/LearningProvider';
@@ -22,9 +23,12 @@ import {
   listeningAttempt,
   localDay,
   practiceItemId,
+  type SaveStatus,
+  saveStatus,
   vocabIdByHan,
 } from './practice-progress';
 
+const NO_CARDS: ReviewCard[] = [];
 const POOL = HSK1_LESSONS.flatMap((l) => l.words);
 const MODE_LABEL: Record<ListenMode | 'mix', string> = {
   mix: 'Trộn 3 kiểu',
@@ -37,6 +41,45 @@ const PROMPT: Record<ListenMode, string> = {
   meaning: 'Từ vừa nghe có nghĩa là gì?',
   pinyin: 'Bạn nghe thấy pinyin nào?',
 };
+
+function SaveNotice({
+  status,
+  unsaved,
+  cloudPending,
+  onRetry,
+}: {
+  status: SaveStatus;
+  unsaved: number;
+  cloudPending: number;
+  onRetry: () => void;
+}) {
+  if (status === 'saving')
+    return (
+      <p role="status" data-testid="listen-saving" className="text-xs text-fg-muted">
+        Đang lưu {unsaved} câu trả lời trên thiết bị…
+      </p>
+    );
+  if (status === 'failed')
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-danger">
+        <span data-testid="listen-unsaved">
+          {unsaved} câu trả lời chưa được lưu trên thiết bị. Đừng đóng trang cho tới khi lưu xong.
+        </span>
+        <Button size="sm" variant="secondary" data-testid="listen-retry-save" onClick={onRetry}>
+          Thử lưu lại
+        </Button>
+      </div>
+    );
+  return (
+    <p className="text-xs text-fg-muted" data-testid="listen-saved-note">
+      Kết quả nghe đã lưu trên thiết bị này.{' '}
+      {cloudPending > 0
+        ? `Còn ${cloudPending} thao tác đang chờ đồng bộ với tài khoản.`
+        : 'Đồng bộ tài khoản chạy riêng khi có mạng.'}{' '}
+      Từ chưa được lưu vào từ của tôi không tự thêm vào từ điển.
+    </p>
+  );
+}
 
 function OptLabel({ mode, text }: { mode: ListenMode; text: string }) {
   if (mode === 'hanzi') return <HanziText className="text-3xl leading-tight">{text}</HanziText>;
@@ -59,13 +102,16 @@ const newSession = (lessonId: string) =>
  * practice) and are not added to the dictionary.
  */
 export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
-  const { store } = useOffline();
+  const { store, lastSync, pending: cloudPending } = useOffline();
   const { vocabulary } = useLearning();
   const ids = useMemo(() => vocabIdByHan(vocabulary), [vocabulary]);
   const [backlog] = useState(() => new AttemptBacklog());
   useEffect(() => backlog.setStore(store), [backlog, store]);
   const [unsaved, setUnsaved] = useState(0);
-  const [cards, setCards] = useState<ReviewCard[]>([]);
+  const [writes, setWrites] = useState(0);
+  // Cards are tagged with the store they were read from, so a stale/other-account read is never shown.
+  const [loaded, setLoaded] = useState<{ store: LocalStore; cards: ReviewCard[] } | null>(null);
+  const cards = loaded && loaded.store === store ? loaded.cards : NO_CARDS;
   const latest = useRef(0);
   const reloadCards = useCallback(() => {
     if (!store) return;
@@ -73,13 +119,26 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
     void store
       .listCards()
       .then((l) => {
-        if (mine === latest.current) setCards(l);
+        if (mine === latest.current) setLoaded({ store, cards: l });
       })
       .catch(() => undefined);
   }, [store]);
-  useEffect(reloadCards, [reloadCards]);
+  useEffect(() => {
+    reloadCards();
+    return () => {
+      latest.current += 1; // invalidate reads still in flight for the previous store
+    };
+  }, [reloadCards]);
+  // Operations pulled from the account's other devices land in the same local store: re-read.
+  const syncedAt = lastSync?.at;
+  useEffect(() => {
+    if (syncedAt) reloadCards();
+  }, [syncedAt, reloadCards]);
   const drain = useCallback(() => {
+    setUnsaved(backlog.unsaved.length);
+    setWrites((n) => n + 1);
     void backlog.drain().then((left) => {
+      setWrites((n) => n - 1);
       setUnsaved(left.length);
       reloadCards();
     });
@@ -93,8 +152,26 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
   );
   // answers given before the local store opened are written once it is available
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- flushes to an external store
     if (store && backlog.unsaved.length > 0) drain();
   }, [store, backlog, drain]);
+  // Never leave silently while answers are unsaved: warn on page close, best-effort flush on unmount.
+  useEffect(() => {
+    if (unsaved === 0) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+  useEffect(
+    () => () => {
+      if (backlog.unsaved.length > 0) void backlog.drain();
+    },
+    [backlog],
+  );
+  const status = saveStatus(unsaved, writes);
   const today = localDay();
   const dueCount = dueListeningWords(lesson.words, ids, cards, today).length;
   const [sessionId, setSessionId] = useState(() => newSession(lesson.id));
@@ -137,6 +214,14 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
               {dueCount} từ trong bài đến hạn ôn nghe.
             </p>
           )}
+          {status !== 'saved' && (
+            <SaveNotice
+              status={status}
+              unsaved={unsaved}
+              cloudPending={cloudPending}
+              onRetry={drain}
+            />
+          )}
           <SpeechNotice testId="listen-notice" />
           <div role="group" aria-label="Kiểu bài nghe" className="flex flex-wrap gap-2">
             {(Object.keys(MODE_LABEL) as (ListenMode | 'mix')[]).map((m) => (
@@ -177,6 +262,8 @@ export function ListeningPractice({ lesson }: { lesson: HskLesson }) {
           sessionId={sessionId}
           ids={ids}
           unsaved={unsaved}
+          status={status}
+          cloudPending={cloudPending}
           onRecord={record}
           onRetrySave={drain}
           onClose={close}
@@ -192,6 +279,8 @@ function Round({
   sessionId,
   ids,
   unsaved,
+  status,
+  cloudPending,
   onRecord,
   onRetrySave,
   onClose,
@@ -201,6 +290,8 @@ function Round({
   sessionId: string;
   ids: ReadonlyMap<string, string>;
   unsaved: number;
+  status: SaveStatus;
+  cloudPending: number;
   onRecord: (a: QuizAttemptPayload) => void;
   onRetrySave: () => void;
   onClose: () => void;
@@ -213,20 +304,23 @@ function Round({
     shownAt.current = performance.now();
   }, [s.phase, s.pos]);
   // Deterministic per (phase, position): a replayed/double answer maps to the same attempt id.
+  // Synchronous guard: a second click before React re-renders must not repeat any side effect.
+  const answeredKey = useRef<string | null>(null);
   const answer = (optionId: string, now: number) => {
     const q = s.questions[s.queue[s.pos]!]!;
-    if (s.picked === null && s.audioReady) {
-      onRecord(
-        listeningAttempt({
-          sessionId,
-          index: (s.phase === 'retry' ? s.questions.length : 0) + s.pos,
-          vocabularyItemId: practiceItemId(q.word.zh, ids),
-          correct: gradeListening(q, optionId),
-          studyDate: localDay(),
-          responseMs: now - shownAt.current,
-        }),
-      );
-    }
+    const key = `${s.phase}-${s.pos}`;
+    if (s.picked !== null || !s.audioReady || answeredKey.current === key) return;
+    answeredKey.current = key;
+    onRecord(
+      listeningAttempt({
+        sessionId,
+        index: (s.phase === 'retry' ? s.questions.length : 0) + s.pos,
+        vocabularyItemId: practiceItemId(q.word.zh, ids),
+        correct: gradeListening(q, optionId),
+        studyDate: localDay(),
+        responseMs: now - shownAt.current,
+      }),
+    );
     dispatch({ type: 'answer', optionId });
   };
 
@@ -244,20 +338,12 @@ function Round({
             </>
           )}
         </p>
-        <p className="text-xs text-fg-muted" data-testid="listen-saved-note">
-          Kết quả nghe đã ghi vào lịch ôn nghe của tài khoản (từ chưa được lưu vào từ của tôi không
-          tự thêm vào từ điển).
-        </p>
-        {unsaved > 0 && (
-          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-danger">
-            <span data-testid="listen-unsaved">
-              {unsaved} câu trả lời chưa được lưu trên thiết bị.
-            </span>
-            <Button size="sm" variant="secondary" onClick={onRetrySave}>
-              Thử lưu lại
-            </Button>
-          </div>
-        )}
+        <SaveNotice
+          status={status}
+          unsaved={unsaved}
+          cloudPending={cloudPending}
+          onRetry={onRetrySave}
+        />
         {missed.length > 0 && (
           <ul data-testid="listen-missed" className="grid gap-2 sm:grid-cols-2">
             {missed.map((q) => (
@@ -317,6 +403,14 @@ function Round({
           style={{ width: `${((s.pos + 1) / s.queue.length) * 100}%` }}
         />
       </div>
+      {status !== 'saved' && (
+        <SaveNotice
+          status={status}
+          unsaved={unsaved}
+          cloudPending={cloudPending}
+          onRetry={onRetrySave}
+        />
+      )}
       <SpeechNotice testId="listen-notice" />
       <div
         data-testid="listen-panel"

@@ -197,6 +197,14 @@ export function nextQueue(
   return out;
 }
 
+export type SaveStatus = 'saved' | 'saving' | 'failed';
+
+/** Truthful local-save state: only `saved` when nothing is waiting and no write is in flight. */
+export function saveStatus(unsaved: number, writes: number): SaveStatus {
+  if (unsaved === 0 && writes === 0) return 'saved';
+  return writes > 0 ? 'saving' : 'failed';
+}
+
 /**
  * Ordered, loss-free write-behind for lesson answers. Answers wait here until `recordAttempt`
  * has durably resolved for them: with no store yet (still opening), or after a failed write, they
@@ -226,11 +234,15 @@ export class AttemptBacklog {
     const run = this.tail.then(async () => {
       const store = this.store;
       while (store && this.items.length > 0) {
+        const head = this.items[0]!;
         try {
-          await store.recordAttempt(this.items[0]!);
+          await store.recordAttempt(head);
         } catch {
           break;
         }
+        // The account may have changed while the write was in flight (backlog cleared/rebound):
+        // only drop the answer this write was for, never an unrelated one.
+        if (this.store !== store || this.items[0] !== head) break;
         this.items.shift();
       }
       return this.unsaved;
