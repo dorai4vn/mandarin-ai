@@ -98,3 +98,7 @@ Module tĩnh `apps/web/src/hsk/level1.ts` + màn hình `/library/hsk` (tab "HSK 
 | Ngữ pháp cấp 1 | **Chưa có danh sách chính thức trong repo** | Thiếu |
 
 Nội dung hiện có: 8 bài gốc (từ, ghi chú ngữ pháp ngắn, câu mẫu, luyện chọn nghĩa), mọi chữ đều thuộc 246 chữ (có test). Độ phủ **một phần**, hiển thị trung thực trong UI. 246 hình gợi nhớ và R1 (12 chữ / 59 runtime) không đổi.
+
+## 11. Cập nhật trạng thái 2026-12-09 (R4.1, chỉ bổ sung — không thay §1–§10)
+
+Đối chiếu `main` @ `f884acf`: **R1** đã tích hợp 12 chữ / 3 chương / 60 stop review / 59 stop runtime; **R2** hiện có **42 bài, 304 từ**, 246/246 chữ nhận mặt xuất hiện trong từ vựng bài (§10 "8 bài gốc" và §8 "11 chữ chưa nghiên cứu" là trạng thái lịch sử); **R3** (TTS, nghe, UX bài học) đã vào `main`; nội dung chủ dự án báo QC thật R3.2.3/R3.2.4/R3.3 (thiếu metadata thiết bị). Danh sách từ vựng/ngữ pháp chính thức vẫn **chưa có** trong repo. Bằng chứng và cổng còn lại: `docs/R4_1_AUDIT_EVIDENCE.md`. V1 **chưa** được nghiệm thu.
