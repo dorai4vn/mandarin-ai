@@ -17,6 +17,7 @@ export function ButtonLink({
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
+  prefetch?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
