@@ -121,6 +121,7 @@ function SideItem({ item, path }: { item: NavItem; path: string }) {
     <Tooltip content={label} side="right" bubbleClassName="nav-tip" wrapperClassName="flex">
       <Link
         href={href}
+        prefetch={false}
         aria-current={on ? 'page' : undefined}
         data-active={on ? 'true' : undefined}
         className={`relative flex h-11 flex-1 items-center gap-3 rounded-control px-3 font-medium transition-colors duration-[var(--duration-fast)] ${on ? 'bg-primary-subtle font-semibold text-primary-strong before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-primary' : 'text-fg hover:bg-[var(--state-hover)]'}`}
@@ -153,6 +154,7 @@ function Sidebar({
     >
       <Link
         href="/"
+        prefetch={false}
         className="mb-4 flex h-12 items-center gap-2.5 rounded-control px-1"
         aria-label="Mandarin AI — Trang chủ"
       >
@@ -275,6 +277,7 @@ function BottomNav({ path }: { path: string }) {
             <Link
               key={href}
               href={href}
+              prefetch={false}
               aria-current={on ? 'page' : undefined}
               className={`${cell} ${on ? 'font-semibold text-primary-strong' : 'text-fg-muted'}`}
             >
@@ -315,6 +318,7 @@ function BottomNav({ path }: { path: string }) {
               <li key={href}>
                 <Link
                   href={href}
+                  prefetch={false}
                   replace
                   aria-current={on ? 'page' : undefined}
                   onClick={() => setMore(false)}
@@ -355,6 +359,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-line bg-surface/90 pb-2 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur min-[360px]:pl-[max(1rem,env(safe-area-inset-left))] min-[360px]:pr-[max(1rem,env(safe-area-inset-right))] md:hidden [@media(max-height:499px)]:min-h-11">
             <Link
               href="/"
+              prefetch={false}
               className="flex min-w-0 items-center gap-2"
               aria-label="Mandarin AI — Trang chủ"
             >
