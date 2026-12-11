@@ -54,7 +54,11 @@ export default function Home() {
             headingLevel="h2"
             title="Ôn tập hằng ngày"
             description="Vào Luyện tập để ôn các thẻ đến hạn và học từ mới trong từ điển cá nhân của bạn."
-            primaryAction={<ButtonLink href="/practice" prefetch={false}>Mở Luyện tập</ButtonLink>}
+            primaryAction={
+              <ButtonLink href="/practice" prefetch={false}>
+                Mở Luyện tập
+              </ButtonLink>
+            }
           />
         </Card>
         <SyncCard />
