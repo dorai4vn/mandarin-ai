@@ -67,10 +67,11 @@ jobs:
                     }
                     let jsBytes = 0;
                     let jsFiles = 0;
-                    const scripts = new Set();
-                    cdp.on('Network.responseReceived', e => { if (e.type === 'Script') scripts.add(e.requestId); });
+                    const scripts = new Map();
+                    const chunks = [];
+                    cdp.on('Network.responseReceived', e => { if (e.type === 'Script') scripts.set(e.requestId, { path: new URL(e.response.url).pathname, encoding: e.response.headers['content-encoding'] ?? e.response.headers['Content-Encoding'] ?? null }); });
                     cdp.on('Network.loadingFinished', e => {
-                      if (scripts.has(e.requestId)) { jsBytes += e.encodedDataLength; jsFiles++; }
+                      if (scripts.has(e.requestId)) { jsBytes += e.encodedDataLength; jsFiles++; chunks.push({ ...scripts.get(e.requestId), bytes: e.encodedDataLength, finishedMs: Math.round(e.timestamp * 1000) }); }
                     });
                     await page.addInitScript(() => {
                       window.__perf = { lcp: null, shifts: [] };
@@ -89,12 +90,12 @@ jobs:
                         if (time - last >= 1000 || time - first >= 5000) { first = time; sum = 0; }
                         sum += value; last = time; cls = Math.max(cls, sum);
                       }
-                      return { lcp: window.__perf.lcp, cls, ttfb: performance.getEntriesByType('navigation')[0]?.responseStart ?? null, heading: document.querySelector('main h1, h1')?.textContent?.trim().slice(0, 120) ?? null };
+                      return { lcp: window.__perf.lcp, cls, ttfb: performance.getEntriesByType('navigation')[0]?.responseStart ?? null, resources: performance.getEntriesByType('resource').filter(r => r.initiatorType === 'script' || r.name.includes('/_next/static/chunks/')).map(r => ({ path: new URL(r.name).pathname, encodedBodySize: r.encodedBodySize, transferSize: r.transferSize, startTime: Math.round(r.startTime), responseEnd: Math.round(r.responseEnd), initiator: r.initiatorType })), heading: document.querySelector('main h1, h1')?.textContent?.trim().slice(0, 120) ?? null };
                     });
                     const status = response?.status() ?? null;
                     const finalUrl = new URL(page.url());
                     if (status !== 200 || finalUrl.origin !== origin || metrics.lcp === null || jsFiles === 0) throw new Error('Invalid measurement: ' + JSON.stringify({ path, status, finalPath: finalUrl.pathname, metrics, jsFiles }));
-                    samples.push({ status, finalPath: finalUrl.pathname, ...metrics, jsBytes, jsFiles, blocked });
+                    samples.push({ status, finalPath: finalUrl.pathname, ...metrics, jsBytes, jsFiles, blocked, chunks });
                   } finally {
                     await context.close();
                   }
@@ -110,7 +111,14 @@ jobs:
           }
           console.log(JSON.stringify(output, null, 2));
           JS
-          cat https-performance.json
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const data = JSON.parse(readFileSync('https-performance.json', 'utf8'));
+          for (const row of data.samples) {
+            const sample = row.samples.reduce((a, b) => a.jsBytes > b.jsBytes ? a : b);
+            console.log(JSON.stringify({ profile: row.profile, path: row.path, p75Lcp: row.p75Lcp, p75Cls: row.p75Cls, maxJsBytes: row.maxJsBytes, heading: sample.heading, blocked: sample.blocked, chunks: sample.chunks.sort((a, b) => b.bytes - a.bytes), resources: sample.resources }));
+          }
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
