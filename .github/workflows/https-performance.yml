@@ -36,14 +36,16 @@ jobs:
           import { chromium } from '@playwright/test';
           const preview = 'https://mandarin-ptnenqgf0-dorai4vn.vercel.app';
           const bypass = process.env.PREVIEW_BYPASS;
-          const origin = bypass ? preview : 'https://mandarin-ai-fawn.vercel.app';
+          if (!bypass) throw new Error('Missing VERCEL_AUTOMATION_BYPASS_SECRET; refusing to benchmark the old production deployment.');
+          const origin = preview;
           const paths = ['/', '/library/hsk', '/dictionary', '/library/lesson?id=ls-2-2'];
           const profiles = [
             { name: 'desktop', viewport: { width: 1440, height: 900 }, cpu: 1 },
             { name: 'mobile-mid', viewport: { width: 390, height: 844 }, cpu: 4 },
           ];
           const browser = await chromium.launch();
-          const output = { target: origin, previewMeasured: Boolean(bypass), scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
+          console.error('Benchmark target: ' + origin + ' (candidate 999725b)');
+          const output = { target: origin, candidateCommit: '999725b8a0ee7378052967611c6020bda3de5995', previewMeasured: true, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
           const pct = (values, p) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1];
           try {
             for (const profile of profiles) {
