@@ -54,7 +54,7 @@ export default function Home() {
             headingLevel="h2"
             title="Ôn tập hằng ngày"
             description="Vào Luyện tập để ôn các thẻ đến hạn và học từ mới trong từ điển cá nhân của bạn."
-            primaryAction={<ButtonLink href="/practice">Mở Luyện tập</ButtonLink>}
+            primaryAction={<ButtonLink href="/practice" prefetch={false}>Mở Luyện tập</ButtonLink>}
           />
         </Card>
         <SyncCard />
@@ -71,6 +71,7 @@ export default function Home() {
         </div>
         <div className="mt-4" data-testid="home-visual-mnemonic">
           <CardLink
+            prefetch={false}
             href="/lab/visual-mnemonic"
             title="Hán tự trực quan"
             description="Thư viện hình gợi nhớ chữ Hán bằng hình ảnh."
@@ -78,6 +79,7 @@ export default function Home() {
         </div>
         <div className="mt-3" data-testid="home-hanzi-discovery">
           <CardLink
+            prefetch={false}
             href="/lab/hanzi-discovery"
             title="Khám phá lịch sử Hán tự"
             description="12 chữ nền tảng qua 3 chương: Thiên địa, Nhân sinh, Tự nhiên (bản xem trước)."
@@ -95,7 +97,13 @@ export default function Home() {
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {LAB.map((l) => (
             <li key={l.href}>
-              <CardLink href={l.href} title={l.title} description={l.desc} className="h-full" />
+              <CardLink
+                href={l.href}
+                prefetch={false}
+                title={l.title}
+                description={l.desc}
+                className="h-full"
+              />
             </li>
           ))}
         </ul>
