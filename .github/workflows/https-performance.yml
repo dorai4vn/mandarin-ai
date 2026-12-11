@@ -29,17 +29,21 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Measure public shell only (no login, no writes)
         working-directory: apps/web
+        env:
+          PREVIEW_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           node --input-type=module <<'JS' > https-performance.json
           import { chromium } from '@playwright/test';
-          const origin = 'https://mandarin-ai-fawn.vercel.app';
+          const preview = 'https://mandarin-ptnenqgf0-dorai4vn.vercel.app';
+          const bypass = process.env.PREVIEW_BYPASS;
+          const origin = bypass ? preview : 'https://mandarin-ai-fawn.vercel.app';
           const paths = ['/', '/library/hsk', '/dictionary', '/library/lesson?id=ls-2-2'];
           const profiles = [
             { name: 'desktop', viewport: { width: 1440, height: 900 }, cpu: 1 },
             { name: 'mobile-mid', viewport: { width: 390, height: 844 }, cpu: 4 },
           ];
           const browser = await chromium.launch();
-          const output = { target: origin, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
+          const output = { target: origin, previewMeasured: Boolean(bypass), scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
           const pct = (values, p) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1];
           try {
             for (const profile of profiles) {
@@ -55,7 +59,7 @@ jobs:
                         blocked++;
                         return route.abort();
                       }
-                      return route.continue();
+                      return route.continue(bypass ? { headers: { ...req.headers(), 'x-vercel-protection-bypass': bypass } } : {});
                     });
                     const page = await context.newPage();
                     const cdp = await context.newCDPSession(page);
@@ -83,6 +87,7 @@ jobs:
                       }).observe({ type: 'layout-shift', buffered: true });
                     });
                     const response = await page.goto(origin + path, { waitUntil: 'load', timeout: 60000 });
+                    await page.waitForLoadState('networkidle', { timeout: 30000 });
                     await page.waitForTimeout(3000);
                     const metrics = await page.evaluate(() => {
                       let cls = 0, sum = 0, first = -Infinity, last = -Infinity;
