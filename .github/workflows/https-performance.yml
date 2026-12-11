@@ -1,0 +1,119 @@
+name: HTTPS performance evidence
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/https-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-shell:
+    name: Read-only production HTTPS baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Measure public shell only (no login, no writes)
+        working-directory: apps/web
+        run: |
+          node --input-type=module <<'JS' > https-performance.json
+          import { chromium } from '@playwright/test';
+          const origin = 'https://mandarin-ai-fawn.vercel.app';
+          const paths = ['/', '/library/hsk', '/dictionary', '/library/lesson?id=ls-2-2'];
+          const profiles = [
+            { name: 'desktop', viewport: { width: 1440, height: 900 }, cpu: 1 },
+            { name: 'mobile-mid', viewport: { width: 390, height: 844 }, cpu: 4 },
+          ];
+          const browser = await chromium.launch();
+          const output = { target: origin, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
+          const pct = (values, p) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1];
+          try {
+            for (const profile of profiles) {
+              for (const path of paths) {
+                const samples = [];
+                for (let i = 0; i < 5; i++) {
+                  const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.cpu > 1, hasTouch: profile.cpu > 1, serviceWorkers: 'block' });
+                  try {
+                    let blocked = 0;
+                    await context.route('**/*', route => {
+                      const req = route.request();
+                      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) || new URL(req.url()).origin !== origin) {
+                        blocked++;
+                        return route.abort();
+                      }
+                      return route.continue();
+                    });
+                    const page = await context.newPage();
+                    const cdp = await context.newCDPSession(page);
+                    await cdp.send('Network.enable');
+                    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+                    if (profile.cpu > 1) {
+                      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+                      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
+                    }
+                    let jsBytes = 0;
+                    let jsFiles = 0;
+                    const scripts = new Set();
+                    cdp.on('Network.responseReceived', e => { if (e.type === 'Script') scripts.add(e.requestId); });
+                    cdp.on('Network.loadingFinished', e => {
+                      if (scripts.has(e.requestId)) { jsBytes += e.encodedDataLength; jsFiles++; }
+                    });
+                    await page.addInitScript(() => {
+                      window.__perf = { lcp: null, shifts: [] };
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) window.__perf.lcp = entry.startTime;
+                      }).observe({ type: 'largest-contentful-paint', buffered: true });
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__perf.shifts.push([entry.startTime, entry.value]);
+                      }).observe({ type: 'layout-shift', buffered: true });
+                    });
+                    const response = await page.goto(origin + path, { waitUntil: 'load', timeout: 60000 });
+                    await page.waitForTimeout(3000);
+                    const metrics = await page.evaluate(() => {
+                      let cls = 0, sum = 0, first = -Infinity, last = -Infinity;
+                      for (const [time, value] of window.__perf.shifts) {
+                        if (time - last >= 1000 || time - first >= 5000) { first = time; sum = 0; }
+                        sum += value; last = time; cls = Math.max(cls, sum);
+                      }
+                      return { lcp: window.__perf.lcp, cls, ttfb: performance.getEntriesByType('navigation')[0]?.responseStart ?? null, heading: document.querySelector('main h1, h1')?.textContent?.trim().slice(0, 120) ?? null };
+                    });
+                    const status = response?.status() ?? null;
+                    const finalUrl = new URL(page.url());
+                    if (status !== 200 || finalUrl.origin !== origin || metrics.lcp === null || jsFiles === 0) throw new Error('Invalid measurement: ' + JSON.stringify({ path, status, finalPath: finalUrl.pathname, metrics, jsFiles }));
+                    samples.push({ status, finalPath: finalUrl.pathname, ...metrics, jsBytes, jsFiles, blocked });
+                  } finally {
+                    await context.close();
+                  }
+                }
+                const p75Lcp = pct(samples.map(s => s.lcp), .75);
+                const p75Cls = pct(samples.map(s => s.cls), .75);
+                const maxJsBytes = Math.max(...samples.map(s => s.jsBytes));
+                output.samples.push({ profile: profile.name, path, p75Lcp, p75Cls, maxJsBytes, p10Warning: maxJsBytes > 200000, observedFail: p75Lcp > 4000 || p75Cls > .25 || maxJsBytes > 300000, samples });
+              }
+            }
+          } finally {
+            await browser.close();
+          }
+          console.log(JSON.stringify(output, null, 2));
+          JS
+          cat https-performance.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: https-performance-evidence
+          path: apps/web/https-performance.json
+          retention-days: 14
