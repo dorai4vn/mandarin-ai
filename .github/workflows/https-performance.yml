@@ -113,6 +113,59 @@ jobs:
                 output.samples.push({ profile: profile.name, path, p75Lcp, p75Cls, maxJsBytes, p10Warning: maxJsBytes > 200000, observedFail: p75Lcp > 4000 || p75Cls > .25 || maxJsBytes > 300000, samples });
               }
             }
+            // Warm navigation: same browser context, real link clicks.
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+            try {
+              await context.route('**/*', route => {
+                const req = route.request();
+                if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) || new URL(req.url()).origin !== origin) return route.abort();
+                return route.continue({ headers: { ...req.headers(), 'x-vercel-protection-bypass': bypass } });
+              });
+              const page = await context.newPage();
+              const cdp = await context.newCDPSession(page);
+              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+              await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
+              await page.addInitScript(() => {
+                window.__navDurations = [];
+                window.__eventDurations = [];
+                new PerformanceObserver(list => {
+                  for (const e of list.getEntries()) if (['pointerdown', 'pointerup', 'click', 'keydown'].includes(e.name)) window.__eventDurations.push(e.duration);
+                }).observe({ type: 'event', durationThreshold: 16, buffered: true });
+                document.addEventListener('click', e => {
+                  const link = e.target.closest('a[href]');
+                  if (!link || !link.closest('[data-testid="nav-bottom"]')) return;
+                  const target = new URL(link.href).pathname;
+                  if (target === location.pathname) return;
+                  const start = performance.now();
+                  const initial = document.querySelector('main h1');
+                  const initialText = initial?.textContent;
+                  const check = () => {
+                    const heading = document.querySelector('main h1');
+                    if (location.pathname === target && heading && heading.textContent !== initialText && heading.getClientRects().length) {
+                      requestAnimationFrame(() => { window.__navDurations.push({ target, ms: performance.now() - start }); });
+                    } else if (performance.now() - start < 15000) requestAnimationFrame(check);
+                  };
+                  requestAnimationFrame(check);
+                }, true);
+              });
+              await page.goto(origin, { waitUntil: 'networkidle' });
+              const routes = ['/dictionary', '/library', '/'];
+              const visit = async target => {
+                const count = await page.evaluate(() => window.__navDurations.length);
+                await page.locator('[data-testid="nav-bottom"] a[href="' + target + '"]').click();
+                await page.waitForFunction(n => window.__navDurations.length > n, count, { timeout: 20000 });
+                await page.waitForLoadState('networkidle');
+              };
+              for (const target of routes) await visit(target);
+              await page.evaluate(() => { window.__navDurations = []; window.__eventDurations = []; });
+              for (let i = 0; i < 10; i++) for (const target of routes) await visit(target);
+              await page.waitForTimeout(500);
+              const results = await page.evaluate(() => ({ navigation: window.__navDurations, events: window.__eventDurations }));
+              if (results.navigation.length !== 30) throw new Error('Invalid P3 sample count');
+              output.warmNavigation = { scope: 'signed-out shell, mobile-mid, Next.js in-memory route reuse; Playwright routing disables HTTP cache', n: results.navigation.length, p95: pct(results.navigation.map(r => r.ms), .95), samples: results.navigation, eventTiming: { n: results.events.length, p95: results.events.length ? pct(results.events, .95) : null, scope: 'navigation clicks only; not full P1 acceptance' } };
+            } finally {
+              await context.close();
+            }
           } finally {
             await browser.close();
           }
@@ -121,6 +174,7 @@ jobs:
           node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
           const data = JSON.parse(readFileSync('https-performance.json', 'utf8'));
+          console.log('Warm navigation: ' + JSON.stringify(data.warmNavigation));
           for (const row of data.samples) {
             const sample = row.samples.reduce((a, b) => a.jsBytes > b.jsBytes ? a : b);
             console.log(JSON.stringify({ profile: row.profile, path: row.path, p75Lcp: row.p75Lcp, p75Cls: row.p75Cls, maxJsBytes: row.maxJsBytes, heading: sample.heading, blocked: sample.blocked, chunks: sample.chunks.sort((a, b) => b.bytes - a.bytes), resources: sample.resources }));
