@@ -1,9 +1,6 @@
 name: HTTPS performance evidence
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/https-performance.yml'
   workflow_dispatch:
 
 permissions:
@@ -11,6 +8,7 @@ permissions:
 
 jobs:
   public-shell:
+    if: github.ref == 'refs/heads/main'
     name: Read-only candidate HTTPS benchmark
     runs-on: ubuntu-latest
     timeout-minutes: 20
