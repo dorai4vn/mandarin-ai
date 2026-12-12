@@ -86,6 +86,7 @@ export function Card({
 /** Whole card is one link (single click target). */
 export function CardLink({
   href,
+  prefetch,
   title,
   description,
   children,
@@ -93,6 +94,7 @@ export function CardLink({
   ...rest
 }: {
   href: string;
+  prefetch?: boolean;
   title: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
@@ -102,6 +104,7 @@ export function CardLink({
   return (
     <Link
       href={href}
+      prefetch={prefetch}
       {...rest}
       className={`group block rounded-card border border-line bg-surface ${PAD} transition-[box-shadow,border-color] duration-[var(--duration-fast)] hover:border-line-strong hover:shadow-sm ${className}`}
     >
