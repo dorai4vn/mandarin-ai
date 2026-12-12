@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   public-shell:
-    name: Read-only production HTTPS baseline
+    name: Read-only candidate HTTPS benchmark
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,7 +34,7 @@ jobs:
         run: |
           node --input-type=module <<'JS' > https-performance.json
           import { chromium } from '@playwright/test';
-          const preview = 'https://mandarin-ptnenqgf0-dorai4vn.vercel.app';
+          const preview = 'https://mandarin-6o7xtmqor-dorai4vn.vercel.app';
           const bypass = process.env.PREVIEW_BYPASS;
           if (!bypass) throw new Error('Missing VERCEL_AUTOMATION_BYPASS_SECRET; refusing to benchmark the old production deployment.');
           const origin = preview;
@@ -44,8 +44,8 @@ jobs:
             { name: 'mobile-mid', viewport: { width: 390, height: 844 }, cpu: 4 },
           ];
           const browser = await chromium.launch();
-          console.error('Benchmark target: ' + origin + ' (candidate 999725b)');
-          const output = { target: origin, candidateCommit: '999725b8a0ee7378052967611c6020bda3de5995', previewMeasured: true, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
+          console.error('Benchmark target: ' + origin + ' (candidate 29dd981)');
+          const output = { target: origin, candidateCommit: '29dd9817ee1e2f286cb871f7a4dadc96287deeb7', previewMeasured: true, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
           const pct = (values, p) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1];
           try {
             for (const profile of profiles) {
