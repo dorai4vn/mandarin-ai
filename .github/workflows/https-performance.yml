@@ -1,0 +1,188 @@
+name: HTTPS performance evidence
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/https-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-shell:
+    name: Read-only candidate HTTPS benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Measure public shell only (no login, no writes)
+        working-directory: apps/web
+        env:
+          PREVIEW_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          node --input-type=module <<'JS' > https-performance.json
+          import { chromium } from '@playwright/test';
+          const preview = 'https://mandarin-6o7xtmqor-dorai4vn.vercel.app';
+          const bypass = process.env.PREVIEW_BYPASS;
+          if (!bypass) throw new Error('Missing VERCEL_AUTOMATION_BYPASS_SECRET; refusing to benchmark the old production deployment.');
+          const origin = preview;
+          const paths = ['/', '/library/hsk', '/dictionary', '/library/lesson?id=ls-2-2'];
+          const profiles = [
+            { name: 'desktop', viewport: { width: 1440, height: 900 }, cpu: 1 },
+            { name: 'mobile-mid', viewport: { width: 390, height: 844 }, cpu: 4 },
+          ];
+          const browser = await chromium.launch();
+          console.error('Benchmark target: ' + origin + ' (candidate 29dd981)');
+          const output = { target: origin, candidateCommit: '29dd9817ee1e2f286cb871f7a4dadc96287deeb7', previewMeasured: true, scope: 'unauthenticated shell only; not logged-in acceptance or RUM', date: new Date().toISOString(), browser: browser.version(), runner: process.platform, samples: [] };
+          const pct = (values, p) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1];
+          try {
+            for (const profile of profiles) {
+              for (const path of paths) {
+                const samples = [];
+                for (let i = 0; i < 5; i++) {
+                  const context = await browser.newContext({ viewport: profile.viewport, isMobile: profile.cpu > 1, hasTouch: profile.cpu > 1, serviceWorkers: 'block' });
+                  try {
+                    let blocked = 0;
+                    await context.route('**/*', route => {
+                      const req = route.request();
+                      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) || new URL(req.url()).origin !== origin) {
+                        blocked++;
+                        return route.abort();
+                      }
+                      return route.continue(bypass ? { headers: { ...req.headers(), 'x-vercel-protection-bypass': bypass } } : {});
+                    });
+                    const page = await context.newPage();
+                    const cdp = await context.newCDPSession(page);
+                    await cdp.send('Network.enable');
+                    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+                    if (profile.cpu > 1) {
+                      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+                      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
+                    }
+                    let jsBytes = 0;
+                    let jsFiles = 0;
+                    const scripts = new Map();
+                    const chunks = [];
+                    cdp.on('Network.responseReceived', e => { if (e.type === 'Script') scripts.set(e.requestId, { path: new URL(e.response.url).pathname, encoding: e.response.headers['content-encoding'] ?? e.response.headers['Content-Encoding'] ?? null }); });
+                    cdp.on('Network.loadingFinished', e => {
+                      if (scripts.has(e.requestId)) { jsBytes += e.encodedDataLength; jsFiles++; chunks.push({ ...scripts.get(e.requestId), bytes: e.encodedDataLength, finishedMs: Math.round(e.timestamp * 1000) }); }
+                    });
+                    await page.addInitScript(() => {
+                      window.__perf = { lcp: null, shifts: [] };
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) window.__perf.lcp = entry.startTime;
+                      }).observe({ type: 'largest-contentful-paint', buffered: true });
+                      new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__perf.shifts.push([entry.startTime, entry.value]);
+                      }).observe({ type: 'layout-shift', buffered: true });
+                    });
+                    const response = await page.goto(origin + path, { waitUntil: 'load', timeout: 60000 });
+                    await page.waitForLoadState('networkidle', { timeout: 30000 });
+                    await page.waitForTimeout(3000);
+                    const metrics = await page.evaluate(() => {
+                      let cls = 0, sum = 0, first = -Infinity, last = -Infinity;
+                      for (const [time, value] of window.__perf.shifts) {
+                        if (time - last >= 1000 || time - first >= 5000) { first = time; sum = 0; }
+                        sum += value; last = time; cls = Math.max(cls, sum);
+                      }
+                      return { lcp: window.__perf.lcp, cls, ttfb: performance.getEntriesByType('navigation')[0]?.responseStart ?? null, resources: performance.getEntriesByType('resource').filter(r => r.initiatorType === 'script' || r.name.includes('/_next/static/chunks/')).map(r => ({ path: new URL(r.name).pathname, encodedBodySize: r.encodedBodySize, transferSize: r.transferSize, startTime: Math.round(r.startTime), responseEnd: Math.round(r.responseEnd), initiator: r.initiatorType })), heading: document.querySelector('main h1, h1')?.textContent?.trim().slice(0, 120) ?? null };
+                    });
+                    const status = response?.status() ?? null;
+                    const finalUrl = new URL(page.url());
+                    if (status !== 200 || finalUrl.origin !== origin || metrics.lcp === null || jsFiles === 0) throw new Error('Invalid measurement: ' + JSON.stringify({ path, status, finalPath: finalUrl.pathname, metrics, jsFiles }));
+                    samples.push({ status, finalPath: finalUrl.pathname, ...metrics, jsBytes, jsFiles, blocked, chunks });
+                  } finally {
+                    await context.close();
+                  }
+                }
+                const p75Lcp = pct(samples.map(s => s.lcp), .75);
+                const p75Cls = pct(samples.map(s => s.cls), .75);
+                const maxJsBytes = Math.max(...samples.map(s => s.jsBytes));
+                output.samples.push({ profile: profile.name, path, p75Lcp, p75Cls, maxJsBytes, p10Warning: maxJsBytes > 200000, observedFail: p75Lcp > 4000 || p75Cls > .25 || maxJsBytes > 300000, samples });
+              }
+            }
+            // Warm navigation: same browser context, real link clicks.
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+            try {
+              await context.route('**/*', route => {
+                const req = route.request();
+                if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) || new URL(req.url()).origin !== origin) return route.abort();
+                return route.continue({ headers: { ...req.headers(), 'x-vercel-protection-bypass': bypass } });
+              });
+              const page = await context.newPage();
+              const cdp = await context.newCDPSession(page);
+              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+              await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
+              await page.addInitScript(() => {
+                window.__navDurations = [];
+                window.__eventDurations = [];
+                new PerformanceObserver(list => {
+                  for (const e of list.getEntries()) if (['pointerdown', 'pointerup', 'click', 'keydown'].includes(e.name)) window.__eventDurations.push(e.duration);
+                }).observe({ type: 'event', durationThreshold: 16, buffered: true });
+                document.addEventListener('click', e => {
+                  const link = e.target.closest('a[href]');
+                  if (!link || !link.closest('[data-testid="nav-bottom"]')) return;
+                  const target = new URL(link.href).pathname;
+                  if (target === location.pathname) return;
+                  const start = performance.now();
+                  const initial = document.querySelector('main h1');
+                  const initialText = initial?.textContent;
+                  const check = () => {
+                    const heading = document.querySelector('main h1');
+                    if (location.pathname === target && heading && heading.textContent !== initialText && heading.getClientRects().length) {
+                      requestAnimationFrame(() => { window.__navDurations.push({ target, ms: performance.now() - start }); });
+                    } else if (performance.now() - start < 15000) requestAnimationFrame(check);
+                  };
+                  requestAnimationFrame(check);
+                }, true);
+              });
+              await page.goto(origin, { waitUntil: 'networkidle' });
+              const routes = ['/dictionary', '/library', '/'];
+              const visit = async target => {
+                const count = await page.evaluate(() => window.__navDurations.length);
+                await page.locator('[data-testid="nav-bottom"] a[href="' + target + '"]').click();
+                await page.waitForFunction(n => window.__navDurations.length > n, count, { timeout: 20000 });
+                await page.waitForLoadState('networkidle');
+              };
+              for (const target of routes) await visit(target);
+              await page.evaluate(() => { window.__navDurations = []; window.__eventDurations = []; });
+              for (let i = 0; i < 10; i++) for (const target of routes) await visit(target);
+              await page.waitForTimeout(500);
+              const results = await page.evaluate(() => ({ navigation: window.__navDurations, events: window.__eventDurations }));
+              if (results.navigation.length !== 30) throw new Error('Invalid P3 sample count');
+              output.warmNavigation = { scope: 'signed-out shell, mobile-mid, Next.js in-memory route reuse; Playwright routing disables HTTP cache', n: results.navigation.length, p95: pct(results.navigation.map(r => r.ms), .95), samples: results.navigation, eventTiming: { n: results.events.length, p95: results.events.length ? pct(results.events, .95) : null, scope: 'navigation clicks only; not full P1 acceptance' } };
+            } finally {
+              await context.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          console.log(JSON.stringify(output, null, 2));
+          JS
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const data = JSON.parse(readFileSync('https-performance.json', 'utf8'));
+          console.log('Warm navigation: ' + JSON.stringify(data.warmNavigation));
+          for (const row of data.samples) {
+            const sample = row.samples.reduce((a, b) => a.jsBytes > b.jsBytes ? a : b);
+            console.log(JSON.stringify({ profile: row.profile, path: row.path, p75Lcp: row.p75Lcp, p75Cls: row.p75Cls, maxJsBytes: row.maxJsBytes, heading: sample.heading, blocked: sample.blocked, chunks: sample.chunks.sort((a, b) => b.bytes - a.bytes), resources: sample.resources }));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: https-performance-evidence
+          path: apps/web/https-performance.json
+          retention-days: 14
