@@ -1,32 +1,31 @@
 # Spec Kit (GitHub) — engineering standard
 
-Proposal for issue #81. Tooling only, not a product milestone. `CLAUDE.md`, `docs/ARCHITECTURE.md`,
+Standard for issue #81 (owner-approved, PR #82). Tooling only, not a product milestone. `CLAUDE.md`, `docs/ARCHITECTURE.md`,
 `docs/DECISIONS.md` and the milestone gates stay authoritative; Spec Kit never overrides them.
 
 ## Pins (reviewed 2026-12-13)
 
 | Item | Pin | Source |
 | --- | --- | --- |
-| Specify CLI | `v1.5.0` (PyPI `specify-cli` 1.5.0, requires Python >= 3.11) | `github/spec-kit` tag `v1.5.0`, published 2026-12-09 |
+| Specify CLI | `1.5.0`, immutable commit `5e688358d1b016b4ea9ff0c06d463e0a526bdecf` (peeled tag `v1.5.0`, verified with `git ls-remote`; Python >= 3.11) | `github/spec-kit` |
 | Claude integration | key `claude` (skills in `.claude/skills/speckit-*`, invoked as `/speckit-<name>`) | shipped inside CLI v1.5.0 |
 | uv (installer) | `0.13.15` | PyPI |
 
-Both pins live at the top of `scripts/spec-kit-bootstrap.sh` (override with `SPECKIT_VERSION` / `UV_VERSION`).
+Both pins live at the top of `scripts/speckit-bootstrap.sh` (override with `SPECKIT_VERSION` / `SPECKIT_COMMIT` / `UV_VERSION`).
 Install runs only on ephemeral runners / cloud sessions, never on production servers.
 
 ## Bootstrap
 
 ```bash
-scripts/spec-kit-bootstrap.sh install        # pinned uv + specify-cli, fails if `specify version` != pin
-scripts/spec-kit-bootstrap.sh init [dir]     # specify init --here --force --integration claude --script sh --no-git
-scripts/spec-kit-bootstrap.sh verify [dir]   # version, `specify check`, .specify present, /speckit-* skills discovered
+scripts/speckit-bootstrap.sh install        # pinned uv + specify-cli, fails if `specify version` != pin
+scripts/speckit-bootstrap.sh init [dir]     # specify init --here --force --integration claude --script sh
+scripts/speckit-bootstrap.sh verify [dir]   # version, `specify check`, .specify present, /speckit-* skills discovered
 ```
 
-`init` is **not** run by this PR. After owner approval, run it in a separate PR and review the diff: it adds
-`.specify/` and `.claude/skills/speckit-*`. Smoke test done in a scratch dir: an existing `CLAUDE.md` was left
-untouched. Still review `git diff` for `CLAUDE.md`/`AGENTS.md`, `.claude/settings.json` and `.prettierignore`
-(add `.specify` and `.claude/skills/speckit-*` to `.prettierignore` if `format:check` fails on generated files).
-Then replace `.specify/memory/constitution.md` with `docs/SPEC_KIT_CONSTITUTION.md` (adapt, do not append).
+`init` has been run: `.specify/` and `.claude/skills/speckit-*` (9 skills: constitution, specify, clarify, plan, tasks,
+analyze, checklist, implement, converge) are committed; both are in `.prettierignore`. `CLAUDE.md` and
+`.claude/settings.json` were left untouched. The constitution lives in `.specify/memory/constitution.md`
+(project-specific, v1.0.0, lower than `CLAUDE.md`).
 
 ## Flow
 
@@ -45,16 +44,16 @@ the spec/bug note after the fix.
 
 ## Upgrade / rollback
 
-- Upgrade: change both pins in the script in a reviewed PR; run `install`, `init` on a branch,
+- Upgrade: change the pins (version, commit, uv) in the script in a reviewed PR; run `install`, `init` on a branch,
   `specify integration upgrade claude`, review the diff, run `pnpm preflight`.
-- Rollback: `git revert` the PR (pins + generated files). Local: `uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@v<old>`.
+- Rollback: `git revert` the PR (pins + generated files). Local: `uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@<old-commit>`.
   To remove the integration only: `specify integration uninstall claude`.
 
 ## New-project checklist
 
-- [ ] Python >= 3.11 on the runner; copy `scripts/spec-kit-bootstrap.sh`, set the pins, run `install`.
+- [ ] Python >= 3.11 on the runner; copy `scripts/speckit-bootstrap.sh`, set the pins, run `install`.
 - [ ] `init` in the new repo, review diff, keep existing `CLAUDE.md`/`AGENTS.md` authoritative.
-- [ ] Adapt the constitution (from `docs/SPEC_KIT_CONSTITUTION.md`), run `verify`.
+- [ ] Adapt `.specify/memory/constitution.md` from this repo's version, run `verify`.
 - [ ] Keep specs lightweight: `specs/<id>/spec.md` with acceptance criteria that map 1:1 to tests.
 
 ## Runner wiring — handed off (BLOCKED for this job)
@@ -65,14 +64,12 @@ for the install itself, which only fetches public GitHub/PyPI):
 
 ```yaml
 - name: Install Spec Kit (pinned)
-  run: scripts/spec-kit-bootstrap.sh install
+  run: scripts/speckit-bootstrap.sh install
 ```
 
-and, if the Claude job restricts tools via `allowedTools`, allow `Bash(scripts/spec-kit-bootstrap.sh:*)` and
+and, if the Claude job restricts tools via `allowedTools`, allow `Bash(scripts/speckit-bootstrap.sh:*)` and
 `Bash(specify:*)`. Existing CI and release gates are unchanged by this proposal.
 
-## Evidence (this PR)
+## Evidence
 
-- `install` on a fresh GitHub-hosted Linux runner: `specify-cli 1.5.0 (uv 0.13.15)` — VERIFIED (this job's runner).
-- `init` + `verify` in a scratch git repo: 9 `speckit-*` skills discovered, existing `CLAUDE.md` unchanged — VERIFIED.
-- Installed in this repository / on a second fresh cloud runner via workflow: **not yet** — BLOCKED on the runner wiring above.
+See the PR description / final report for actual QC output. Workflow wiring remains with the owner/ChatGPT.

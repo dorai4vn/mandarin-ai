@@ -1,6 +1,7 @@
-# Project constitution (proposed for Spec Kit)
+# Mandarin AI Constitution
 
-Install as `.specify/memory/constitution.md` after `init`. Version 1.0.0. Lower in authority than `CLAUDE.md`.
+Version 1.0.0 | Ratified 2026-12-13 | Lower in authority than `CLAUDE.md`.
+
 
 1. **Authority.** `CLAUDE.md`, `docs/MASTER_PRD.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and approved design
    decisions win over any spec, plan or generated task. Specs never rewrite approved decisions; propose a change
