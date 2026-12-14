@@ -11,3 +11,5 @@ docs/*.md
 apps/web/public/sw.js
 docs/design/brand/source/fonts
 .claude/skills/gemini-frontend-design
+.specify
+.claude/skills/speckit-*

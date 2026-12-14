@@ -64,6 +64,12 @@ jobs:
           CC_NODE24_PATH: ${{ steps.node24path.outputs.path }}
         run: bash .claude/cloud/github-prepare.sh
 
+      - name: Prepare Spec Kit (pinned)
+        run: |
+          bash scripts/speckit-bootstrap.sh install
+          bash scripts/speckit-bootstrap.sh verify
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
