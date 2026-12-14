@@ -1,6 +1,6 @@
 # Claude Code plugins (cloud sessions + GitHub `@claude`)
 
-Four plugins, cloud only — nothing to install on a Mac. All are commit-pinned in `.claude/settings.json`, the
+Five plugins, cloud only — nothing to install on a Mac. All are commit-pinned in `.claude/settings.json`, the
 single source for both cloud sessions and the GitHub workflow.
 
 | Plugin | Marketplace (repo) | Pinned commit |
@@ -9,6 +9,7 @@ single source for both cloud sessions and the GitHub workflow.
 | `ponytail@ponytail` | `DietrichGebert/ponytail` (v5.3.3) | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` |
 | `unslop@heydamir` | `heydamir/unslop` (UI skill — not the Anthropic Directory writing guardrail of the same name) | `8091f22aaf303843caf45528541f746b4767e3de` |
 | `egm@egm` (Elephant-Goldfish) | `google/elephant-goldfish-model` (v0.2.0) | `fc9f3631c7708287358426948a11fe517d14e866` |
+| `taste-skill@taste-skill` | `Leonxlnx/taste-skill` (v2.5.1) | `952435f63acece7d2fcb4b4d3c1786c1c43603e0` |
 
 context-mode is also enabled on the claude.ai account. When the project-scope copy is installed, Claude Code
 loads only that copy (one `plugin:context-mode:context-mode` MCP server; `ctx_doctor` D5b double-fire PASS), so it
@@ -27,6 +28,10 @@ stay independent.
 - **unslop**: skill `unslop:unslop` (audit -> passes over spacing, colour, icons, copy, type, layout, motion).
   Choose one design skill per task: unslop for existing screens, `gemini-frontend-design` for new screens,
   `frontend-design` only when neither fits.
+- **taste-skill**: skill `taste-skill:design-taste-frontend` (the skill's own name is `design-taste-frontend`).
+  For landing pages and new frontend only. Existing app UI (`apps/web`) follows the existing design system, so use
+  unslop or no design skill there; never Taste. One design skill per task. Needs Node 22+ and Chrome/Chromium for
+  its checks. Its `Stop` hook (see Security) only runs while the skill is loaded.
 - **egm**: slash commands only (the Skill tool refuses them); reviewers are agents `egm:egm-*`. Artifacts go to
   `docs/egm` (set in CLAUDE.md).
 
@@ -60,7 +65,7 @@ before this edit reported "Restored saved setup" and had no context-mode).
 #!/bin/bash
 # Claude Code plugins: Node router for context-mode + pinned project plugins (docs/CLAUDE_CLOUD_PLUGINS.md)
 # Plugin pins (keep in sync with .claude/settings.json; editing this line rebuilds the cached setup):
-# context-mode 593777a | ponytail ebd8654 | unslop 8091f22 | egm fc9f363
+# context-mode 593777a | ponytail ebd8654 | unslop 8091f22 | egm fc9f363 | taste-skill 952435f
 for r in mandarin-ai contentpilot-ai; do
   if [ -f "$r/.claude/cloud/setup.sh" ]; then bash "$r/.claude/cloud/setup.sh" install; fi
 done
@@ -83,12 +88,12 @@ are read from the checked-out `main`.
 On an issue opened by the owner, comment:
 
 ```text
-@claude Plugin smoke test — no code, file, branch or PR changes. 1) Call ctx_doctor and quote rows D2 and D6. 2) Call ctx_stats and quote one line. 3) Load skill unslop:unslop with the Skill tool and quote its first heading. 4) Use the Agent tool with subagent_type egm:egm-zoom-out on CLAUDE.md for one sentence. 5) State the ponytail level in your context. 6) Quote the first line of CLAUDE.md in your context. Label each VERIFIED or BLOCKED.
+@claude Plugin smoke test — no code, file, branch or PR changes. 1) Call ctx_doctor and quote rows D2 and D6. 2) Call ctx_stats and quote one line. 3) Load skill unslop:unslop with the Skill tool and quote its first heading. 4) Use the Agent tool with subagent_type egm:egm-zoom-out on CLAUDE.md for one sentence. 5) State the ponytail level in your context. 6) Quote the first line of CLAUDE.md in your context. 7) Load skill taste-skill:design-taste-frontend with the Skill tool and quote its first heading (load only; no page, file or build). Label each VERIFIED or BLOCKED.
 ```
 
-Pass when the job log shows, in "Prepare Claude plugins", four lines `[cc-plugins] <plugin> <- <repo>@<sha>` (and
+Pass when the job log shows, in "Prepare Claude plugins", five lines `[cc-plugins] <plugin> <- <repo>@<sha>` (and
 for Mandarin AI `[cc-node-router] router on PATH: project node 22.x, context-mode node 24.x`), the action logs
-`Successfully installed plugin:` four times, and Claude's comment reports D2 PASS, D6 PASS and all six items
+`Successfully installed plugin:` five times, and Claude's comment reports D2 PASS, D6 PASS and all seven items
 VERIFIED.
 
 ## Security review
@@ -106,6 +111,15 @@ VERIFIED.
 - **GitHub permissions**: `--allowedTools` adds only `ctx_search`, `ctx_stats`, `ctx_doctor`. `ctx_execute` and
   `ctx_batch` stay out because they run arbitrary code and would bypass the Bash allowlist. Triggers, owner checks,
   token permissions and the appended system prompt are unchanged.
+- **Taste Skill Stop hook** (reviewed at `952435f`): `skills/taste-skill/SKILL.md` frontmatter declares one `Stop`
+  command hook (timeout 600 s) that runs `node <skill>/scripts/gate.mjs --hook claude` if the file exists, else
+  exits 0. The hook is skill-scoped (active only after the skill is loaded). `gate.mjs` imports only Node built-ins,
+  opens local pages only (localhost, 127.0.0.1, `*.test`), writes only inside the project's `.taste-skill/` folder and
+  its own temp Chrome profile, and is a no-op when no `.taste-skill/build.json` is armed. It can block a stop (up
+  to a few rounds) to report page issues; it never blocks on its own crash or timeout. Other scripts
+  (`photos.mjs`, `icons.mjs`, `consistency.mjs`) fetch stock photos/icons/URLs, but only when the skill runs them by
+  hand while building a page. No install script runs on plugin install. Re-review hook and scripts on every pin
+  change.
 - **Supply chain**: third-party plugin code runs in sessions and in the GitHub job (which holds the OAuth token
   and a `contents: write` token). Every plugin is pinned to a reviewed commit and the pin is verified after fetch;
   changing a pin is a PR. ponytail's webhook is empty, so nothing leaves the machine.
@@ -117,13 +131,19 @@ bash .claude/cloud/setup.sh status     # router + Node per project (cloud)
 bash .claude/cloud/setup.sh plugins    # (re)install pinned project plugins (cloud)
 ```
 
-Then in Claude: `ctx_doctor` (D2 node and D5b double-fire must be PASS) and `/plugin` shows the four plugins.
+Then in Claude: `ctx_doctor` (D2 node and D5b double-fire must be PASS) and `/plugin` shows the five plugins.
 
 ## Updating a plugin
 
 No auto-update. Test the new commit in a session first, then change only its `ref` in `.claude/settings.json` in
 a PR (GitHub follows it directly). After merge, update the pin line in both cloud environments' setup scripts
 so new cloud sessions rebuild their cached setup.
+
+## Taste Skill activation status
+
+Prepared only. Do not merge or claim activation until V1 closeout and the smoke test above (item 7) passes in a
+cloud session and in a GitHub `@claude` run. After merge, also update the pin line in both cloud environments'
+setup scripts.
 
 ## Rollback
 

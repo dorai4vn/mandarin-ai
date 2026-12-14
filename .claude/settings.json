@@ -28,13 +28,21 @@
         "repo": "google/elephant-goldfish-model",
         "ref": "fc9f3631c7708287358426948a11fe517d14e866"
       }
+    },
+    "taste-skill": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/taste-skill",
+        "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+      }
     }
   },
   "enabledPlugins": {
     "context-mode@context-mode": true,
     "ponytail@ponytail": true,
     "unslop@heydamir": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "taste-skill@taste-skill": true
   },
   "env": {
     "PONYTAIL_SUBAGENT_MATCHER": "^(?!egm)"

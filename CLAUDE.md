@@ -28,7 +28,7 @@
 
 ## Claude Code plugins
 
-context-mode, ponytail, unslop and egm are commit-pinned in `.claude/settings.json` and load in cloud sessions and
+context-mode, ponytail, unslop, egm and taste-skill are commit-pinned in `.claude/settings.json` and load in cloud sessions and
 GitHub `@claude` runs. Setup, runtime, security, update and rollback: `docs/CLAUDE_CLOUD_PLUGINS.md`.
 
 - **context-mode** — send long logs, test/build output and large searches through it; print only the answer. It
@@ -38,6 +38,8 @@ GitHub `@claude` runs. Setup, runtime, security, update and rollback: `docs/CLAU
   never at the cost of security, validation, tests, error handling, backups or QC.
 - **unslop** — polish existing UI (layout, typography, hierarchy, responsive); `gemini-frontend-design` for new
   screens; one design skill per task; keep branding, design system and business logic.
+- **taste-skill** — `taste-skill:design-taste-frontend` only for new landing pages / new frontend; existing app UI
+  keeps the existing design system (unslop at most). One design skill per task.
 - **egm** — `/egm:egm-brainstorm`, `/egm:egm-draft`, `/egm:egm-review`, `/egm:egm-lite` for complex features,
   architecture, large refactors, PRDs and independent review; not for small changes.
 - EGM artifact directory: docs/egm
