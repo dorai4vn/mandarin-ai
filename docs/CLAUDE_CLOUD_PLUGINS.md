@@ -1,6 +1,6 @@
 # Claude Code plugins (cloud sessions + GitHub `@claude`)
 
-Five plugins, cloud only — nothing to install on a Mac. All are commit-pinned in `.claude/settings.json`, the
+Six plugins, cloud only — nothing to install on a Mac. All are commit-pinned in `.claude/settings.json`, the
 single source for both cloud sessions and the GitHub workflow.
 
 | Plugin | Marketplace (repo) | Pinned commit |
@@ -10,6 +10,7 @@ single source for both cloud sessions and the GitHub workflow.
 | `unslop@heydamir` | `heydamir/unslop` (UI skill — not the Anthropic Directory writing guardrail of the same name) | `8091f22aaf303843caf45528541f746b4767e3de` |
 | `egm@egm` (Elephant-Goldfish) | `google/elephant-goldfish-model` (v0.2.0) | `fc9f3631c7708287358426948a11fe517d14e866` |
 | `taste-skill@taste-skill` | `Leonxlnx/taste-skill` (v2.5.1) | `952435f63acece7d2fcb4b4d3c1786c1c43603e0` |
+| `andrej-karpathy-skills@karpathy-skills` | `multica-ai/andrej-karpathy-skills` (v1.0.0) | `2c606141936f1eeef17fa3043a72095b4765b9c2` |
 
 context-mode is also enabled on the claude.ai account. When the project-scope copy is installed, Claude Code
 loads only that copy (one `plugin:context-mode:context-mode` MCP server; `ctx_doctor` D5b double-fire PASS), so it
@@ -32,6 +33,8 @@ stay independent.
   For landing pages and new frontend only. Existing app UI (`apps/web`) follows the existing design system, so use
   unslop or no design skill there; never Taste. One design skill per task. Needs Node 22+ and Chrome/Chromium for
   its checks. Its `Stop` hook (see Security) only runs while the skill is loaded.
+- **andrej-karpathy-skills**: skill `andrej-karpathy-skills:karpathy-guidelines` (think before coding, simplicity,
+  surgical changes, verifiable goals). Guidance only; it adds no rules beyond CLAUDE.md and the "Operating rules".
 - **egm**: slash commands only (the Skill tool refuses them); reviewers are agents `egm:egm-*`. Artifacts go to
   `docs/egm` (set in CLAUDE.md).
 
@@ -65,7 +68,7 @@ before this edit reported "Restored saved setup" and had no context-mode).
 #!/bin/bash
 # Claude Code plugins: Node router for context-mode + pinned project plugins (docs/CLAUDE_CLOUD_PLUGINS.md)
 # Plugin pins (keep in sync with .claude/settings.json; editing this line rebuilds the cached setup):
-# context-mode 593777a | ponytail ebd8654 | unslop 8091f22 | egm fc9f363 | taste-skill 952435f
+# context-mode 593777a | ponytail ebd8654 | unslop 8091f22 | egm fc9f363 | taste-skill 952435f | karpathy-skills 2c60614
 for r in mandarin-ai contentpilot-ai; do
   if [ -f "$r/.claude/cloud/setup.sh" ]; then bash "$r/.claude/cloud/setup.sh" install; fi
 done
@@ -91,9 +94,9 @@ On an issue opened by the owner, comment:
 @claude Plugin smoke test — no code, file, branch or PR changes. 1) Call ctx_doctor and quote rows D2 and D6. 2) Call ctx_stats and quote one line. 3) Load skill unslop:unslop with the Skill tool and quote its first heading. 4) Use the Agent tool with subagent_type egm:egm-zoom-out on CLAUDE.md for one sentence. 5) State the ponytail level in your context. 6) Quote the first line of CLAUDE.md in your context. 7) Load skill taste-skill:design-taste-frontend with the Skill tool and quote its first heading (load only; no page, file or build). Label each VERIFIED or BLOCKED.
 ```
 
-Pass when the job log shows, in "Prepare Claude plugins", five lines `[cc-plugins] <plugin> <- <repo>@<sha>` (and
+Pass when the job log shows, in "Prepare Claude plugins", six lines `[cc-plugins] <plugin> <- <repo>@<sha>` (and
 for Mandarin AI `[cc-node-router] router on PATH: project node 22.x, context-mode node 24.x`), the action logs
-`Successfully installed plugin:` five times, and Claude's comment reports D2 PASS, D6 PASS and all seven items
+`Successfully installed plugin:` six times, and Claude's comment reports D2 PASS, D6 PASS and all seven items
 VERIFIED.
 
 ## Security review
@@ -120,6 +123,9 @@ VERIFIED.
   (`photos.mjs`, `icons.mjs`, `consistency.mjs`) fetch stock photos/icons/URLs, but only when the skill runs them by
   hand while building a page. No install script runs on plugin install. Re-review hook and scripts on every pin
   change.
+- **Karpathy Skills** (reviewed at `2c60614`, manifest v1.0.0, equals upstream `HEAD`): the plugin ships one skill
+  (`skills/karpathy-guidelines/SKILL.md`, prose only) plus README/CLAUDE.md/Cursor rule files. No `hooks`, no
+  scripts, no `allowed-tools`, no install step, no network or executable code.
 - **Supply chain**: third-party plugin code runs in sessions and in the GitHub job (which holds the OAuth token
   and a `contents: write` token). Every plugin is pinned to a reviewed commit and the pin is verified after fetch;
   changing a pin is a PR. ponytail's webhook is empty, so nothing leaves the machine.
@@ -131,7 +137,7 @@ bash .claude/cloud/setup.sh status     # router + Node per project (cloud)
 bash .claude/cloud/setup.sh plugins    # (re)install pinned project plugins (cloud)
 ```
 
-Then in Claude: `ctx_doctor` (D2 node and D5b double-fire must be PASS) and `/plugin` shows the five plugins.
+Then in Claude: `ctx_doctor` (D2 node and D5b double-fire must be PASS) and `/plugin` shows the six plugins.
 
 ## Updating a plugin
 
@@ -144,6 +150,15 @@ so new cloud sessions rebuild their cached setup.
 Prepared only. Do not merge or claim activation until V1 closeout and the smoke test above (item 7) passes in a
 cloud session and in a GitHub `@claude` run. After merge, also update the pin line in both cloud environments'
 setup scripts.
+
+## Karpathy Skills: user vs project scope
+
+The plugin was first installed at Cloud **user scope**. The project pin above adds a second declaration of the same
+plugin. Claude Code loads one copy per plugin name (as for context-mode), so overlap is harmless but redundant.
+Remove the user-scope install only after a project smoke test passes (`/plugin` lists
+`andrej-karpathy-skills@karpathy-skills` as project scope and `Skill` loads `andrej-karpathy-skills:karpathy-guidelines`):
+`claude plugin uninstall andrej-karpathy-skills@karpathy-skills --scope user`. Impact: other repositories lose the
+plugin unless they pin it in their own `.claude/settings.json`. This PR does not touch user scope.
 
 ## Rollback
 
