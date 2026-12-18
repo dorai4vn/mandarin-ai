@@ -27,11 +27,11 @@ stay independent.
 - **ponytail**: SessionStart/UserPromptSubmit hooks set "ponytail mode" (`/ponytail lite|full|ultra|off`);
   `/ponytail:ponytail-review`, `-audit`, `-debt` are on-demand. Its task ledger stays on the machine (no webhook).
 - **unslop**: skill `unslop:unslop` (audit -> passes over spacing, colour, icons, copy, type, layout, motion).
-  Choose one design skill per task: unslop for existing screens, `gemini-frontend-design` for new screens,
+  Choose a lead implementation skill per stage: unslop for existing screens, `gemini-frontend-design` for new screens,
   `frontend-design` only when neither fits.
 - **taste-skill**: skill `taste-skill:design-taste-frontend` (the skill's own name is `design-taste-frontend`).
   For landing pages and new frontend only. Existing app UI (`apps/web`) follows the existing design system, so use
-  unslop or no design skill there; never Taste. One design skill per task. Needs Node 22+ and Chrome/Chromium for
+  unslop or no design skill there; never Taste. Complementary research and review skills may be combined; see DESIGN.md. Needs Node 22+ and Chrome/Chromium for
   its checks. Its `Stop` hook (see Security) only runs while the skill is loaded.
 - **andrej-karpathy-skills**: skill `andrej-karpathy-skills:karpathy-guidelines` (think before coding, simplicity,
   surgical changes, verifiable goals). Guidance only; it adds no rules beyond CLAUDE.md and the "Operating rules".
@@ -168,3 +168,7 @@ plugin unless they pin it in their own `.claude/settings.json`. This PR does not
 - GitHub only: remove the "Prepare Claude plugins" step (and Mandarin's two Node 24 steps), the
   `plugin_marketplaces` / `plugins` inputs and the three `ctx_*` entries from `--allowedTools`.
 - Everything: revert the integration commits and remove the environment setup script.
+
+## Project-local AI Design Stack
+
+See root `DESIGN.md` for three scoped Markdown-only project skills (`/stringers`, `/apple-design`, `/liquid-glass`). They are local adapters, not marketplace plugins; existing plugin count, pins, setup script and MCP configuration stay unchanged. Verify fresh-session availability after merge using the smoke test in DESIGN.md. Multiple complementary skills may be used with one lead per stage; no unsolicited redesign.
